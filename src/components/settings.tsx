@@ -1,0 +1,353 @@
+"use client";
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import {
+  ShieldCheck,
+  UserRound,
+  Save,
+  BookOpen,
+  ArrowRight,
+} from "lucide-react";
+import { useWorkshop } from "./workshop";
+import { Button, Field, Badge, FormError, Empty } from "./ui";
+import { api } from "@/lib/client";
+import { dateLabel, timeLabel } from "@/lib/format";
+import type { User } from "@/lib/types";
+export function Settings() {
+  const router = useRouter();
+  const { user, notify } = useWorkshop();
+  const [users, setUsers] = useState<User[]>([]);
+  const [logs, setLogs] = useState<
+    Array<{
+      id: string;
+      action: string;
+      detail: string;
+      createdAt: string;
+      user: { name: string };
+    }>
+  >([]);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [version, setVersion] = useState(0);
+  useEffect(() => {
+    let active = true;
+    if (user.role === "OWNER")
+      Promise.all([api<User[]>("users"), api<typeof logs>("audit")])
+        .then(([u, l]) => {
+          if (active) {
+            setUsers(u);
+            setLogs(l);
+          }
+        })
+        .catch((e) => {
+          if (active) setError(e.message);
+        });
+    return () => {
+      active = false;
+    };
+  }, [user.role, version]);
+  async function updateUser(target: User, status: "ACTIVE" | "DISABLED") {
+    setBusy(true);
+    setError("");
+    try {
+      await api(`users/${target.id}`, "PATCH", { role: target.role, status });
+      setVersion((v) => v + 1);
+      notify(
+        status === "ACTIVE"
+          ? "Akun berhasil diaktifkan."
+          : "Akses akun dinonaktifkan.",
+      );
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <>
+      <FormError error={error} />
+      <div className="settings-grid">
+        <section className="glass settings-card">
+          <h2 className="row">
+            <UserRound size={19} />
+            Profil & keamanan
+          </h2>
+          <form
+            className="stack"
+            onSubmit={async (e) => {
+              e.preventDefault();
+              const form = new FormData(e.currentTarget);
+              const body = Object.fromEntries(form);
+              if (!body.password) delete body.password;
+              setBusy(true);
+              setError("");
+              try {
+                const result = await api<{ loginAgain: boolean }>(
+                  "profile",
+                  "PATCH",
+                  body,
+                );
+                if (result.loginAgain) {
+                  router.replace("/login");
+                  router.refresh();
+                } else {
+                  notify("Nama profil berhasil diperbarui.");
+                  location.reload();
+                }
+              } catch (e) {
+                setError((e as Error).message);
+              } finally {
+                setBusy(false);
+              }
+            }}
+          >
+            <Field label="Nama lengkap">
+              <input
+                name="name"
+                required
+                maxLength={80}
+                defaultValue={user.name}
+              />
+            </Field>
+            <Field label="Email akun">
+              <input value={user.email} type="email" readOnly />
+            </Field>
+            <Field label="Kata sandi saat ini">
+              <input
+                name="currentPassword"
+                required
+                type="password"
+                autoComplete="current-password"
+              />
+            </Field>
+            <Field
+              label="Kata sandi baru (opsional)"
+              hint="Minimal 12 karakter. Semua sesi akan diakhiri setelah kata sandi berubah."
+            >
+              <input
+                name="password"
+                type="password"
+                minLength={12}
+                maxLength={128}
+                autoComplete="new-password"
+                placeholder="Kosongkan jika tidak mengubah"
+              />
+            </Field>
+            <Button variant="primary" type="submit" busy={busy}>
+              <Save size={16} />
+              Simpan profil
+            </Button>
+          </form>
+        </section>
+        <section className="glass settings-card">
+          <h2 className="row">
+            <ShieldCheck size={19} />
+            Akses tim bengkel
+          </h2>
+          {user.role === "OWNER" ? (
+            <>
+              <p className="small muted mb-4">
+                Pendaftar baru menunggu persetujuan Anda. Akun pemilik tidak
+                dapat dibuat dari formulir daftar.
+              </p>
+              {users.map((u) => (
+                <div className="user-card" key={u.id}>
+                  <div>
+                    <strong>{u.name}</strong>
+                    <small>{u.email}</small>
+                    <div className="row mt-2">
+                      <Badge
+                        tone={
+                          u.status === "ACTIVE"
+                            ? "success"
+                            : u.status === "PENDING"
+                              ? "warning"
+                              : "danger"
+                        }
+                      >
+                        {u.status === "ACTIVE"
+                          ? "Aktif"
+                          : u.status === "PENDING"
+                            ? "Menunggu"
+                            : "Nonaktif"}
+                      </Badge>
+                      <span className="small muted">
+                        {u.role === "OWNER"
+                          ? "Pemilik"
+                          : u.role === "CASHIER"
+                            ? "Kasir"
+                            : "Montir"}
+                      </span>
+                    </div>
+                  </div>
+                  {u.role !== "OWNER" && (
+                    <Button
+                      disabled={busy}
+                      variant={u.status === "ACTIVE" ? "secondary" : "primary"}
+                      onClick={() =>
+                        updateUser(
+                          u,
+                          u.status === "ACTIVE" ? "DISABLED" : "ACTIVE",
+                        )
+                      }
+                    >
+                      {u.status === "ACTIVE" ? "Nonaktifkan" : "Setujui akun"}
+                    </Button>
+                  )}
+                </div>
+              ))}
+            </>
+          ) : (
+            <div className="info-box">
+              <ShieldCheck size={18} />
+              <p>
+                Akses akun dikelola oleh pemilik bengkel. Hubungi pemilik jika
+                perlu mengubah peran.
+              </p>
+            </div>
+          )}
+          <div className="divider" />
+          <h3 className="mb-3">Tentang aplikasi</h3>
+          <p className="small muted leading-7">
+            YONK JAYA v1.0 · Tim AbanXku
+            <br />
+            Bengkel Terus Jaya Motor, Bandung
+            <br />
+            MVP capstone Asah 2026 · A26-CS049
+          </p>
+          <Link href="/panduan" className="text-link small mt-4">
+            <BookOpen size={14} />
+            Buka panduan penggunaan
+          </Link>
+        </section>
+      </div>
+      {user.role === "OWNER" && (
+        <section className="glass table-card">
+          <div className="panel-topline">
+            <h2>Jejak aktivitas</h2>
+            <span className="small muted">100 tindakan terakhir</span>
+          </div>
+          <div
+            className="table-wrapper"
+            tabIndex={0}
+            aria-label="Tabel dapat digeser horizontal"
+          >
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th>Waktu</th>
+                  <th>Pengguna</th>
+                  <th>Tindakan</th>
+                  <th>Keterangan</th>
+                </tr>
+              </thead>
+              <tbody>
+                {logs.map((l) => (
+                  <tr key={l.id}>
+                    <td className="whitespace-nowrap">
+                      {dateLabel(l.createdAt)} · {timeLabel(l.createdAt)}
+                    </td>
+                    <td>{l.user.name}</td>
+                    <td>{l.action}</td>
+                    <td>{l.detail}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            {!logs.length && (
+              <Empty
+                title="Belum ada jejak aktivitas"
+                text="Perubahan barang, nota, kas, dan akun akan tercatat di sini."
+              />
+            )}
+          </div>
+        </section>
+      )}
+    </>
+  );
+}
+export function Guide() {
+  return (
+    <>
+      <div className="guide-grid">
+        {[
+          [
+            "01",
+            "Temukan sparepart",
+            "Buka Stok & Lokasi. Cari nama atau kode barang, lalu pilih hasil untuk melihat stok dan posisi rak. Peta rak membantu mengenali label lokasi.",
+            "/stok",
+          ],
+          [
+            "02",
+            "Catat barang masuk",
+            "Pilih barang lalu tekan Barang masuk. Masukkan jumlah, harga beli, dan supplier. Stok serta biaya pembelian akan tercatat bersama.",
+            "/stok",
+          ],
+          [
+            "03",
+            "Buat nota pelanggan",
+            "Buka Kasir & Nota, pilih Buat nota baru. Tambahkan sparepart dan jasa, pilih montir, lalu isi nama pelanggan. Draf belum mengurangi stok.",
+            "/kasir?buat=1",
+          ],
+          [
+            "04",
+            "Selesaikan pembayaran",
+            "Pilih metode pembayaran, masukkan uang diterima, dan periksa kembalian. Setelah disimpan, stok berkurang dan pemasukan masuk buku kas. Nota dapat dicetak.",
+            "/kasir",
+          ],
+          [
+            "05",
+            "Rekap ongkos & kas",
+            "Pemilik memeriksa pekerjaan montir dan membayar ongkos setelah seluruh pekerjaan harian selesai. Tutup kas setelah semua pembayaran selesai.",
+            "/montir",
+          ],
+          [
+            "06",
+            "Baca hasil analisis",
+            "Pilih sumber sintetis tim DS atau operasional aplikasi. Tentukan tanggal, kategori, dan status. Baca catatan sumber agar data historis tidak dianggap data nyata bengkel.",
+            "/analisis",
+          ],
+        ].map(([n, title, text, href]) => (
+          <article key={n} className="glass guide-card">
+            <span className="number-chip">{n}</span>
+            <h3>{title}</h3>
+            <p>{text}</p>
+            <Link className="text-link small mt-4" href={href}>
+              Buka modul <ArrowRight size={14} />
+            </Link>
+          </article>
+        ))}
+      </div>
+      <section className="glass settings-card">
+        <h2>Hal yang perlu diketahui</h2>
+        <div className="stack small muted leading-7">
+          <p>
+            Setiap akun baru menunggu persetujuan admin. Pemilik dapat
+            mengaktifkan akun melalui Pengaturan. Kata sandi tidak ditampilkan
+            di halaman atau repositori.
+          </p>
+          <p>
+            QRIS dan transfer adalah pencatatan metode pembayaran. Periksa dana
+            masuk di kanal pembayaran yang digunakan sebelum mengonfirmasi nota.
+          </p>
+          <p>
+            Saldo kas bersih berbeda dari laba. Profit kotor pada analisis
+            adalah pendapatan setelah diskon dikurangi harga pokok barang,
+            sebelum ongkos montir dan beban operasional.
+          </p>
+          <p>
+            Rekomendasi stok memakai aturan batas minimum. Asisten menampilkan
+            ringkasan aturan apabila layanan tim AI belum tersambung. Hasil
+            tersebut diberi label dan tidak diklaim sebagai model yang sudah
+            dievaluasi.
+          </p>
+          <p>
+            Aplikasi memerlukan koneksi ke server dan PostgreSQL. Mode offline
+            dengan sinkronisasi otomatis belum termasuk scope MVP.
+          </p>
+        </div>
+      </section>
+    </>
+  );
+}

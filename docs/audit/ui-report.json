@@ -1,0 +1,531 @@
+{
+  "report": [
+    {
+      "route": "dashboard",
+      "width": 1440,
+      "overflow": {
+        "viewport": 1440,
+        "width": 1440,
+        "offenders": []
+      },
+      "violations": [],
+      "accessibilityScanned": true
+    },
+    {
+      "route": "stok",
+      "width": 1440,
+      "overflow": {
+        "viewport": 1440,
+        "width": 1440,
+        "offenders": []
+      },
+      "violations": [],
+      "accessibilityScanned": true
+    },
+    {
+      "route": "kasir",
+      "width": 1440,
+      "overflow": {
+        "viewport": 1440,
+        "width": 1440,
+        "offenders": []
+      },
+      "violations": [],
+      "accessibilityScanned": true
+    },
+    {
+      "route": "kasir?buat=1",
+      "width": 1440,
+      "overflow": {
+        "viewport": 1440,
+        "width": 1440,
+        "offenders": []
+      },
+      "violations": [],
+      "accessibilityScanned": true
+    },
+    {
+      "route": "montir",
+      "width": 1440,
+      "overflow": {
+        "viewport": 1440,
+        "width": 1440,
+        "offenders": []
+      },
+      "violations": [],
+      "accessibilityScanned": true
+    },
+    {
+      "route": "keuangan",
+      "width": 1440,
+      "overflow": {
+        "viewport": 1440,
+        "width": 1440,
+        "offenders": []
+      },
+      "violations": [],
+      "accessibilityScanned": true
+    },
+    {
+      "route": "analisis",
+      "width": 1440,
+      "overflow": {
+        "viewport": 1440,
+        "width": 1440,
+        "offenders": []
+      },
+      "violations": [],
+      "accessibilityScanned": true
+    },
+    {
+      "route": "pengaturan",
+      "width": 1440,
+      "overflow": {
+        "viewport": 1440,
+        "width": 1440,
+        "offenders": []
+      },
+      "violations": [],
+      "accessibilityScanned": true
+    },
+    {
+      "route": "panduan",
+      "width": 1440,
+      "overflow": {
+        "viewport": 1440,
+        "width": 1440,
+        "offenders": []
+      },
+      "violations": [],
+      "accessibilityScanned": true
+    },
+    {
+      "route": "dashboard",
+      "width": 834,
+      "overflow": {
+        "viewport": 834,
+        "width": 834,
+        "offenders": []
+      },
+      "violations": [],
+      "accessibilityScanned": false
+    },
+    {
+      "route": "stok",
+      "width": 834,
+      "overflow": {
+        "viewport": 834,
+        "width": 834,
+        "offenders": []
+      },
+      "violations": [],
+      "accessibilityScanned": false
+    },
+    {
+      "route": "kasir",
+      "width": 834,
+      "overflow": {
+        "viewport": 834,
+        "width": 834,
+        "offenders": []
+      },
+      "violations": [],
+      "accessibilityScanned": false
+    },
+    {
+      "route": "kasir?buat=1",
+      "width": 834,
+      "overflow": {
+        "viewport": 834,
+        "width": 834,
+        "offenders": []
+      },
+      "violations": [],
+      "accessibilityScanned": false
+    },
+    {
+      "route": "montir",
+      "width": 834,
+      "overflow": {
+        "viewport": 834,
+        "width": 834,
+        "offenders": []
+      },
+      "violations": [],
+      "accessibilityScanned": false
+    },
+    {
+      "route": "keuangan",
+      "width": 834,
+      "overflow": {
+        "viewport": 834,
+        "width": 834,
+        "offenders": []
+      },
+      "violations": [],
+      "accessibilityScanned": false
+    },
+    {
+      "route": "analisis",
+      "width": 834,
+      "overflow": {
+        "viewport": 834,
+        "width": 834,
+        "offenders": []
+      },
+      "violations": [],
+      "accessibilityScanned": false
+    },
+    {
+      "route": "pengaturan",
+      "width": 834,
+      "overflow": {
+        "viewport": 834,
+        "width": 834,
+        "offenders": []
+      },
+      "violations": [],
+      "accessibilityScanned": false
+    },
+    {
+      "route": "panduan",
+      "width": 834,
+      "overflow": {
+        "viewport": 834,
+        "width": 834,
+        "offenders": []
+      },
+      "violations": [],
+      "accessibilityScanned": false
+    },
+    {
+      "route": "dashboard",
+      "width": 390,
+      "overflow": {
+        "viewport": 390,
+        "width": 390,
+        "offenders": [
+          "kpi glass",
+          "kpi-label",
+          "",
+          "kpi-icon",
+          "lucide lucide-trending-up",
+          "",
+          "",
+          "kpi-value",
+          "kpi-caption",
+          "mini-bars",
+          "mini-bar",
+          "mini-bar"
+        ]
+      },
+      "violations": [],
+      "accessibilityScanned": true
+    },
+    {
+      "route": "stok",
+      "width": 390,
+      "overflow": {
+        "viewport": 390,
+        "width": 390,
+        "offenders": [
+          "kpi glass",
+          "kpi-label",
+          "kpi-icon",
+          "lucide lucide-package",
+          "",
+          "",
+          "",
+          "",
+          "kpi-value",
+          "kpi-caption",
+          "kpi glass",
+          "kpi-label"
+        ]
+      },
+      "violations": [],
+      "accessibilityScanned": true
+    },
+    {
+      "route": "kasir",
+      "width": 390,
+      "overflow": {
+        "viewport": 390,
+        "width": 390,
+        "offenders": [
+          "kpi glass",
+          "kpi-label",
+          "",
+          "kpi-icon",
+          "lucide lucide-trending-up",
+          "",
+          "",
+          "kpi-value",
+          "kpi-caption",
+          "mini-bars",
+          "mini-bar",
+          "mini-bar"
+        ]
+      },
+      "violations": [],
+      "accessibilityScanned": true
+    },
+    {
+      "route": "kasir?buat=1",
+      "width": 390,
+      "overflow": {
+        "viewport": 390,
+        "width": 390,
+        "offenders": []
+      },
+      "violations": [],
+      "accessibilityScanned": true
+    },
+    {
+      "route": "montir",
+      "width": 390,
+      "overflow": {
+        "viewport": 390,
+        "width": 390,
+        "offenders": [
+          "kpi glass",
+          "kpi-label",
+          "",
+          "kpi-icon",
+          "lucide lucide-wrench",
+          "",
+          "kpi-value",
+          "kpi-caption",
+          "kpi glass",
+          "kpi-label",
+          "",
+          "kpi-icon"
+        ]
+      },
+      "violations": [],
+      "accessibilityScanned": true
+    },
+    {
+      "route": "keuangan",
+      "width": 390,
+      "overflow": {
+        "viewport": 390,
+        "width": 390,
+        "offenders": [
+          "kpi glass",
+          "kpi-label",
+          "",
+          "kpi-icon",
+          "lucide lucide-trending-down",
+          "",
+          "",
+          "kpi-value",
+          "kpi-caption",
+          "kpi glass",
+          "kpi-label",
+          ""
+        ]
+      },
+      "violations": [],
+      "accessibilityScanned": true
+    },
+    {
+      "route": "analisis",
+      "width": 390,
+      "overflow": {
+        "viewport": 390,
+        "width": 390,
+        "offenders": []
+      },
+      "violations": [],
+      "accessibilityScanned": true
+    },
+    {
+      "route": "pengaturan",
+      "width": 390,
+      "overflow": {
+        "viewport": 390,
+        "width": 390,
+        "offenders": []
+      },
+      "violations": [],
+      "accessibilityScanned": true
+    },
+    {
+      "route": "panduan",
+      "width": 390,
+      "overflow": {
+        "viewport": 390,
+        "width": 390,
+        "offenders": []
+      },
+      "violations": [],
+      "accessibilityScanned": true
+    },
+    {
+      "route": "dashboard",
+      "width": 320,
+      "overflow": {
+        "viewport": 320,
+        "width": 320,
+        "offenders": [
+          "kpi glass",
+          "kpi-label",
+          "",
+          "kpi-icon",
+          "lucide lucide-trending-up",
+          "",
+          "",
+          "kpi-value",
+          "kpi-caption",
+          "mini-bars",
+          "mini-bar",
+          "mini-bar"
+        ]
+      },
+      "violations": [],
+      "accessibilityScanned": false
+    },
+    {
+      "route": "stok",
+      "width": 320,
+      "overflow": {
+        "viewport": 320,
+        "width": 320,
+        "offenders": [
+          "kpi glass",
+          "kpi-label",
+          "",
+          "kpi-icon",
+          "lucide lucide-package",
+          "",
+          "",
+          "",
+          "",
+          "kpi-value",
+          "kpi-caption",
+          "kpi glass"
+        ]
+      },
+      "violations": [],
+      "accessibilityScanned": false
+    },
+    {
+      "route": "kasir",
+      "width": 320,
+      "overflow": {
+        "viewport": 320,
+        "width": 320,
+        "offenders": [
+          "kpi glass",
+          "kpi-label",
+          "",
+          "kpi-icon",
+          "lucide lucide-trending-up",
+          "",
+          "",
+          "kpi-value",
+          "kpi-caption",
+          "mini-bars",
+          "mini-bar",
+          "mini-bar"
+        ]
+      },
+      "violations": [],
+      "accessibilityScanned": false
+    },
+    {
+      "route": "kasir?buat=1",
+      "width": 320,
+      "overflow": {
+        "viewport": 320,
+        "width": 320,
+        "offenders": []
+      },
+      "violations": [],
+      "accessibilityScanned": false
+    },
+    {
+      "route": "montir",
+      "width": 320,
+      "overflow": {
+        "viewport": 320,
+        "width": 320,
+        "offenders": [
+          "kpi glass",
+          "kpi-label",
+          "",
+          "kpi-icon",
+          "lucide lucide-wrench",
+          "",
+          "kpi-value",
+          "kpi-caption",
+          "kpi glass",
+          "kpi-label",
+          "",
+          "kpi-icon"
+        ]
+      },
+      "violations": [],
+      "accessibilityScanned": false
+    },
+    {
+      "route": "keuangan",
+      "width": 320,
+      "overflow": {
+        "viewport": 320,
+        "width": 320,
+        "offenders": [
+          "kpi glass",
+          "kpi-label",
+          "",
+          "kpi-icon",
+          "lucide lucide-trending-down",
+          "",
+          "",
+          "kpi-value",
+          "kpi-caption",
+          "kpi glass",
+          "kpi-label",
+          ""
+        ]
+      },
+      "violations": [],
+      "accessibilityScanned": false
+    },
+    {
+      "route": "analisis",
+      "width": 320,
+      "overflow": {
+        "viewport": 320,
+        "width": 320,
+        "offenders": []
+      },
+      "violations": [],
+      "accessibilityScanned": false
+    },
+    {
+      "route": "pengaturan",
+      "width": 320,
+      "overflow": {
+        "viewport": 320,
+        "width": 320,
+        "offenders": []
+      },
+      "violations": [],
+      "accessibilityScanned": false
+    },
+    {
+      "route": "panduan",
+      "width": 320,
+      "overflow": {
+        "viewport": 320,
+        "width": 320,
+        "offenders": []
+      },
+      "violations": [],
+      "accessibilityScanned": false
+    }
+  ],
+  "errors": []
+}

@@ -1,0 +1,566 @@
+"use client";
+import Link from "next/link";
+import {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  useCallback,
+  type ReactNode,
+} from "react";
+import { useRouter } from "next/navigation";
+import {
+  LayoutDashboard,
+  Boxes,
+  ReceiptText,
+  Wrench,
+  Wallet,
+  ChartNoAxesCombined,
+  Settings2,
+  Bell,
+  Sun,
+  Moon,
+  Plus,
+  ArrowLeft,
+  ArrowUpRight,
+  CircleHelp,
+  Menu,
+  LogOut,
+  CheckCircle2,
+  X,
+  Sparkles,
+  RefreshCw,
+  ShieldCheck,
+} from "lucide-react";
+import type {
+  Snapshot,
+  User,
+  Module,
+  Product,
+  Sale,
+  Mechanic,
+} from "@/lib/types";
+import { api } from "@/lib/client";
+import { initials, dateLabel } from "@/lib/format";
+import { Button, Modal, Badge } from "./ui";
+import { BusinessModals } from "./workshop-modals";
+import { Overview } from "./overview";
+import { Inventory } from "./inventory";
+import { Cashier } from "./cashier";
+import { Mechanics } from "./mechanics";
+import { Finance } from "./finance";
+import { Analysis } from "./analysis";
+import { Settings, Guide } from "./settings";
+
+export type ModalRequest = {
+  kind: string;
+  product?: Product;
+  sale?: Sale;
+  mechanic?: Mechanic;
+  date?: string;
+};
+type WorkshopContext = {
+  data: Snapshot;
+  revision: number;
+  syncStatus: string;
+  user: User;
+  open: (modal: ModalRequest) => void;
+  close: () => void;
+  refresh: () => Promise<void>;
+  notify: (message: string, error?: boolean) => void;
+};
+const Context = createContext<WorkshopContext | null>(null);
+export const useWorkshop = () => {
+  const c = useContext(Context);
+  if (!c) throw new Error("Workshop context missing");
+  return c;
+};
+export const navigation = [
+  { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { id: "stok", label: "Stok & Lokasi", icon: Boxes },
+  { id: "kasir", label: "Kasir & Nota", icon: ReceiptText },
+  { id: "montir", label: "Montir", icon: Wrench },
+  { id: "keuangan", label: "Keuangan", icon: Wallet },
+  { id: "analisis", label: "Analisis", icon: ChartNoAxesCombined },
+];
+const headings: Record<Module, [string, string]> = {
+  dashboard: [
+    "Bengkel dalam kendali.",
+    "Pantau aktivitas, stok, dan transaksi bengkel Anda hari ini.",
+  ],
+  stok: [
+    "Stok & Lokasi",
+    "Temukan sparepart lebih cepat. Stok dan lokasi tersusun rapi.",
+  ],
+  kasir: [
+    "Kasir & Nota",
+    "Satu nota untuk barang dan jasa. Semua tercatat dengan rapi.",
+  ],
+  montir: [
+    "Montir & Ongkos Kerja",
+    "Pekerjaan terpantau, ongkos kerja terhitung dengan jelas.",
+  ],
+  keuangan: [
+    "Keuangan Bengkel",
+    "Pahami pemasukan dan pengeluaran, dari hari ke hari.",
+  ],
+  analisis: [
+    "Analisis Bengkel",
+    "Ubah data penjualan menjadi keputusan yang lebih terarah.",
+  ],
+  pengaturan: [
+    "Pengaturan",
+    "Kelola akun, akses tim, dan preferensi ruang kerja Anda.",
+  ],
+  panduan: [
+    "Panduan Penggunaan",
+    "Mulai dari pencarian barang, sampai melihat hasil penjualan.",
+  ],
+};
+export function Workshop({
+  module,
+  user,
+  initialData,
+}: {
+  module: Module;
+  user: User;
+  initialData: Snapshot;
+}) {
+  const [data, setData] = useState(initialData);
+  const [revision, setRevision] = useState(0);
+  const [syncStatus, setSyncStatus] = useState(
+    "Menghubungkan pembaruan langsung…",
+  );
+  const [modal, setModal] = useState<ModalRequest | null>(null);
+  const [theme, setTheme] = useState("clear");
+  const [toast, setToast] = useState<{
+    message: string;
+    error: boolean;
+  } | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
+  const router = useRouter();
+  useEffect(() => {
+    const saved = localStorage.getItem("yonk-theme") ?? "clear";
+    document.documentElement.dataset.theme = saved;
+    // Load a persisted preference after hydration without changing server markup.
+    requestAnimationFrame(() => setTheme(saved));
+  }, []);
+  useEffect(() => {
+    if (!toast) return;
+    const id = setTimeout(() => setToast(null), 5000);
+    return () => clearTimeout(id);
+  }, [toast]);
+  const notify = useCallback(
+    (message: string, error = false) => setToast({ message, error }),
+    [],
+  );
+  const refresh = useCallback(async () => {
+    setRefreshing(true);
+    try {
+      setData(await api<Snapshot>("snapshot"));
+      setRevision((value) => value + 1);
+    } finally {
+      setRefreshing(false);
+    }
+  }, []);
+  useEffect(() => {
+    let source: EventSource | undefined;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let fetching = false;
+    let pending = false;
+    let active = true;
+    const reload = async () => {
+      if (document.hidden || !active) return;
+      if (fetching) {
+        pending = true;
+        return;
+      }
+      fetching = true;
+      try {
+        await refresh();
+      } catch {
+        setSyncStatus("Koneksi terputus · mencoba kembali otomatis");
+      } finally {
+        fetching = false;
+        if (pending) {
+          pending = false;
+          void reload();
+        }
+      }
+    };
+    const queue = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => void reload(), 180);
+    };
+    const connect = () => {
+      source?.close();
+      if (document.hidden) return;
+      source = new EventSource("/api/events");
+      source.addEventListener("ready", () => {
+        setSyncStatus("Pembaruan langsung aktif");
+        queue();
+      });
+      source.addEventListener("change", queue);
+      source.addEventListener("expired", () => {
+        source?.close();
+        router.replace("/login");
+      });
+      source.onerror = () =>
+        setSyncStatus("Menghubungkan ulang · cadangan cek 30 detik");
+    };
+    const visibility = () => {
+      connect();
+      if (!document.hidden) queue();
+    };
+    connect();
+    const fallback = setInterval(() => void reload(), 30000);
+    document.addEventListener("visibilitychange", visibility);
+    window.addEventListener("online", visibility);
+    return () => {
+      active = false;
+      source?.close();
+      clearTimeout(timer);
+      clearInterval(fallback);
+      document.removeEventListener("visibilitychange", visibility);
+      window.removeEventListener("online", visibility);
+    };
+  }, [refresh, router]);
+  const toggleTheme = () => {
+    const next = theme === "clear" ? "tinted" : "clear";
+    setTheme(next);
+    localStorage.setItem("yonk-theme", next);
+    document.documentElement.dataset.theme = next;
+  };
+  const logout = async () => {
+    try {
+      await api("auth/logout", "POST");
+      router.replace("/login");
+      router.refresh();
+    } catch (e) {
+      notify((e as Error).message, true);
+    }
+  };
+  const allowedNav = navigation.filter(
+    (n) => user.role !== "MECHANIC" || ["stok", "montir"].includes(n.id),
+  );
+  const [title, subtitle] = headings[module];
+  const low = data.products.filter((p) => p.stock <= p.minStock);
+  let action: ReactNode = null;
+  if (["dashboard", "kasir"].includes(module))
+    action = (
+      <Link href="/kasir?buat=1" className="button primary">
+        <Plus size={16} />
+        Buat nota baru
+      </Link>
+    );
+  else if (module === "stok" && user.role !== "MECHANIC")
+    action = (
+      <Button variant="primary" onClick={() => setModal({ kind: "product" })}>
+        <Plus size={16} />
+        Tambah barang
+      </Button>
+    );
+  else if (module === "montir" && user.role === "OWNER")
+    action = (
+      <Button variant="primary" onClick={() => setModal({ kind: "mechanic" })}>
+        <Plus size={16} />
+        Tambah montir
+      </Button>
+    );
+  else if (module === "keuangan")
+    action = (
+      <Button variant="primary" onClick={() => setModal({ kind: "cash" })}>
+        <Plus size={16} />
+        Catat transaksi
+      </Button>
+    );
+  else if (module === "analisis")
+    action = (
+      <a
+        className="button primary"
+        href="https://datastudio.google.com/reporting/01a82dad-99c6-4b72-aca9-2a963e13cfab"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Dashboard Looker Studio
+        <ArrowUpRight size={16} />
+      </a>
+    );
+  return (
+    <Context.Provider
+      value={{
+        data,
+        revision,
+        syncStatus,
+        user,
+        open: setModal,
+        close: () => setModal(null),
+        refresh,
+        notify,
+      }}
+    >
+      <div className="app-container">
+        <header className="topbar">
+          <Link
+            href={user.role === "MECHANIC" ? "/stok" : "/dashboard"}
+            className="brand"
+          >
+            <img className="brand-mark" src="/icon.svg" alt="" />
+            <span>
+              <strong>YONK JAYA</strong>
+              <small>Stok Rapi, Bengkel Lancar</small>
+            </span>
+          </Link>
+          <nav aria-label="Navigasi utama" className="desktop-nav">
+            {allowedNav.map((n) => (
+              <Link
+                key={n.id}
+                href={`/${n.id}`}
+                className={`nav-link ${module === n.id ? "active" : ""}`}
+                aria-current={module === n.id ? "page" : undefined}
+              >
+                <n.icon size={14} />
+                {n.label}
+              </Link>
+            ))}
+          </nav>
+          <div className="topbar-tools">
+            <button
+              className="icon-button optional-tool"
+              aria-label="Muat ulang data"
+              title="Muat ulang data"
+              onClick={() => refresh().catch((e) => notify(e.message, true))}
+            >
+              <RefreshCw size={16} className={refreshing ? "spin" : ""} />
+            </button>
+            <button
+              className="icon-button"
+              onClick={toggleTheme}
+              aria-label={
+                theme === "clear" ? "Gunakan tema gelap" : "Gunakan tema terang"
+              }
+            >
+              {theme === "clear" ? <Moon size={16} /> : <Sun size={16} />}
+            </button>
+            <button
+              className="icon-button relative"
+              onClick={() => setModal({ kind: "notifications" })}
+              aria-label={`Notifikasi: ${low.length} barang perlu perhatian`}
+            >
+              <Bell size={16} />
+              {low.length > 0 && (
+                <span className="absolute right-2 top-1.5 h-1.5 w-1.5 rounded-full bg-rose-500" />
+              )}
+            </button>
+            <Link
+              className="icon-button hide-mobile"
+              href="/pengaturan"
+              aria-label="Pengaturan"
+            >
+              <Settings2 size={16} />
+            </Link>
+            <button
+              className="profile-button"
+              onClick={() => setModal({ kind: "profile-menu" })}
+              aria-label={`Akun ${user.name}`}
+            >
+              <span className="avatar">{initials(user.name)}</span>
+            </button>
+          </div>
+        </header>
+        <main id="main-content" className="page-enter">
+          <section className="page-heading">
+            <div className="heading-left">
+              <Link
+                className="icon-button"
+                href={module === "dashboard" ? "/panduan" : "/dashboard"}
+                aria-label={
+                  module === "dashboard" ? "Panduan" : "Kembali ke dashboard"
+                }
+              >
+                <ArrowLeft size={17} />
+              </Link>
+              <div>
+                <div className="breadcrumb">
+                  Ruang kerja <span>/</span> Terus Jaya Motor
+                </div>
+                <h1>{title}</h1>
+                <p>{subtitle}</p>
+              </div>
+            </div>
+            <div className="heading-actions">
+              {module === "keuangan" && (
+                <Button onClick={() => setModal({ kind: "export" })}>
+                  Ekspor laporan
+                </Button>
+              )}
+              {action}
+            </div>
+          </section>
+          {data.demo && (
+            <p className="demo-notice">
+              <span className="demo-dot" />
+              Mode demo · data operasional simulasi, bukan transaksi nyata UMKM
+            </p>
+          )}
+          {module === "dashboard" && <Overview />}
+          {module === "stok" && <Inventory />}
+          {module === "kasir" && <Cashier />}
+          {module === "montir" && <Mechanics />}
+          {module === "keuangan" && <Finance />}
+          {module === "analisis" && <Analysis />}
+          {module === "pengaturan" && <Settings />}
+          {module === "panduan" && <Guide />}
+        </main>
+        <footer className="page-footer">
+          <span>© 2026 YONK JAYA · Bengkel Terus Jaya Motor · A26-CS049</span>
+          <div className="row">
+            <span className="footer-status">
+              <span />
+              {dateLabel(data.today)} · WIB
+            </span>
+            <Link href="/panduan" className="row">
+              <CircleHelp size={12} />
+              Panduan
+            </Link>
+          </div>
+        </footer>
+      </div>
+      <nav className="mobile-nav" aria-label="Navigasi ponsel">
+        {(user.role === "MECHANIC"
+          ? allowedNav
+          : [navigation[0], navigation[1], navigation[2], navigation[4]]
+        ).map((n) => (
+          <Link
+            key={n.id}
+            href={`/${n.id}`}
+            aria-current={module === n.id ? "page" : undefined}
+            className={`${module === n.id ? "active" : ""} ${n.id === "kasir" ? "central" : ""}`}
+          >
+            <n.icon size={19} />
+            {n.id === "stok" ? "Stok" : n.id === "kasir" ? "Kasir" : n.label}
+          </Link>
+        ))}
+        <button
+          className={
+            ["analisis", "montir", "pengaturan", "panduan"].includes(module)
+              ? "active"
+              : ""
+          }
+          onClick={() => setModal({ kind: "menu" })}
+        >
+          <Menu size={19} />
+          Lainnya
+        </button>
+      </nav>
+      {modal && <BusinessModals request={modal} />}
+      {modal?.kind === "notifications" && (
+        <Modal
+          title="Perlu perhatian Anda"
+          description="Peringatan berdasarkan stok operasional saat ini."
+          onClose={() => setModal(null)}
+        >
+          <div className="stack">
+            {low.length ? (
+              low.slice(0, 12).map((p) => (
+                <Link
+                  key={p.id}
+                  className="row space-between glass p-3"
+                  href={`/stok?q=${encodeURIComponent(p.name)}`}
+                  onClick={() => setModal(null)}
+                >
+                  <span>
+                    <strong className="small">{p.name}</strong>
+                    <small className="block muted">
+                      {p.location} · minimum {p.minStock}
+                    </small>
+                  </span>
+                  <Badge tone={p.stock === 0 ? "danger" : "warning"}>
+                    Sisa {p.stock}
+                  </Badge>
+                </Link>
+              ))
+            ) : (
+              <p className="muted small">
+                Semua stok berada di atas batas minimum.
+              </p>
+            )}
+          </div>
+        </Modal>
+      )}
+      {modal?.kind === "profile-menu" && (
+        <Modal
+          title={user.name}
+          description={user.email}
+          onClose={() => setModal(null)}
+        >
+          <div className="stack">
+            <Badge tone="info">
+              {user.role === "OWNER"
+                ? "Pemilik / Admin"
+                : user.role === "CASHIER"
+                  ? "Kasir"
+                  : "Montir"}
+            </Badge>
+            <Link href="/pengaturan" className="button secondary">
+              <Settings2 size={16} />
+              Kelola akun & tim
+            </Link>
+            <Link href="/panduan" className="button secondary">
+              <CircleHelp size={16} />
+              Panduan penggunaan
+            </Link>
+            <Button variant="danger" onClick={logout}>
+              <LogOut size={16} />
+              Keluar dari akun
+            </Button>
+          </div>
+        </Modal>
+      )}
+      {modal?.kind === "menu" && (
+        <Modal title="Menu bengkel" onClose={() => setModal(null)}>
+          <div className="mobile-menu-grid">
+            {allowedNav.map((n) => (
+              <Link key={n.id} href={`/${n.id}`} onClick={() => setModal(null)}>
+                <n.icon size={19} />
+                {n.label}
+              </Link>
+            ))}
+            <Link href="/pengaturan">
+              <Settings2 size={19} />
+              Pengaturan
+            </Link>
+            <Link href="/panduan">
+              <CircleHelp size={19} />
+              Panduan
+            </Link>
+          </div>
+        </Modal>
+      )}
+      {user.role !== "MECHANIC" && (
+        <button
+          className="sr-only focus:not-sr-only"
+          onClick={() => setModal({ kind: "assistant" })}
+        >
+          <Sparkles />
+          Buka asisten bengkel
+        </button>
+      )}
+      {toast && (
+        <div
+          className={`toast ${toast.error ? "error" : ""}`}
+          role={toast.error ? "alert" : "status"}
+        >
+          {toast.error ? <ShieldCheck size={19} /> : <CheckCircle2 size={19} />}
+          <span>{toast.message}</span>
+          <button
+            onClick={() => setToast(null)}
+            aria-label="Tutup pemberitahuan"
+          >
+            <X size={16} />
+          </button>
+        </div>
+      )}
+    </Context.Provider>
+  );
+}

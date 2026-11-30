@@ -1,0 +1,476 @@
+import { NextRequest, NextResponse } from "next/server";
+import { Prisma } from "@/generated/prisma/client";
+import { z, ZodError } from "zod";
+import { db } from "@/lib/db";
+import {
+  requireUser,
+  createSession,
+  destroySession,
+  rateLimit,
+} from "@/lib/auth";
+import {
+  hashPassword,
+  hashToken,
+  randomToken,
+  verifyPassword,
+} from "@/lib/password";
+import { loginSchema, registerSchema, dateSchema } from "@/lib/schemas";
+import { AppError } from "@/lib/errors";
+import { sendReset } from "@/lib/mail";
+import * as service from "@/lib/services";
+import { analytics } from "@/lib/analytics";
+import { csvCell } from "@/lib/business";
+import { localDate } from "@/lib/format";
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+type Context = { params: Promise<{ path: string[] }> };
+
+async function handle(req: NextRequest, context: Context) {
+  try {
+    const path = (await context.params).path;
+    const route = path.join("/");
+    const method = req.method;
+    let body: unknown = {};
+    if (method !== "GET") {
+      const origin = req.headers.get("origin");
+      const accepted = new Set([
+        new URL(process.env.APP_URL ?? "http://localhost:3000").origin,
+      ]);
+      if (process.env.NODE_ENV !== "production") {
+        accepted.add("http://127.0.0.1:3000");
+        accepted.add("http://localhost:3000");
+      }
+      if (!origin || !accepted.has(origin))
+        throw new AppError(
+          "Permintaan berasal dari halaman yang tidak diizinkan.",
+          403,
+        );
+      if (!req.headers.get("content-type")?.startsWith("application/json"))
+        throw new AppError("Gunakan format JSON.", 415);
+      const reader = req.body?.getReader();
+      const decoder = new TextDecoder();
+      let raw = "",
+        bytes = 0;
+      if (Number(req.headers.get("content-length")) > 65536)
+        throw new AppError("Data terlalu besar.", 413);
+      if (reader) {
+        while (true) {
+          const chunk = await reader.read();
+          if (chunk.done) break;
+          bytes += chunk.value.byteLength;
+          if (bytes > 65536) {
+            await reader.cancel();
+            throw new AppError("Data terlalu besar.", 413);
+          }
+          raw += decoder.decode(chunk.value, { stream: true });
+        }
+        raw += decoder.decode();
+      }
+      try {
+        body = JSON.parse(raw);
+      } catch {
+        throw new AppError("Format data tidak valid.");
+      }
+    }
+    if (method === "POST" && route === "auth/login") {
+      const input = loginSchema.parse(body);
+      await rateLimit("login", input.email);
+      await rateLimit("login-global", "global", 300);
+      const user = await db.user.findUnique({ where: { email: input.email } });
+      // Equal scrypt work for unknown accounts reduces email enumeration by timing.
+      const fallback =
+        "scrypt:00000000000000000000000000000000:" + "0".repeat(128);
+      const valid = await verifyPassword(
+        input.password,
+        user?.passwordHash ?? fallback,
+      );
+      if (!user || !valid)
+        throw new AppError("Email atau kata sandi belum sesuai.", 401);
+      if (user.status !== "ACTIVE")
+        throw new AppError(
+          "Akun belum aktif. Hubungi pemilik bengkel untuk persetujuan.",
+          403,
+        );
+      await createSession(user.id, input.remember);
+      return json({ ok: true });
+    }
+    if (method === "POST" && route === "auth/register") {
+      const input = registerSchema.parse(body);
+      await rateLimit("register", "global", 30);
+      if (await db.user.findUnique({ where: { email: input.email } }))
+        throw new AppError(
+          "Pendaftaran tidak dapat diproses. Gunakan email lain atau hubungi pemilik.",
+        );
+      await db.user.create({
+        data: {
+          name: input.name,
+          email: input.email,
+          passwordHash: await hashPassword(input.password),
+          role: input.role,
+          status: "PENDING",
+        },
+      });
+      return json({ ok: true }, 201);
+    }
+    if (method === "POST" && route === "auth/forgot") {
+      const { email } = z
+        .object({ email: z.email().transform((s) => s.toLowerCase()) })
+        .parse(body);
+      await rateLimit("reset", email, 3);
+      await rateLimit("reset-global", "global", 50);
+      const user = await db.user.findUnique({ where: { email } });
+      if (user?.status === "ACTIVE") {
+        const token = randomToken();
+        await db.passwordReset.create({
+          data: {
+            id: hashToken(token),
+            userId: user.id,
+            expiresAt: new Date(Date.now() + 1800000),
+          },
+        });
+        try {
+          await sendReset(email, token);
+        } catch {
+          console.error("Password reset delivery unavailable; configure SMTP.");
+        }
+      }
+      return json({
+        message:
+          "Jika email terdaftar dan aktif, instruksi pemulihan akan dikirim. Jika tidak menerima email, hubungi pemilik bengkel.",
+      });
+    }
+    if (method === "POST" && route === "auth/reset") {
+      const { token, password } = z
+        .object({
+          token: z.string().min(32).max(128),
+          password: z.string().min(12).max(128),
+        })
+        .parse(body);
+      await rateLimit("reset-use", "global", 30);
+      const passwordHash = await hashPassword(password);
+      await service.transaction(async (tx) => {
+        const reset = await tx.passwordReset.findUnique({
+          where: { id: hashToken(token) },
+        });
+        if (!reset || reset.usedAt || reset.expiresAt < new Date())
+          throw new AppError(
+            "Tautan sudah kedaluwarsa atau sudah digunakan. Minta tautan baru.",
+          );
+        await tx.user.update({
+          where: { id: reset.userId },
+          data: { passwordHash },
+        });
+        await tx.passwordReset.updateMany({
+          where: { userId: reset.userId, usedAt: null },
+          data: { usedAt: new Date() },
+        });
+        await tx.session.deleteMany({ where: { userId: reset.userId } });
+      });
+      return json({ ok: true });
+    }
+    if (method === "POST" && route === "auth/logout") {
+      await destroySession();
+      return json({ ok: true });
+    }
+    const user = await requireUser();
+    if (method === "GET" && route === "session") return json(user);
+    if (method === "GET" && route === "snapshot")
+      return json(await service.snapshot(user.role));
+    if (method === "GET" && route === "analytics") {
+      await requireUser(["OWNER", "CASHIER"]);
+      const q = req.nextUrl.searchParams;
+      const source = q.get("source") === "live" ? "live" : "historical";
+      const from = dateSchema.parse(
+        q.get("from") ?? (source === "historical" ? "2024-01-01" : localDate()),
+      );
+      const to = dateSchema.parse(
+        q.get("to") ?? (source === "historical" ? "2025-12-31" : localDate()),
+      );
+      if (from > to || +new Date(to) - +new Date(from) > 3660 * 86400000)
+        throw new AppError(
+          "Pilih rentang tanggal yang valid, maksimal 10 tahun.",
+        );
+      return json(
+        await analytics({
+          source,
+          from,
+          to,
+          category: q.get("category") ?? "",
+          status: q.get("status") ?? "all",
+        }),
+      );
+    }
+    if (path[0] === "users") {
+      await requireUser(["OWNER"]);
+      if (method === "GET")
+        return json(
+          await db.user.findMany({
+            select: {
+              id: true,
+              name: true,
+              email: true,
+              role: true,
+              status: true,
+              createdAt: true,
+            },
+            orderBy: { createdAt: "desc" },
+          }),
+        );
+      if (method === "PATCH" && path[1]) {
+        const data = z
+          .object({
+            status: z.enum(["ACTIVE", "DISABLED"]),
+            role: z.enum(["CASHIER", "MECHANIC"]),
+          })
+          .parse(body);
+        const target = await db.user.findUnique({ where: { id: path[1] } });
+        if (!target || target.role === "OWNER" || target.id === user.id)
+          throw new AppError(
+            "Akun pemilik tidak dapat diubah lewat formulir ini.",
+          );
+        await service.transaction(async (tx) => {
+          await tx.user.update({ where: { id: target.id }, data });
+          await tx.session.deleteMany({ where: { userId: target.id } });
+          await tx.auditLog.create({
+            data: {
+              userId: user.id,
+              action: "UPDATE_USER",
+              entity: target.id,
+              detail: `${data.role} ${data.status}`,
+            },
+          });
+        });
+        return json({ ok: true });
+      }
+    }
+    if (route === "audit" && method === "GET") {
+      await requireUser(["OWNER"]);
+      return json(
+        await db.auditLog.findMany({
+          take: 100,
+          orderBy: { createdAt: "desc" },
+          include: { user: { select: { name: true } } },
+        }),
+      );
+    }
+    if (route === "profile" && method === "PATCH") {
+      const data = z
+        .object({
+          name: z.string().trim().min(2).max(80),
+          currentPassword: z.string().min(1).max(128),
+          password: z.string().min(12).max(128).optional(),
+        })
+        .parse(body);
+      const account = await db.user.findUniqueOrThrow({
+        where: { id: user.id },
+      });
+      await rateLimit("profile", user.id);
+      if (!(await verifyPassword(data.currentPassword, account.passwordHash)))
+        throw new AppError("Kata sandi saat ini tidak sesuai.");
+      await service.transaction(async (tx) => {
+        await tx.user.update({
+          where: { id: user.id },
+          data: {
+            name: data.name,
+            ...(data.password
+              ? { passwordHash: await hashPassword(data.password) }
+              : {}),
+          },
+        });
+        if (data.password)
+          await tx.session.deleteMany({ where: { userId: user.id } });
+      });
+      return json({ ok: true, loginAgain: Boolean(data.password) });
+    }
+    if (route === "assistant" && method === "POST") {
+      await requireUser(["OWNER", "CASHIER"]);
+      const { prompt } = z
+        .object({ prompt: z.string().trim().min(1).max(1000) })
+        .parse(body);
+      await rateLimit("assistant", user.id, 20);
+      if (
+        !/stok|barang|bengkel|servis|montir|nota|jual|kas|oli|sparepart|bundling|rak|pengeluaran|pendapatan/i.test(
+          prompt,
+        )
+      )
+        return json({
+          mode: "out-of-scope",
+          answer:
+            "Saya membantu urusan stok, lokasi sparepart, transaksi, montir, dan keuangan bengkel. Coba tanyakan barang yang perlu direstok.",
+        });
+      const products = await db.product.findMany({
+        where: { active: true },
+        select: { name: true, stock: true, minStock: true, location: true },
+      });
+      const low = products.filter((p) => p.stock <= p.minStock);
+      if (process.env.AI_API_URL) {
+        try {
+          const response = await fetch(
+            `${process.env.AI_API_URL.replace(/\/$/, "")}/generate-insight`,
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${process.env.AI_API_KEY ?? ""}`,
+              },
+              body: JSON.stringify({
+                prompt,
+                context: {
+                  lowStock: low.slice(0, 20),
+                  totalProducts: products.length,
+                },
+              }),
+              signal: AbortSignal.timeout(8000),
+            },
+          );
+          const parsed = z
+            .object({ answer: z.string().min(1).max(6000) })
+            .parse(await response.json());
+          if (!response.ok) throw new Error("Upstream failed");
+          return json({ mode: "ai", answer: parsed.answer });
+        } catch {
+          /* Show a grounded, explicitly labeled fallback below. */
+        }
+      }
+      return json({
+        mode: "fallback",
+        answer: `Ringkasan berbasis aturan: ${low.length} dari ${products.length} barang berada di batas minimum. ${low
+          .slice(0, 3)
+          .map((p) => `${p.name}: ${p.stock} unit, ${p.location}`)
+          .join(
+            ". ",
+          )}. Periksa stok fisik sebelum melakukan pembelian. Layanan AI belum tersedia; ini bukan hasil model prediksi.`,
+      });
+    }
+    await requireUser(["OWNER", "CASHIER"]);
+    if (method === "GET" && route === "export") {
+      const from = dateSchema.parse(
+        req.nextUrl.searchParams.get("from") ?? "2000-01-01",
+      );
+      const to = dateSchema.parse(
+        req.nextUrl.searchParams.get("to") ?? localDate(),
+      );
+      const kind = req.nextUrl.searchParams.get("kind");
+      if (from > to)
+        throw new AppError("Tanggal akhir harus setelah tanggal awal.");
+      const rows = await db.cashEntry.findMany({
+        where: {
+          date: { gte: from, lte: to },
+          ...(kind === "INCOME" || kind === "EXPENSE" ? { kind } : {}),
+        },
+        orderBy: { date: "asc" },
+      });
+      const csv =
+        "\uFEFF" +
+        [
+          [
+            "Tanggal",
+            "Jenis",
+            "Kategori",
+            "Keterangan",
+            "Nominal (Rp)",
+            "Metode",
+          ],
+          ...rows.map((r) => [
+            r.date,
+            r.kind === "INCOME" ? "Pemasukan" : "Pengeluaran",
+            r.category,
+            r.description,
+            r.amount,
+            r.method,
+          ]),
+        ]
+          .map((r) => r.map(csvCell).join(","))
+          .join("\r\n");
+      return new NextResponse(csv, {
+        headers: {
+          "Content-Type": "text/csv; charset=utf-8",
+          "Content-Disposition": `attachment; filename="yonk-jaya-kas-${from}-${to}.csv"`,
+          "Cache-Control": "no-store",
+        },
+      });
+    }
+    if (path[0] === "products") {
+      if (method === "POST" && path.length === 1)
+        return json(await service.createProduct(body, user.id), 201);
+      if (method === "PATCH" && path.length === 2)
+        return json(await service.updateProduct(path[1], body, user.id));
+      if (method === "DELETE" && path.length === 2) {
+        await requireUser(["OWNER"]);
+        await service.archiveProduct(path[1], user.id);
+        return json({ ok: true });
+      }
+      if (method === "POST" && path[2] === "receive")
+        return json(await service.receiveStock(path[1], body, user.id));
+      if (method === "POST" && path[2] === "move")
+        return json(
+          await service.moveProduct(
+            path[1],
+            z.object({ location: z.string() }).parse(body).location,
+            user.id,
+          ),
+        );
+    }
+    if (path[0] === "sales") {
+      if (method === "POST" && path[2] === "complete")
+        return json(await service.completeSale(path[1], user.id));
+      if (method === "POST" && path.length === 1)
+        return json(await service.createSale(body, user.id), 201);
+      if (method === "POST" && path[2] === "pay")
+        return json(await service.paySale(path[1], body, user.id));
+      if (method === "DELETE" && path.length === 2) {
+        await service.discardSale(path[1], user.id);
+        return json({ ok: true });
+      }
+    }
+    if (path[0] === "mechanics") {
+      await requireUser(["OWNER"]);
+      if (method === "POST" && path.length === 1)
+        return json(await service.createMechanic(body, user.id), 201);
+      if (method === "POST" && path[2] === "pay")
+        return json(await service.payWage(path[1], body, user.id));
+    }
+    if (route === "cash" && method === "POST")
+      return json(await service.createCash(body, user.id), 201);
+    if (route === "cash/close" && method === "POST") {
+      await requireUser(["OWNER"]);
+      return json(await service.closeCash(body, user.id), 201);
+    }
+    throw new AppError("Halaman API tidak ditemukan.", 404);
+  } catch (e) {
+    if (e instanceof AppError) return json({ error: e.message }, e.status);
+    if (e instanceof ZodError)
+      return json(
+        {
+          error: e.issues[0]?.message ?? "Periksa kolom yang Anda isi.",
+          fields: e.flatten().fieldErrors,
+        },
+        400,
+      );
+    if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002")
+      return json(
+        {
+          error:
+            "Data sudah tersimpan. Periksa kode unik atau muat ulang halaman.",
+        },
+        409,
+      );
+    if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2025")
+      return json({ error: "Data tidak ditemukan. Muat ulang halaman." }, 404);
+    console.error("API failure", e instanceof Error ? e.name : "UnknownError");
+    return json(
+      {
+        error:
+          "Permintaan belum dapat diproses. Periksa koneksi database lalu coba lagi.",
+      },
+      500,
+    );
+  }
+}
+function json(data: unknown, status = 200) {
+  return NextResponse.json(data, {
+    status,
+    headers: { "Cache-Control": "no-store" },
+  });
+}
+export { handle as GET, handle as POST, handle as PATCH, handle as DELETE };

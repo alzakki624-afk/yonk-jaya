@@ -1,0 +1,18 @@
+node_modules/
+src/generated/
+.next/
+out/
+.env*
+!.env.example
+.work/
+Dokumen Capstone/
+artifacts/
+playwright-report/
+test-results/
+*.tsbuildinfo
+*.log
+data/private/
+backups/
+/*.zip
+next-env.d.ts
+**/__pycache__/

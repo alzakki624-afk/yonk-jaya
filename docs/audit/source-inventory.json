@@ -1,0 +1,2210 @@
+[
+  {
+    "path": "(draft) [Asah 2026] Project Brief - A26-CS049.docx",
+    "bytes": 5542501,
+    "sha256": "2a5c18eb445b2aebbcd3d4af466903ad45d9f0ae1d5c6e7cac4c13aa8a0f9ca1",
+    "type": ".docx"
+  },
+  {
+    "path": "(draft) [Asah 2026] Project Brief - A26-CS049.docx::word/media/",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "type": "",
+    "read_bytes": true
+  },
+  {
+    "path": "(draft) [Asah 2026] Project Brief - A26-CS049.docx::word/media/image1.png",
+    "bytes": 3889,
+    "sha256": "275f8eedab09f74a4bbc0c08d6f918c19fa882e3288ab2e125c2939f16b14bf9",
+    "type": ".png",
+    "dimensions": [
+      595,
+      842
+    ]
+  },
+  {
+    "path": "(draft) [Asah 2026] Project Brief - A26-CS049.docx::word/media/image2.png",
+    "bytes": 1035577,
+    "sha256": "c7fd66da8ef8a8ea31c284c29f3821e3c526bd4efdc374d28f9c1ef2a00ca23f",
+    "type": ".png",
+    "dimensions": [
+      1447,
+      2048
+    ]
+  },
+  {
+    "path": "[Asah 2026] Use Case UMKM AbanXku.docx",
+    "bytes": 5576214,
+    "sha256": "d55d3d7423c8923b522aebef448ea1c3f73c67e09f9654940eaaea648b416202",
+    "type": ".docx"
+  },
+  {
+    "path": "[Asah 2026] Use Case UMKM AbanXku.docx::word/media/image3.png",
+    "bytes": 746,
+    "sha256": "ac8a5fdf06976316dcc3e3cb8c041c6dc3c28afe3a26943a8a6b89c660ee1775",
+    "type": ".png",
+    "dimensions": [
+      32,
+      32
+    ]
+  },
+  {
+    "path": "[Asah 2026] Use Case UMKM AbanXku.docx::word/media/image1.png",
+    "bytes": 3889,
+    "sha256": "275f8eedab09f74a4bbc0c08d6f918c19fa882e3288ab2e125c2939f16b14bf9",
+    "type": ".png",
+    "dimensions": [
+      595,
+      842
+    ]
+  },
+  {
+    "path": "[Asah 2026] Use Case UMKM AbanXku.docx::word/media/image4.png",
+    "bytes": 1035577,
+    "sha256": "c7fd66da8ef8a8ea31c284c29f3821e3c526bd4efdc374d28f9c1ef2a00ca23f",
+    "type": ".png",
+    "dimensions": [
+      1447,
+      2048
+    ]
+  },
+  {
+    "path": "[Asah 2026] Use Case UMKM AbanXku.docx::word/media/image6.png",
+    "bytes": 40634,
+    "sha256": "514613f590c0ad365519f8d4a53f4643074f90e0494903782fedf1debc0ad7e2",
+    "type": ".png",
+    "dimensions": [
+      1447,
+      2048
+    ]
+  },
+  {
+    "path": "[Asah 2026] Use Case UMKM AbanXku.docx::word/media/image2.png",
+    "bytes": 784,
+    "sha256": "9bd4ba0d47e61648c102982d084fceafc882442d6fb54bc13d51d49b8e366e9d",
+    "type": ".png",
+    "dimensions": [
+      32,
+      32
+    ]
+  },
+  {
+    "path": "[Asah 2026] Use Case UMKM AbanXku.docx::word/media/image5.png",
+    "bytes": 934,
+    "sha256": "628a0a221d14388113bf213123592bc14d582fff2cc3c62a2ef6c520e55b4bbb",
+    "type": ".png",
+    "dimensions": [
+      32,
+      32
+    ]
+  },
+  {
+    "path": "[Asah 2026] Use Case UMKM AbanXku.docx::word/media/image7.png",
+    "bytes": 783,
+    "sha256": "eeb2833f52e239e27506cc1b471666190253a27423a1a0aeccee3e41da4be298",
+    "type": ".png",
+    "dimensions": [
+      32,
+      32
+    ]
+  },
+  {
+    "path": "Data Science\\[Hands-on] Developing Capstone Projects by Maharani n Halena (1).ipynb",
+    "bytes": 834719,
+    "sha256": "4a1e1f915df7e37b9ed35a0b27d197796576a0be06dae9e76700d222b2bd6329",
+    "type": ".ipynb"
+  },
+  {
+    "path": "Data Science\\Contoh_Visualisasi_Dashboard_Bengkel.pdf",
+    "bytes": 590746,
+    "sha256": "35721ff9be1a3f7221e51b362cd159b42ed5e2e87404ee6ad8033179870f17ce",
+    "type": ".pdf",
+    "pages": 1
+  },
+  {
+    "path": "Data Science\\Data Clean (1).xlsx",
+    "bytes": 7449530,
+    "sha256": "9091e7f29a6e380364c643817d5ec54dcbbf8afc737bbf882e855eedf688a376",
+    "type": ".xlsx"
+  },
+  {
+    "path": "Data Science\\dataset_bengkel_clean (1).zip",
+    "bytes": 3374386,
+    "sha256": "69e2cda32334cddcc8c46bad01e664212b9c480433726792ab0c112588e21cb5",
+    "type": ".zip",
+    "entries": 8
+  },
+  {
+    "path": "Data Science\\dataset_bengkel_clean (1).zip::penggajian_montir_clean.csv",
+    "bytes": 492967,
+    "sha256": "173eb96a44e8d844f936e5f33a7ffe96bae732ac1c4c8654ab806fc58ec8a717",
+    "type": ".csv"
+  },
+  {
+    "path": "Data Science\\dataset_bengkel_clean (1).zip::transaksi_detail_clean.csv",
+    "bytes": 4465437,
+    "sha256": "e73d95010dc148a68828e5f58764a93508b0c7005e85df41fd4c33477fb4b9c8",
+    "type": ".csv"
+  },
+  {
+    "path": "Data Science\\dataset_bengkel_clean (1).zip::pergerakan_stok_clean.csv",
+    "bytes": 4233331,
+    "sha256": "8c643e7e904abf733ba56b86c008f3f53c05aff9bd7895aa6f5ea9711cc00623",
+    "type": ".csv"
+  },
+  {
+    "path": "Data Science\\dataset_bengkel_clean (1).zip::pekerjaan_servis_clean.csv",
+    "bytes": 495867,
+    "sha256": "a422a3aecd3c95f0011f28a2c11b22a3490273c53d27ba6ade17bfe1f4734a66",
+    "type": ".csv"
+  },
+  {
+    "path": "Data Science\\dataset_bengkel_clean (1).zip::pembelian_stok_clean.csv",
+    "bytes": 32165,
+    "sha256": "bc2a4f0e0327e556c13bdc3a678868088f0f974fca7624b9f536af69d7035784",
+    "type": ".csv"
+  },
+  {
+    "path": "Data Science\\dataset_bengkel_clean (1).zip::barang_clean.csv",
+    "bytes": 28764,
+    "sha256": "b219682d54ef10877337a57b8fb403c1cf28848d4b25aacc6fe27f7c2e8c3dd4",
+    "type": ".csv"
+  },
+  {
+    "path": "Data Science\\dataset_bengkel_clean (1).zip::pengeluaran_clean.csv",
+    "bytes": 207511,
+    "sha256": "25ecee6ffb4a0406b5d2f2b285d1b9a20bbcb096122503f328ce32e9b08bfa58",
+    "type": ".csv"
+  },
+  {
+    "path": "Data Science\\dataset_bengkel_clean (1).zip::transaksi_clean.csv",
+    "bytes": 1289827,
+    "sha256": "1950a44b81ccc25ce024853332f0dcce3092370b49eba253dd49eed7cad06920",
+    "type": ".csv"
+  },
+  {
+    "path": "Data Science\\README.docx",
+    "bytes": 7044,
+    "sha256": "9669e3c362f1f38c08127175f90f9cec4067b8a471911d529a58812e695b3ec1",
+    "type": ".docx"
+  },
+  {
+    "path": "Data Sintetis\\barang.csv",
+    "bytes": 28554,
+    "sha256": "f9382dbd9ff4147748b833fa2cb9d5d7962764de22199edae25b838c9ecd6e84",
+    "type": ".csv"
+  },
+  {
+    "path": "Data Sintetis\\montir.csv",
+    "bytes": 720,
+    "sha256": "26b015fb976c252e453365b681d1d22c72ea1e33c638c0ddb4a1e72d6ee06077",
+    "type": ".csv"
+  },
+  {
+    "path": "Data Sintetis\\pekerjaan_servis.csv",
+    "bytes": 495867,
+    "sha256": "81d9d153fb83d8932cdcd9af3fc75c71520da5ff9dcf5f9c5a4bd9bf5269285a",
+    "type": ".csv"
+  },
+  {
+    "path": "Data Sintetis\\pembelian_detail.csv",
+    "bytes": 200780,
+    "sha256": "b2147ee7184c9eae923654de23445f93ddc2dbf5affb86bbb15b8959727e3d06",
+    "type": ".csv"
+  },
+  {
+    "path": "Data Sintetis\\pembelian_stok.csv",
+    "bytes": 32165,
+    "sha256": "a5a25db0f9f94ae82e376700da2a614e0d7b442720f8b2338c397000b58bf872",
+    "type": ".csv"
+  },
+  {
+    "path": "Data Sintetis\\pengeluaran.csv",
+    "bytes": 203443,
+    "sha256": "73fd5856ecf9982aac0517db2ddb8b1c633aae7b11cec0bb6717464743495d38",
+    "type": ".csv"
+  },
+  {
+    "path": "Data Sintetis\\penggajian_montir.csv",
+    "bytes": 496648,
+    "sha256": "cd895669716cd3d322b515d02ee0159ad9b1a60d802757a69b5e1d3baf87fe8c",
+    "type": ".csv"
+  },
+  {
+    "path": "Data Sintetis\\pergerakan_stok.csv",
+    "bytes": 4233331,
+    "sha256": "8c643e7e904abf733ba56b86c008f3f53c05aff9bd7895aa6f5ea9711cc00623",
+    "type": ".csv"
+  },
+  {
+    "path": "Data Sintetis\\transaksi.csv",
+    "bytes": 1400472,
+    "sha256": "d9af70285dd66a8b524ecae513e33186da4c4b6f3ac8233c0d2636ba2f38d357",
+    "type": ".csv"
+  },
+  {
+    "path": "Data Sintetis\\transaksi_detail.csv",
+    "bytes": 4526922,
+    "sha256": "7f39ab6f7033762eddf76c4c2d7c3bf7927bfc5febaab3179044e2481cf2d47a",
+    "type": ".csv"
+  },
+  {
+    "path": "Data Sintetis\\users.csv",
+    "bytes": 690,
+    "sha256": "17ce7f0ae6fa24a945cde0bc1e5742811c3da0569e6b93ec113a2b55aa5975e0",
+    "type": ".csv"
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\akun_berhasil_dibuat_mobile_yonk_jaya\\code.html",
+    "bytes": 11507,
+    "sha256": "a8076b766958549680602ea9a7f47e86b5afad6f51dcf2fcef1f89b4e19c6306",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\akun_berhasil_dibuat_tablet_yonk_jaya\\code.html",
+    "bytes": 11665,
+    "sha256": "3e5ca452f599f9cc73f27eaf8d7130192c10f80a07505e60ca09d1eebfa20384",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\akun_berhasil_dibuat_yonk_jaya\\code.html",
+    "bytes": 11859,
+    "sha256": "29922df3937258b1a4df08163bf40fd6695e3e0b562b68ba721657bc07a18542",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\analysis_bundling_mobile_yonk_jaya\\code.html",
+    "bytes": 48370,
+    "sha256": "748d53f6f962f0c11e01c1becd3a386934ad95f75685a479b1ca9794c672a7ed",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\analysis_bundling_tablet_yonk_jaya\\code.html",
+    "bytes": 33293,
+    "sha256": "c6bb5f6e4d2ac7ad2b3fd2353ef0d6749e68bab5de48e850462123703cfdd7c3",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\analysis_bundling_yonk_jaya\\code.html",
+    "bytes": 48222,
+    "sha256": "81b9a09aa1e969b9c7ef0cb46fba4c76d9ad6b0f684a011cd9fe3e11ec49dbe3",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\analysis_mobile_yonk_jaya\\code.html",
+    "bytes": 49590,
+    "sha256": "744837a20bd80503d152c778d42bc112430e12509cedd2938e6d601a6dd5c155",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\analysis_tablet_yonk_jaya\\code.html",
+    "bytes": 33994,
+    "sha256": "5b9d9e007b34df06a3ddd5dd893310f59704be48c9dbc5ef692b0cdab0513bc2",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\analysis_yonk_jaya\\code.html",
+    "bytes": 49467,
+    "sha256": "e80cafbea20730596c13565f868036028bce14f1bdc3b6a5498dad3014af0109",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\asisten_bengkel_di_luar_topik_yonk_jaya\\code.html",
+    "bytes": 17781,
+    "sha256": "908e979ff85d5782d1f8d7940efde9ead155035fa616e015156173c90707e439",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\asisten_bengkel_fallback_yonk_jaya\\code.html",
+    "bytes": 19090,
+    "sha256": "f0707305cc80443a5ad1b90bfb3069232170a469aca0bb0ea1bd24a83e5a2ef2",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\asisten_bengkel_normal_yonk_jaya\\code.html",
+    "bytes": 19917,
+    "sha256": "fc0e99cfa09162a3203dfb93a5ce85658cfeec39d0459c718f00cd563233357e",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\atur_ulang_kata_sandi_mobile_yonk_jaya\\code.html",
+    "bytes": 13034,
+    "sha256": "468fa1326fbb9bd842cd91af5b235f576ba52d74c70534b2d8f51b0e0c249ade",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\atur_ulang_kata_sandi_tablet_yonk_jaya\\code.html",
+    "bytes": 12902,
+    "sha256": "8f400a5da6c22a26916ac0e2a3267427ac1edf33bc0feb0a76a5f248b076ecd5",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\atur_ulang_kata_sandi_yonk_jaya\\code.html",
+    "bytes": 13234,
+    "sha256": "03fc870ef21c78f63df77e09ffb0bafdec79607bda98c984a567b4ee680f0f6d",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\bayar_ongkos_mobile_yonk_jaya\\code.html",
+    "bytes": 16071,
+    "sha256": "07ee22a9de34b50c1f441a87f928ea4f699e68106e17482ccc32ff36e6b4f456",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\bayar_ongkos_tablet_yonk_jaya\\code.html",
+    "bytes": 17616,
+    "sha256": "f89b4232e29343d956dd600d3b81ff38dd0bea9ed5d5fc6d2ce7fb3abceb13bb",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\bayar_ongkos_yonk_jaya\\code.html",
+    "bytes": 17070,
+    "sha256": "2d9b494f313ec0410137213da7b50d076f367ae67a61ae9ea54b92106a2bc855",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\buangdrafnota.html\\code.html",
+    "bytes": 8043,
+    "sha256": "e53a4b1e568870ed82c0b8d1fc82d6eb139d63b20527c08a65015d72d482a64a",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\buangdrafnotamobile.html\\code.html",
+    "bytes": 7914,
+    "sha256": "44b25f9170ebdefbb9a4338b752bb877278d1bf717f86e0827be47e42211fe93",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\buangdrafnotatablet.html\\code.html",
+    "bytes": 8094,
+    "sha256": "72557dd9a8352f1bda8503a3c07905859c4ed7f75ea9cf73ec96c046639e553e",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\buat_nota_baru_mobile_yonk_jaya\\code.html",
+    "bytes": 33176,
+    "sha256": "47ed791e7cd86dcc1cb8953119e5a932991c714a4e29ec7785d6b757682b336b",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\buat_nota_baru_tablet_yonk_jaya\\code.html",
+    "bytes": 35248,
+    "sha256": "687548e2277ddca4a2bae6827d63f2c0ff03870bc29736a3b455bf5c0de70639",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\buat_nota_baru_yonk_jaya\\code.html",
+    "bytes": 35708,
+    "sha256": "d31d342b066103b8f7eaaaaa67267d11e96b7aafc6de9faa59d3e5a8268c7242",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\buatnotaerror.html\\code.html",
+    "bytes": 20944,
+    "sha256": "a1f89f2c0ab21f62703131f431f220ef477d377c78708ccf41bb9ed2e6ee5f9f",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\buatnotaerrormobile.html\\code.html",
+    "bytes": 11586,
+    "sha256": "63cd36cb7543636ac069d25805571be745bf73f49af6bbc1f6097ced3278366c",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\buatnotaerrortablet.html\\code.html",
+    "bytes": 22703,
+    "sha256": "9b4c7557ead2b492f61a217d5a38712a91c2924d4f709957120fda729cb0ff01",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\buku_kas_kosong_mobile_yonk_jaya\\code.html",
+    "bytes": 25598,
+    "sha256": "91caf7f3b0f8d1a38d8fee526896f51f2dbb651e900af49f679a1f1c0cc595a9",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\buku_kas_kosong_tablet_yonk_jaya\\code.html",
+    "bytes": 21651,
+    "sha256": "7f28b65bd555f0ad3022931595f17120e426539c4a3195ccb5ba58461ed18b67",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\buku_kas_kosong_yonk_jaya\\code.html",
+    "bytes": 22272,
+    "sha256": "b79d4d01b0310675de4b0ec694cbfa32e59d76c430915ae41fdb95f4b6631748",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\buku_kas_mobile_yonk_jaya\\code.html",
+    "bytes": 38454,
+    "sha256": "042559d20ad5d8b107ef14427a085321dc27893dcb0676ae0794d2d3b2043831",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\buku_kas_tablet_yonk_jaya\\code.html",
+    "bytes": 37107,
+    "sha256": "34784f48e54f1e6cc2b645bd1af46fa4856ecfd9431e941e1a27488609efc8bb",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\buku_kas_yonk_jaya\\code.html",
+    "bytes": 38770,
+    "sha256": "f2333e8c134eb427ae49dee13cc7f2f6d67d2d782f04bf4aa8eef838a2d1358e",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\catat_barang_masuk_mobile_yonk_jaya\\code.html",
+    "bytes": 15750,
+    "sha256": "a9b73a4e51b411f707c42c599a9ac7f99b07cd423c120f62928676d45e947369",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\catat_barang_masuk_tablet_yonk_jaya\\code.html",
+    "bytes": 17035,
+    "sha256": "e5b3677eacfdbb46f1c1a6860672a43983f198c1def3ec23b6f04740ff389416",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\catat_barang_masuk_yonk_jaya\\code.html",
+    "bytes": 18656,
+    "sha256": "7c580dee96e60bbbf200d4bd1b1f956231b067f4c9d8e64d38edfd4bd5c33068",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\catat_transaksi_mobile_yonk_jaya\\code.html",
+    "bytes": 12352,
+    "sha256": "c245515c39eb66c4b3805d3493d969545853759297a1d45692f732d659ee9211",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\catat_transaksi_tablet_yonk_jaya\\code.html",
+    "bytes": 12387,
+    "sha256": "5b2bf82e31cab46986f782bbfad675f64ab14c98303c8cc30bd9a0e0857a7c07",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\catat_transaksi_yonk_jaya\\code.html",
+    "bytes": 11788,
+    "sha256": "ebe50ef1d18f7a58e6df6395f65f4b037c56b64db59b2a2d49e7b53833ae58a2",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\daftar_langkah_1_data_diri_yonk_jaya\\code.html",
+    "bytes": 16657,
+    "sha256": "a80028d83f77b0275c45aa9ba9867a02acb8c79b23c641772a2c23583b47ec9d",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\daftar_langkah_2_peran_keamanan_yonk_jaya\\code.html",
+    "bytes": 21869,
+    "sha256": "dc54e5ed28bf5e31f6098da35aa938a1b19a2c958a5d30a767682071a57a35b4",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\daftar_mobile_langkah_1_data_diri_yonk_jaya\\code.html",
+    "bytes": 16476,
+    "sha256": "de6afbc20e932cd164405aa766f814c93ed7d8c64a941b937bc5d7c32ac3b6e5",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\daftar_mobile_langkah_2_peran_keamanan_yonk_jaya\\code.html",
+    "bytes": 19133,
+    "sha256": "054d72c46b6f2f856dbc5b4a6e6b319d8c03f81d39699c702c8a207a7f842505",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\daftar_tablet_langkah_1_data_diri_yonk_jaya\\code.html",
+    "bytes": 16309,
+    "sha256": "9e54bceb4f913e5cac499eda811c4f6a82379ba3a2516c86383ae7f1c71e87da",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\daftar_tablet_langkah_2_peran_keamanan_yonk_jaya\\code.html",
+    "bytes": 21203,
+    "sha256": "5267dd29db96d0e00d0f5cb02df20e75ea50fc2c7cbc0f2cf2d53c8cc3f165b5",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\dashboard_akun_baru_kosong_yonk_jaya\\code.html",
+    "bytes": 30877,
+    "sha256": "43a8048c0968805fc6e8a35be901cca04cdda4a3d3cb93666a5191b752bdb093",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\dashboard_loading_skeleton_yonk_jaya\\code.html",
+    "bytes": 25940,
+    "sha256": "266aa732e61b433410e80e4ac3fe637e4786f308639638058e901f2131ddce62",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\dashboard_mobile_akun_baru_kosong_yonk_jaya\\code.html",
+    "bytes": 27176,
+    "sha256": "db67d1cf3dfc2b2b69c2774af68688ef3b5fec20d7e6fa7fa570df0775b2b27d",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\dashboard_mobile_loading_skeleton_yonk_jaya\\code.html",
+    "bytes": 22953,
+    "sha256": "502a32fd0c05e339628de27e017cc51a7708aad44157c210b6c5f31287d9bb38",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\dashboard_mobile_transaksi_hari_ini_yonk_jaya\\code.html",
+    "bytes": 51719,
+    "sha256": "895d8d1f1b5f44ad35b75e59ed9118632ea270ce4c97d97fe131d4f85b4b717c",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\dashboard_mobile_yonk_jaya\\code.html",
+    "bytes": 51814,
+    "sha256": "d34012783555efb5ad6339df4365863047309de3f065d5a1850b946ea4bb0d25",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\dashboard_tablet_akun_baru_kosong_yonk_jaya\\code.html",
+    "bytes": 30946,
+    "sha256": "c3074ba0eea02ef27b043a49c180a8ebd9e9c4b2b1f92b317a98826d1e0385e4",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\dashboard_tablet_loading_skeleton_yonk_jaya\\code.html",
+    "bytes": 26014,
+    "sha256": "1cc9d0f660c896b6a0283025157718583d6dc578ef3cf56b131882b07bd8ca7a",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\dashboard_tablet_transaksi_hari_ini_yonk_jaya\\code.html",
+    "bytes": 47980,
+    "sha256": "ec3aeb5dfd8a242b071cf3aa7cf1f614837bfa955cf375d1b743a0242788de36",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\dashboard_tablet_yonk_jaya\\code.html",
+    "bytes": 48601,
+    "sha256": "e2f9eb589a46b6e366a8a0514b1920dbf9e8fb5c9c156fede74205320b0e7498",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\dashboard_transaksi_hari_ini_yonk_jaya\\code.html",
+    "bytes": 54129,
+    "sha256": "d63d868ce60c3991e733812d2a67d25678a0905f2ea5344085c0a3c6cf91fc94",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\dashboard_yonk_jaya\\code.html",
+    "bytes": 60136,
+    "sha256": "546dcba1fa20e75d5c47909ae5ea4960df19e399f52ee3c31fb48b440f252185",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\ekspor_laporan_excel_mobile_yonk_jaya\\code.html",
+    "bytes": 12120,
+    "sha256": "9b94f7be3d84341c43ab73b4e2080015d011686f882d46d189eb6808dab87f26",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\ekspor_laporan_excel_tablet_yonk_jaya\\code.html",
+    "bytes": 12083,
+    "sha256": "c5292a5264c82caec7399144ecedee455e6f99eecf084876c7b402b7aa38d57f",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\ekspor_laporan_excel_yonk_jaya\\code.html",
+    "bytes": 11636,
+    "sha256": "5a91ba140631808e9154e5cf7519fb1b84831174ecaa9ec5134daecdcac20246",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\filter_lanjutan_mobile_yonk_jaya\\code.html",
+    "bytes": 17756,
+    "sha256": "e6cea0235e7a33e34dcddc11d8014ad627bcdbbab2a22512e016dba95018308b",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\filter_lanjutan_tablet_yonk_jaya\\code.html",
+    "bytes": 19453,
+    "sha256": "dc61717a7509cb99f88db36f6f96cf0fcd488ca60b250eec966254eda5cd4c74",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\filter_lanjutan_yonk_jaya\\code.html",
+    "bytes": 18475,
+    "sha256": "7f2b932b2cd38644bafe07fa9199cf51e4272b9908d28f0d04b2a81755a627b1",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\hapus_barang_mobile_yonk_jaya\\code.html",
+    "bytes": 9502,
+    "sha256": "dc39088db3d04e17339c4b1b5c9320df95240d8699be641d476d9c1335a1115d",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\hapus_barang_tablet_yonk_jaya\\code.html",
+    "bytes": 11202,
+    "sha256": "eba0cb0af200e0227ebfdf60a817dab364ec8fc3c438d6435d7efca692d3b535",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\hapus_barang_yonk_jaya\\code.html",
+    "bytes": 10234,
+    "sha256": "dd43b27e8bf5be1f2b5af666a0101ed525ac5c70bdcf36c22540b120b0bccd72",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\kasir_nota_mobile_yonk_jaya\\code.html",
+    "bytes": 46342,
+    "sha256": "fa027e63a1a366f994b41361a591d7d3ed23a00e2dfa2fe9b87aeaa4e0762963",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\kasir_nota_tablet_yonk_jaya\\code.html",
+    "bytes": 51582,
+    "sha256": "1ad8534a6128fad829adf20d1fc8c13e886f022c1383ddec15bc6d9c62f73fa5",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\kasir_nota_yonk_jaya\\code.html",
+    "bytes": 51919,
+    "sha256": "e8d47d6ea09587e8d3228dee032836388447b653478b77f8cba4d148386da8d9",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\keuangan_yonk_jaya\\code.html",
+    "bytes": 49190,
+    "sha256": "1493742fc4f8265580fcb187503fe77e9744f202b72a77839739b653269aef78",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\keuanganmobile.html\\code.html",
+    "bytes": 49762,
+    "sha256": "bb715e309cddd507893ec5dac162fa77e303d68427681ca5ed9c15cc410043c5",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\keuangantablet.html\\code.html",
+    "bytes": 34279,
+    "sha256": "c68ac36c7efab9a240dc842253b9240cc088a5f9a3eaee120c3f0e794e005347",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\masuk_default_yonk_jaya\\code.html",
+    "bytes": 16151,
+    "sha256": "43a7d0456137d4eda7319a227820a051a39f9f8a7834ec355cda0e31ea215f16",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\masuk_error_memproses_yonk_jaya\\code.html",
+    "bytes": 16966,
+    "sha256": "8764a13414dbf611289aff8cbe9ab945638c7d5ac01cb2d054a93be308a548f7",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\masuk_mobile_default_yonk_jaya\\code.html",
+    "bytes": 15807,
+    "sha256": "a968f469baa0d61cd6e8b07bb746d9b7eb9b148ac51cc34ecf3ad9ab4a2a7c50",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\masuk_mobile_error_memproses_yonk_jaya\\code.html",
+    "bytes": 16723,
+    "sha256": "c56a8a120c0672b52a540d647cf4d3c0ddf9c93efd807e499d696990d965ad5b",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\masuk_mobile_terisi_fokus_yonk_jaya\\code.html",
+    "bytes": 15934,
+    "sha256": "57a5b66f366c33ae9adde48f7cae361bcab6ca8d9318ed69b93fcc32a0971463",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\masuk_tablet_default_yonk_jaya\\code.html",
+    "bytes": 15516,
+    "sha256": "3482ef2db839b746afac8ace585b2bdfa17fb73f6cacb17acf4206780a5bea6a",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\masuk_tablet_error_memproses_yonk_jaya\\code.html",
+    "bytes": 16401,
+    "sha256": "1640c03fcd515c4c0affdfa33702390143c31cd6a670708e6c97b8708115943d",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\masuk_tablet_terisi_fokus_yonk_jaya\\code.html",
+    "bytes": 15612,
+    "sha256": "ad8a8be2961b23c4bc44f7d5706f7c1dc3d9317b3d87a85b6e681a20a3fa9cdb",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\masuk_terisi_fokus_yonk_jaya\\code.html",
+    "bytes": 16270,
+    "sha256": "5e44038dd7afad50e5d0e5ea433d6c1d3b39734b53dcf6df7611de498144ebe2",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\montir_mobile_ongkos_dibayar_yonk_jaya\\code.html",
+    "bytes": 41273,
+    "sha256": "f1e7419b3519ddbcd7351e80b9844ff8fb525ee0fcac32fdbc06beee5a871d0c",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\montir_mobile_yonk_jaya\\code.html",
+    "bytes": 42461,
+    "sha256": "886944a8db51c113556cf36ca3fdd1ec001a24ace61a1ac655f5ef0f6edfe21a",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\montir_ongkos_dibayar_yonk_jaya\\code.html",
+    "bytes": 49090,
+    "sha256": "2c9adcdc7ed781a540acc7e81b9928896490b342ade9d73546d2344c55b82063",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\montir_tablet_ongkos_dibayar_yonk_jaya\\code.html",
+    "bytes": 45909,
+    "sha256": "1bd1c5ae46a96ec5771bb1634b8bed1d0adbbcfe41b7fb78c2d292aaac7b8ab6",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\montir_tablet_yonk_jaya\\code.html",
+    "bytes": 48007,
+    "sha256": "2d641affffdff5888b1ad6347af3f626bb1ddd471de7394033931e48fbd80bbb",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\montir_yonk_jaya\\code.html",
+    "bytes": 52150,
+    "sha256": "ec4ecace3125a7a8408472a94fc58dec4de468020769f80918d1eef7b2a34751",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\notatersimpan.html\\code.html",
+    "bytes": 9532,
+    "sha256": "ced38bfd9260b499b2185881fa0df4d8c304638415f575881cb1b6304d1f5b9b",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\notatersimpanmobile.html\\code.html",
+    "bytes": 9476,
+    "sha256": "b6118f2a4dedd5e3dafbaa412f5ac9093cf2ffd3e74dea0dcae291769a1c2392",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\notatersimpantablet.html\\code.html",
+    "bytes": 9521,
+    "sha256": "13ab0ff15cd40eb2fb52e1f186be20e90880a81c3dac41e72526f4ea8f9a72bf",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\pembayarannota.html\\code.html",
+    "bytes": 10579,
+    "sha256": "d5906fb1c1b2db9e29bbb00a7c33a76169f96614b866bbb46174b4ea765502c8",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\pembayarannotamobile.html\\code.html",
+    "bytes": 10376,
+    "sha256": "72ce602924b20e4153fe2cfde3164fd03de60e24a72ae62c0f2dade0a4a2dcca",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\pembayarannotatablet.html\\code.html",
+    "bytes": 10432,
+    "sha256": "ef6d5b9144dad47b166674176966362e977b5aa6f3e2ae9ddc62039a84ad2058",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\peta_rak_mobile_yonk_jaya\\code.html",
+    "bytes": 45640,
+    "sha256": "e882c3476b89da826f706c98422df7ea007ec91f1e60648cd680e9188632f405",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\peta_rak_tablet_yonk_jaya\\code.html",
+    "bytes": 40682,
+    "sha256": "50594a8dadae0ac962171c9d83ca5248b50a5f6cce419533bfbfbe681e7208b8",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\peta_rak_yonk_jaya\\code.html",
+    "bytes": 40584,
+    "sha256": "d3f6337b150e33f77c7f9e97c3847ce6509240aa98bad4bfc990fae9cbc7ed51",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\pilih_rentang_tanggal_mobile_yonk_jaya\\code.html",
+    "bytes": 15599,
+    "sha256": "d7fe70ccd72b2225e1dd1f4527049d6bd83a2e529048f7f9f25dc2910a404d9d",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\pilih_rentang_tanggal_tablet_yonk_jaya\\code.html",
+    "bytes": 15451,
+    "sha256": "6904414549e43b2424367077446d25057493ef305f6d25510995fdbb34ada2d3",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\pilih_rentang_tanggal_yonk_jaya\\code.html",
+    "bytes": 14957,
+    "sha256": "2d4419cadaf9aec08416f80f02fc9704c125f7d6989dfbe7f81ccb78c52c99b0",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\pindahkan_barang_mobile_yonk_jaya\\code.html",
+    "bytes": 14322,
+    "sha256": "548f60888445b3aba5cb0d14a57ed640fd5608b72e6fb7b8133b451d7876f10a",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\pindahkan_barang_tablet_yonk_jaya\\code.html",
+    "bytes": 16620,
+    "sha256": "fbf1ed8b4ead46ff3ae1bb0f8ee4b74beffba020dbb26d671f481ab89109df68",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\pindahkan_barang_yonk_jaya\\code.html",
+    "bytes": 15640,
+    "sha256": "c50981ad20f0775bd5bf1670ee93048cbb77246f125385c16dfe7263420053f0",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\riwayat_pergerakan_stok_mobile_yonk_jaya\\code.html",
+    "bytes": 13695,
+    "sha256": "36c57e6a1ece58c5dfe48602dcaaf560315f3a4a04ad5f3a5572cce095bc1c27",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\riwayat_pergerakan_stok_tablet_yonk_jaya\\code.html",
+    "bytes": 15520,
+    "sha256": "8983ee4a0517fed569a0ae58cd582603969e49989fb9120b9e8b212f7eeda620",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\riwayat_pergerakan_stok_yonk_jaya\\code.html",
+    "bytes": 14383,
+    "sha256": "e2d56c4e5755e3a9d0cadb5beb73df798a1c7249f853c7efea4ab9419612ec4c",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\stok_lokasi_mobile_yonk_jaya\\code.html",
+    "bytes": 50408,
+    "sha256": "255f5d847dabe1bb42cda4cb726baf48aea31d4049406705c53a409cd9a61619",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\stok_lokasi_tablet_yonk_jaya\\code.html",
+    "bytes": 51756,
+    "sha256": "dad2a2b440164615ce770caa83d3271701e7c13bd89ecb4e2f2d85f7c4ce2831",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\stok_lokasi_yonk_jaya\\code.html",
+    "bytes": 53726,
+    "sha256": "1064c439c13f9b5a4820914b678c964e0cecff98adb55f73148b0fde81af0429",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\tambah_barang_mobile_yonk_jaya\\code.html",
+    "bytes": 17768,
+    "sha256": "9be61c275d4fbe73b6a4e7d9ae8e3aa84648e35bf3019ac425d0789c159a63ad",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\tambah_barang_tablet_yonk_jaya\\code.html",
+    "bytes": 19680,
+    "sha256": "f10b7c5d34a8d720adbca35b78b82b869bdb925aaf03a7decb6f6ad02a1b2af0",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\tambah_barang_yonk_jaya\\code.html",
+    "bytes": 22535,
+    "sha256": "0930b85f7cb32cdaa0a577c747c5cfde3f6499e68e486c4d1cd27d1f75ef6914",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\tambah_montir_mobile_yonk_jaya\\code.html",
+    "bytes": 14545,
+    "sha256": "8d0d0f96d0830ba09ca7dfe6d081e30f2e2b8474434c16e14d5f65c63f09ac9e",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\tambah_montir_tablet_yonk_jaya\\code.html",
+    "bytes": 16053,
+    "sha256": "b37ad41957aab9f8d733e4e981d76ae92c540462b35a747a034488172d2961d9",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\tambah_montir_yonk_jaya\\code.html",
+    "bytes": 15409,
+    "sha256": "a74a5a23558657c618a07eb357d2f605f2efdc36790825ad835ebcbb96729d15",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\tambahjasaservis.html\\code.html",
+    "bytes": 13577,
+    "sha256": "c953b73fff16bf8adfb64dd3f3998cc2b13078e71c126681b5b374aed5081d23",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\tambahjasaservismobile.html\\code.html",
+    "bytes": 13653,
+    "sha256": "6d7816b12248798fb3b6f822d286a8c4481cfa5187191e6b6aa3325cc94dd52b",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\tambahjasaservistablet.html\\code.html",
+    "bytes": 13443,
+    "sha256": "0cddf88798ffb537537d5bc9ed5d250cee414f79cd5983db72e1d653fd4b4954",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\tautan_terkirim_mobile_yonk_jaya\\code.html",
+    "bytes": 12178,
+    "sha256": "29c6728dd6732d800cf8771b20936d91f57d738ba00d67b9e82fc8c5d2bc39da",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\tautan_terkirim_tablet_yonk_jaya\\code.html",
+    "bytes": 12037,
+    "sha256": "6faed020c5e0d26c3d2c769fd8f4b9c3eda75f3629ef3c50553309f83aa08a3f",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\tautan_terkirim_yonk_jaya\\code.html",
+    "bytes": 12285,
+    "sha256": "54bd16a39622c6640e31d13a651f004633ff9584201838ef56e3c38675b5e88c",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\tutup_kas_hari_ini_mobile_yonk_jaya\\code.html",
+    "bytes": 11641,
+    "sha256": "5d31de97634398870345416cebc7b3bb568743858069917e3a13b90e5a470318",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\tutup_kas_hari_ini_tablet_yonk_jaya\\code.html",
+    "bytes": 11603,
+    "sha256": "4808e476fbcde9b885310473888c30380a8209cbf53c50b0fddb23c703c526e9",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\tutup_kas_hari_ini_yonk_jaya\\code.html",
+    "bytes": 11215,
+    "sha256": "dd8a41b2761939a6782fb4bea5b8f8bb7af276210f75f8eaaaadf4c9a0ed0bac",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\ubah_barang_mobile_yonk_jaya\\code.html",
+    "bytes": 16289,
+    "sha256": "459957cf5d9569e40bf7c766ff10909536e95b77a4d5f8ed8cdbcae104d07d81",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\ubah_barang_tablet_yonk_jaya\\code.html",
+    "bytes": 18918,
+    "sha256": "4a29f7fa4850f004dca5a332c9e0be4926cafcc1e31de3173ee8b22d1895d272",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\ubah_barang_yonk_jaya\\code.html",
+    "bytes": 19552,
+    "sha256": "342c44819ee8ddb947cbe6e7cb5dc7ca6de04772bf7a4c4da47fb1894491e68c",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa\\stitch_yonk_jaya_workshop_pwa\\yonk_jaya_design_system.md",
+    "bytes": 10043,
+    "sha256": "f179b8e6946f52626c9273cc1140987ae7be083959d26d3fcd28cf41bfa5ba0a",
+    "type": ".md"
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip",
+    "bytes": 733952,
+    "sha256": "976ed8aedd2aa3d1c1d3db7574bac2e10bc7e73bd5a5ba0185deeff4b17a0bba",
+    "type": ".zip",
+    "entries": 254
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/yonk_jaya_design_system.md",
+    "bytes": 10043,
+    "sha256": "f179b8e6946f52626c9273cc1140987ae7be083959d26d3fcd28cf41bfa5ba0a",
+    "type": ".md"
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/dashboard_yonk_jaya/code.html",
+    "bytes": 60136,
+    "sha256": "546dcba1fa20e75d5c47909ae5ea4960df19e399f52ee3c31fb48b440f252185",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/dashboard_tablet_yonk_jaya/code.html",
+    "bytes": 48601,
+    "sha256": "e2f9eb589a46b6e366a8a0514b1920dbf9e8fb5c9c156fede74205320b0e7498",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/dashboard_mobile_yonk_jaya/code.html",
+    "bytes": 51814,
+    "sha256": "d34012783555efb5ad6339df4365863047309de3f065d5a1850b946ea4bb0d25",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/masuk_default_yonk_jaya/code.html",
+    "bytes": 16151,
+    "sha256": "43a7d0456137d4eda7319a227820a051a39f9f8a7834ec355cda0e31ea215f16",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/masuk_terisi_fokus_yonk_jaya/code.html",
+    "bytes": 16270,
+    "sha256": "5e44038dd7afad50e5d0e5ea433d6c1d3b39734b53dcf6df7611de498144ebe2",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/masuk_error_memproses_yonk_jaya/code.html",
+    "bytes": 16966,
+    "sha256": "8764a13414dbf611289aff8cbe9ab945638c7d5ac01cb2d054a93be308a548f7",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/daftar_langkah_1_data_diri_yonk_jaya/code.html",
+    "bytes": 16657,
+    "sha256": "a80028d83f77b0275c45aa9ba9867a02acb8c79b23c641772a2c23583b47ec9d",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/daftar_langkah_2_peran_keamanan_yonk_jaya/code.html",
+    "bytes": 21869,
+    "sha256": "dc54e5ed28bf5e31f6098da35aa938a1b19a2c958a5d30a767682071a57a35b4",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/atur_ulang_kata_sandi_yonk_jaya/code.html",
+    "bytes": 13234,
+    "sha256": "03fc870ef21c78f63df77e09ffb0bafdec79607bda98c984a567b4ee680f0f6d",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/tautan_terkirim_yonk_jaya/code.html",
+    "bytes": 12285,
+    "sha256": "54bd16a39622c6640e31d13a651f004633ff9584201838ef56e3c38675b5e88c",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/akun_berhasil_dibuat_yonk_jaya/code.html",
+    "bytes": 11859,
+    "sha256": "29922df3937258b1a4df08163bf40fd6695e3e0b562b68ba721657bc07a18542",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/dashboard_transaksi_hari_ini_yonk_jaya/code.html",
+    "bytes": 54129,
+    "sha256": "d63d868ce60c3991e733812d2a67d25678a0905f2ea5344085c0a3c6cf91fc94",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/dashboard_loading_skeleton_yonk_jaya/code.html",
+    "bytes": 25940,
+    "sha256": "266aa732e61b433410e80e4ac3fe637e4786f308639638058e901f2131ddce62",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/dashboard_akun_baru_kosong_yonk_jaya/code.html",
+    "bytes": 30877,
+    "sha256": "43a8048c0968805fc6e8a35be901cca04cdda4a3d3cb93666a5191b752bdb093",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/masuk_tablet_default_yonk_jaya/code.html",
+    "bytes": 15516,
+    "sha256": "3482ef2db839b746afac8ace585b2bdfa17fb73f6cacb17acf4206780a5bea6a",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/masuk_tablet_terisi_fokus_yonk_jaya/code.html",
+    "bytes": 15612,
+    "sha256": "ad8a8be2961b23c4bc44f7d5706f7c1dc3d9317b3d87a85b6e681a20a3fa9cdb",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/masuk_tablet_error_memproses_yonk_jaya/code.html",
+    "bytes": 16401,
+    "sha256": "1640c03fcd515c4c0affdfa33702390143c31cd6a670708e6c97b8708115943d",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/masuk_mobile_default_yonk_jaya/code.html",
+    "bytes": 15807,
+    "sha256": "a968f469baa0d61cd6e8b07bb746d9b7eb9b148ac51cc34ecf3ad9ab4a2a7c50",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/masuk_mobile_terisi_fokus_yonk_jaya/code.html",
+    "bytes": 15934,
+    "sha256": "57a5b66f366c33ae9adde48f7cae361bcab6ca8d9318ed69b93fcc32a0971463",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/masuk_mobile_error_memproses_yonk_jaya/code.html",
+    "bytes": 16723,
+    "sha256": "c56a8a120c0672b52a540d647cf4d3c0ddf9c93efd807e499d696990d965ad5b",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/daftar_tablet_langkah_1_data_diri_yonk_jaya/code.html",
+    "bytes": 16309,
+    "sha256": "9e54bceb4f913e5cac499eda811c4f6a82379ba3a2516c86383ae7f1c71e87da",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/daftar_tablet_langkah_2_peran_keamanan_yonk_jaya/code.html",
+    "bytes": 21203,
+    "sha256": "5267dd29db96d0e00d0f5cb02df20e75ea50fc2c7cbc0f2cf2d53c8cc3f165b5",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/daftar_mobile_langkah_1_data_diri_yonk_jaya/code.html",
+    "bytes": 16476,
+    "sha256": "de6afbc20e932cd164405aa766f814c93ed7d8c64a941b937bc5d7c32ac3b6e5",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/daftar_mobile_langkah_2_peran_keamanan_yonk_jaya/code.html",
+    "bytes": 19133,
+    "sha256": "054d72c46b6f2f856dbc5b4a6e6b319d8c03f81d39699c702c8a207a7f842505",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/atur_ulang_kata_sandi_tablet_yonk_jaya/code.html",
+    "bytes": 12902,
+    "sha256": "8f400a5da6c22a26916ac0e2a3267427ac1edf33bc0feb0a76a5f248b076ecd5",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/tautan_terkirim_tablet_yonk_jaya/code.html",
+    "bytes": 12037,
+    "sha256": "6faed020c5e0d26c3d2c769fd8f4b9c3eda75f3629ef3c50553309f83aa08a3f",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/akun_berhasil_dibuat_tablet_yonk_jaya/code.html",
+    "bytes": 11665,
+    "sha256": "3e5ca452f599f9cc73f27eaf8d7130192c10f80a07505e60ca09d1eebfa20384",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/atur_ulang_kata_sandi_mobile_yonk_jaya/code.html",
+    "bytes": 13034,
+    "sha256": "468fa1326fbb9bd842cd91af5b235f576ba52d74c70534b2d8f51b0e0c249ade",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/tautan_terkirim_mobile_yonk_jaya/code.html",
+    "bytes": 12178,
+    "sha256": "29c6728dd6732d800cf8771b20936d91f57d738ba00d67b9e82fc8c5d2bc39da",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/akun_berhasil_dibuat_mobile_yonk_jaya/code.html",
+    "bytes": 11507,
+    "sha256": "a8076b766958549680602ea9a7f47e86b5afad6f51dcf2fcef1f89b4e19c6306",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/dashboard_tablet_transaksi_hari_ini_yonk_jaya/code.html",
+    "bytes": 47980,
+    "sha256": "ec3aeb5dfd8a242b071cf3aa7cf1f614837bfa955cf375d1b743a0242788de36",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/dashboard_tablet_loading_skeleton_yonk_jaya/code.html",
+    "bytes": 26014,
+    "sha256": "1cc9d0f660c896b6a0283025157718583d6dc578ef3cf56b131882b07bd8ca7a",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/dashboard_tablet_akun_baru_kosong_yonk_jaya/code.html",
+    "bytes": 30946,
+    "sha256": "c3074ba0eea02ef27b043a49c180a8ebd9e9c4b2b1f92b317a98826d1e0385e4",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/dashboard_mobile_transaksi_hari_ini_yonk_jaya/code.html",
+    "bytes": 51719,
+    "sha256": "895d8d1f1b5f44ad35b75e59ed9118632ea270ce4c97d97fe131d4f85b4b717c",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/dashboard_mobile_loading_skeleton_yonk_jaya/code.html",
+    "bytes": 22953,
+    "sha256": "502a32fd0c05e339628de27e017cc51a7708aad44157c210b6c5f31287d9bb38",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/dashboard_mobile_akun_baru_kosong_yonk_jaya/code.html",
+    "bytes": 27176,
+    "sha256": "db67d1cf3dfc2b2b69c2774af68688ef3b5fec20d7e6fa7fa570df0775b2b27d",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/stok_lokasi_yonk_jaya/code.html",
+    "bytes": 53726,
+    "sha256": "1064c439c13f9b5a4820914b678c964e0cecff98adb55f73148b0fde81af0429",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/stok_lokasi_tablet_yonk_jaya/code.html",
+    "bytes": 51756,
+    "sha256": "dad2a2b440164615ce770caa83d3271701e7c13bd89ecb4e2f2d85f7c4ce2831",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/stok_lokasi_mobile_yonk_jaya/code.html",
+    "bytes": 50408,
+    "sha256": "255f5d847dabe1bb42cda4cb726baf48aea31d4049406705c53a409cd9a61619",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/peta_rak_yonk_jaya/code.html",
+    "bytes": 40584,
+    "sha256": "d3f6337b150e33f77c7f9e97c3847ce6509240aa98bad4bfc990fae9cbc7ed51",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/peta_rak_tablet_yonk_jaya/code.html",
+    "bytes": 40682,
+    "sha256": "50594a8dadae0ac962171c9d83ca5248b50a5f6cce419533bfbfbe681e7208b8",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/peta_rak_mobile_yonk_jaya/code.html",
+    "bytes": 45640,
+    "sha256": "e882c3476b89da826f706c98422df7ea007ec91f1e60648cd680e9188632f405",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/tambah_barang_yonk_jaya/code.html",
+    "bytes": 22535,
+    "sha256": "0930b85f7cb32cdaa0a577c747c5cfde3f6499e68e486c4d1cd27d1f75ef6914",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/catat_barang_masuk_yonk_jaya/code.html",
+    "bytes": 18656,
+    "sha256": "7c580dee96e60bbbf200d4bd1b1f956231b067f4c9d8e64d38edfd4bd5c33068",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/ubah_barang_yonk_jaya/code.html",
+    "bytes": 19552,
+    "sha256": "342c44819ee8ddb947cbe6e7cb5dc7ca6de04772bf7a4c4da47fb1894491e68c",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/ubah_barang_tablet_yonk_jaya/code.html",
+    "bytes": 18918,
+    "sha256": "4a29f7fa4850f004dca5a332c9e0be4926cafcc1e31de3173ee8b22d1895d272",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/tambah_barang_tablet_yonk_jaya/code.html",
+    "bytes": 19680,
+    "sha256": "f10b7c5d34a8d720adbca35b78b82b869bdb925aaf03a7decb6f6ad02a1b2af0",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/catat_barang_masuk_tablet_yonk_jaya/code.html",
+    "bytes": 17035,
+    "sha256": "e5b3677eacfdbb46f1c1a6860672a43983f198c1def3ec23b6f04740ff389416",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/tambah_barang_mobile_yonk_jaya/code.html",
+    "bytes": 17768,
+    "sha256": "9be61c275d4fbe73b6a4e7d9ae8e3aa84648e35bf3019ac425d0789c159a63ad",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/ubah_barang_mobile_yonk_jaya/code.html",
+    "bytes": 16289,
+    "sha256": "459957cf5d9569e40bf7c766ff10909536e95b77a4d5f8ed8cdbcae104d07d81",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/catat_barang_masuk_mobile_yonk_jaya/code.html",
+    "bytes": 15750,
+    "sha256": "a9b73a4e51b411f707c42c599a9ac7f99b07cd423c120f62928676d45e947369",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/filter_lanjutan_yonk_jaya/code.html",
+    "bytes": 18475,
+    "sha256": "7f2b932b2cd38644bafe07fa9199cf51e4272b9908d28f0d04b2a81755a627b1",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/pindahkan_barang_yonk_jaya/code.html",
+    "bytes": 15640,
+    "sha256": "c50981ad20f0775bd5bf1670ee93048cbb77246f125385c16dfe7263420053f0",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/hapus_barang_yonk_jaya/code.html",
+    "bytes": 10234,
+    "sha256": "dd43b27e8bf5be1f2b5af666a0101ed525ac5c70bdcf36c22540b120b0bccd72",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/riwayat_pergerakan_stok_yonk_jaya/code.html",
+    "bytes": 14383,
+    "sha256": "e2d56c4e5755e3a9d0cadb5beb73df798a1c7249f853c7efea4ab9419612ec4c",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/filter_lanjutan_tablet_yonk_jaya/code.html",
+    "bytes": 19453,
+    "sha256": "dc61717a7509cb99f88db36f6f96cf0fcd488ca60b250eec966254eda5cd4c74",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/pindahkan_barang_tablet_yonk_jaya/code.html",
+    "bytes": 16620,
+    "sha256": "fbf1ed8b4ead46ff3ae1bb0f8ee4b74beffba020dbb26d671f481ab89109df68",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/hapus_barang_tablet_yonk_jaya/code.html",
+    "bytes": 11202,
+    "sha256": "eba0cb0af200e0227ebfdf60a817dab364ec8fc3c438d6435d7efca692d3b535",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/riwayat_pergerakan_stok_tablet_yonk_jaya/code.html",
+    "bytes": 15520,
+    "sha256": "8983ee4a0517fed569a0ae58cd582603969e49989fb9120b9e8b212f7eeda620",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/filter_lanjutan_mobile_yonk_jaya/code.html",
+    "bytes": 17756,
+    "sha256": "e6cea0235e7a33e34dcddc11d8014ad627bcdbbab2a22512e016dba95018308b",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/riwayat_pergerakan_stok_mobile_yonk_jaya/code.html",
+    "bytes": 13695,
+    "sha256": "36c57e6a1ece58c5dfe48602dcaaf560315f3a4a04ad5f3a5572cce095bc1c27",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/hapus_barang_mobile_yonk_jaya/code.html",
+    "bytes": 9502,
+    "sha256": "dc39088db3d04e17339c4b1b5c9320df95240d8699be641d476d9c1335a1115d",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/pindahkan_barang_mobile_yonk_jaya/code.html",
+    "bytes": 14322,
+    "sha256": "548f60888445b3aba5cb0d14a57ed640fd5608b72e6fb7b8133b451d7876f10a",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/montir_yonk_jaya/code.html",
+    "bytes": 52150,
+    "sha256": "ec4ecace3125a7a8408472a94fc58dec4de468020769f80918d1eef7b2a34751",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/montir_tablet_yonk_jaya/code.html",
+    "bytes": 48007,
+    "sha256": "2d641affffdff5888b1ad6347af3f626bb1ddd471de7394033931e48fbd80bbb",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/montir_mobile_yonk_jaya/code.html",
+    "bytes": 42461,
+    "sha256": "886944a8db51c113556cf36ca3fdd1ec001a24ace61a1ac655f5ef0f6edfe21a",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/tambah_montir_yonk_jaya/code.html",
+    "bytes": 15409,
+    "sha256": "a74a5a23558657c618a07eb357d2f605f2efdc36790825ad835ebcbb96729d15",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/bayar_ongkos_yonk_jaya/code.html",
+    "bytes": 17070,
+    "sha256": "2d9b494f313ec0410137213da7b50d076f367ae67a61ae9ea54b92106a2bc855",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/montir_ongkos_dibayar_yonk_jaya/code.html",
+    "bytes": 49090,
+    "sha256": "2c9adcdc7ed781a540acc7e81b9928896490b342ade9d73546d2344c55b82063",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/tambah_montir_tablet_yonk_jaya/code.html",
+    "bytes": 16053,
+    "sha256": "b37ad41957aab9f8d733e4e981d76ae92c540462b35a747a034488172d2961d9",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/bayar_ongkos_tablet_yonk_jaya/code.html",
+    "bytes": 17616,
+    "sha256": "f89b4232e29343d956dd600d3b81ff38dd0bea9ed5d5fc6d2ce7fb3abceb13bb",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/montir_tablet_ongkos_dibayar_yonk_jaya/code.html",
+    "bytes": 45909,
+    "sha256": "1bd1c5ae46a96ec5771bb1634b8bed1d0adbbcfe41b7fb78c2d292aaac7b8ab6",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/tambah_montir_mobile_yonk_jaya/code.html",
+    "bytes": 14545,
+    "sha256": "8d0d0f96d0830ba09ca7dfe6d081e30f2e2b8474434c16e14d5f65c63f09ac9e",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/bayar_ongkos_mobile_yonk_jaya/code.html",
+    "bytes": 16071,
+    "sha256": "07ee22a9de34b50c1f441a87f928ea4f699e68106e17482ccc32ff36e6b4f456",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/montir_mobile_ongkos_dibayar_yonk_jaya/code.html",
+    "bytes": 41273,
+    "sha256": "f1e7419b3519ddbcd7351e80b9844ff8fb525ee0fcac32fdbc06beee5a871d0c",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/kasir_nota_yonk_jaya/code.html",
+    "bytes": 51919,
+    "sha256": "e8d47d6ea09587e8d3228dee032836388447b653478b77f8cba4d148386da8d9",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/kasir_nota_tablet_yonk_jaya/code.html",
+    "bytes": 51582,
+    "sha256": "1ad8534a6128fad829adf20d1fc8c13e886f022c1383ddec15bc6d9c62f73fa5",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/kasir_nota_mobile_yonk_jaya/code.html",
+    "bytes": 46342,
+    "sha256": "fa027e63a1a366f994b41361a591d7d3ed23a00e2dfa2fe9b87aeaa4e0762963",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/buat_nota_baru_yonk_jaya/code.html",
+    "bytes": 35708,
+    "sha256": "d31d342b066103b8f7eaaaaa67267d11e96b7aafc6de9faa59d3e5a8268c7242",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/buat_nota_baru_tablet_yonk_jaya/code.html",
+    "bytes": 35248,
+    "sha256": "687548e2277ddca4a2bae6827d63f2c0ff03870bc29736a3b455bf5c0de70639",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/buat_nota_baru_mobile_yonk_jaya/code.html",
+    "bytes": 33176,
+    "sha256": "47ed791e7cd86dcc1cb8953119e5a932991c714a4e29ec7785d6b757682b336b",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/tambahjasaservis.html/code.html",
+    "bytes": 13577,
+    "sha256": "c953b73fff16bf8adfb64dd3f3998cc2b13078e71c126681b5b374aed5081d23",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/pembayarannota.html/code.html",
+    "bytes": 10579,
+    "sha256": "d5906fb1c1b2db9e29bbb00a7c33a76169f96614b866bbb46174b4ea765502c8",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/notatersimpan.html/code.html",
+    "bytes": 9532,
+    "sha256": "ced38bfd9260b499b2185881fa0df4d8c304638415f575881cb1b6304d1f5b9b",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/buatnotaerror.html/code.html",
+    "bytes": 20944,
+    "sha256": "a1f89f2c0ab21f62703131f431f220ef477d377c78708ccf41bb9ed2e6ee5f9f",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/buangdrafnota.html/code.html",
+    "bytes": 8043,
+    "sha256": "e53a4b1e568870ed82c0b8d1fc82d6eb139d63b20527c08a65015d72d482a64a",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/tambahjasaservistablet.html/code.html",
+    "bytes": 13443,
+    "sha256": "0cddf88798ffb537537d5bc9ed5d250cee414f79cd5983db72e1d653fd4b4954",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/pembayarannotatablet.html/code.html",
+    "bytes": 10432,
+    "sha256": "ef6d5b9144dad47b166674176966362e977b5aa6f3e2ae9ddc62039a84ad2058",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/notatersimpantablet.html/code.html",
+    "bytes": 9521,
+    "sha256": "13ab0ff15cd40eb2fb52e1f186be20e90880a81c3dac41e72526f4ea8f9a72bf",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/buatnotaerrortablet.html/code.html",
+    "bytes": 22703,
+    "sha256": "9b4c7557ead2b492f61a217d5a38712a91c2924d4f709957120fda729cb0ff01",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/buangdrafnotatablet.html/code.html",
+    "bytes": 8094,
+    "sha256": "72557dd9a8352f1bda8503a3c07905859c4ed7f75ea9cf73ec96c046639e553e",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/tambahjasaservismobile.html/code.html",
+    "bytes": 13653,
+    "sha256": "6d7816b12248798fb3b6f822d286a8c4481cfa5187191e6b6aa3325cc94dd52b",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/pembayarannotamobile.html/code.html",
+    "bytes": 10376,
+    "sha256": "72ce602924b20e4153fe2cfde3164fd03de60e24a72ae62c0f2dade0a4a2dcca",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/notatersimpanmobile.html/code.html",
+    "bytes": 9476,
+    "sha256": "b6118f2a4dedd5e3dafbaa412f5ac9093cf2ffd3e74dea0dcae291769a1c2392",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/buatnotaerrormobile.html/code.html",
+    "bytes": 11586,
+    "sha256": "63cd36cb7543636ac069d25805571be745bf73f49af6bbc1f6097ced3278366c",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/buangdrafnotamobile.html/code.html",
+    "bytes": 7914,
+    "sha256": "44b25f9170ebdefbb9a4338b752bb877278d1bf717f86e0827be47e42211fe93",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/keuangan_yonk_jaya/code.html",
+    "bytes": 49190,
+    "sha256": "1493742fc4f8265580fcb187503fe77e9744f202b72a77839739b653269aef78",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/keuangantablet.html/code.html",
+    "bytes": 34279,
+    "sha256": "c68ac36c7efab9a240dc842253b9240cc088a5f9a3eaee120c3f0e794e005347",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/keuanganmobile.html/code.html",
+    "bytes": 49762,
+    "sha256": "bb715e309cddd507893ec5dac162fa77e303d68427681ca5ed9c15cc410043c5",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/buku_kas_yonk_jaya/code.html",
+    "bytes": 38770,
+    "sha256": "f2333e8c134eb427ae49dee13cc7f2f6d67d2d782f04bf4aa8eef838a2d1358e",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/buku_kas_kosong_yonk_jaya/code.html",
+    "bytes": 22272,
+    "sha256": "b79d4d01b0310675de4b0ec694cbfa32e59d76c430915ae41fdb95f4b6631748",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/buku_kas_tablet_yonk_jaya/code.html",
+    "bytes": 37107,
+    "sha256": "34784f48e54f1e6cc2b645bd1af46fa4856ecfd9431e941e1a27488609efc8bb",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/buku_kas_kosong_tablet_yonk_jaya/code.html",
+    "bytes": 21651,
+    "sha256": "7f28b65bd555f0ad3022931595f17120e426539c4a3195ccb5ba58461ed18b67",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/buku_kas_mobile_yonk_jaya/code.html",
+    "bytes": 38454,
+    "sha256": "042559d20ad5d8b107ef14427a085321dc27893dcb0676ae0794d2d3b2043831",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/buku_kas_kosong_mobile_yonk_jaya/code.html",
+    "bytes": 25598,
+    "sha256": "91caf7f3b0f8d1a38d8fee526896f51f2dbb651e900af49f679a1f1c0cc595a9",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/catat_transaksi_yonk_jaya/code.html",
+    "bytes": 11788,
+    "sha256": "ebe50ef1d18f7a58e6df6395f65f4b037c56b64db59b2a2d49e7b53833ae58a2",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/tutup_kas_hari_ini_yonk_jaya/code.html",
+    "bytes": 11215,
+    "sha256": "dd8a41b2761939a6782fb4bea5b8f8bb7af276210f75f8eaaaadf4c9a0ed0bac",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/pilih_rentang_tanggal_yonk_jaya/code.html",
+    "bytes": 14957,
+    "sha256": "2d4419cadaf9aec08416f80f02fc9704c125f7d6989dfbe7f81ccb78c52c99b0",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/ekspor_laporan_excel_yonk_jaya/code.html",
+    "bytes": 11636,
+    "sha256": "5a91ba140631808e9154e5cf7519fb1b84831174ecaa9ec5134daecdcac20246",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/catat_transaksi_tablet_yonk_jaya/code.html",
+    "bytes": 12387,
+    "sha256": "5b2bf82e31cab46986f782bbfad675f64ab14c98303c8cc30bd9a0e0857a7c07",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/tutup_kas_hari_ini_tablet_yonk_jaya/code.html",
+    "bytes": 11603,
+    "sha256": "4808e476fbcde9b885310473888c30380a8209cbf53c50b0fddb23c703c526e9",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/pilih_rentang_tanggal_tablet_yonk_jaya/code.html",
+    "bytes": 15451,
+    "sha256": "6904414549e43b2424367077446d25057493ef305f6d25510995fdbb34ada2d3",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/ekspor_laporan_excel_tablet_yonk_jaya/code.html",
+    "bytes": 12083,
+    "sha256": "c5292a5264c82caec7399144ecedee455e6f99eecf084876c7b402b7aa38d57f",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/catat_transaksi_mobile_yonk_jaya/code.html",
+    "bytes": 12352,
+    "sha256": "c245515c39eb66c4b3805d3493d969545853759297a1d45692f732d659ee9211",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/tutup_kas_hari_ini_mobile_yonk_jaya/code.html",
+    "bytes": 11641,
+    "sha256": "5d31de97634398870345416cebc7b3bb568743858069917e3a13b90e5a470318",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/pilih_rentang_tanggal_mobile_yonk_jaya/code.html",
+    "bytes": 15599,
+    "sha256": "d7fe70ccd72b2225e1dd1f4527049d6bd83a2e529048f7f9f25dc2910a404d9d",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/ekspor_laporan_excel_mobile_yonk_jaya/code.html",
+    "bytes": 12120,
+    "sha256": "9b94f7be3d84341c43ab73b4e2080015d011686f882d46d189eb6808dab87f26",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/analysis_yonk_jaya/code.html",
+    "bytes": 49467,
+    "sha256": "e80cafbea20730596c13565f868036028bce14f1bdc3b6a5498dad3014af0109",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/analysis_bundling_yonk_jaya/code.html",
+    "bytes": 48222,
+    "sha256": "81b9a09aa1e969b9c7ef0cb46fba4c76d9ad6b0f684a011cd9fe3e11ec49dbe3",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/analysis_tablet_yonk_jaya/code.html",
+    "bytes": 33994,
+    "sha256": "5b9d9e007b34df06a3ddd5dd893310f59704be48c9dbc5ef692b0cdab0513bc2",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/analysis_bundling_tablet_yonk_jaya/code.html",
+    "bytes": 33293,
+    "sha256": "c6bb5f6e4d2ac7ad2b3fd2353ef0d6749e68bab5de48e850462123703cfdd7c3",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/analysis_mobile_yonk_jaya/code.html",
+    "bytes": 49590,
+    "sha256": "744837a20bd80503d152c778d42bc112430e12509cedd2938e6d601a6dd5c155",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/analysis_bundling_mobile_yonk_jaya/code.html",
+    "bytes": 48370,
+    "sha256": "748d53f6f962f0c11e01c1becd3a386934ad95f75685a479b1ca9794c672a7ed",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/asisten_bengkel_normal_yonk_jaya/code.html",
+    "bytes": 19917,
+    "sha256": "fc0e99cfa09162a3203dfb93a5ce85658cfeec39d0459c718f00cd563233357e",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/asisten_bengkel_di_luar_topik_yonk_jaya/code.html",
+    "bytes": 17781,
+    "sha256": "908e979ff85d5782d1f8d7940efde9ead155035fa616e015156173c90707e439",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Design Dashboard From Stitch\\stitch_yonk_jaya_workshop_pwa.zip::stitch_yonk_jaya_workshop_pwa/asisten_bengkel_fallback_yonk_jaya/code.html",
+    "bytes": 19090,
+    "sha256": "f0707305cc80443a5ad1b90bfb3069232170a469aca0bb0ea1bd24a83e5a2ef2",
+    "type": ".html",
+    "read_bytes": true
+  },
+  {
+    "path": "Menu yang ada dalam Dashboard Analisis\\Item Menu dalam Dasboard Kinerja Bengkel.png",
+    "bytes": 353282,
+    "sha256": "b9a34a0c4beebfdf74e366935ba9cb83eac2b4a73e073724eff211b9dbd814f0",
+    "type": ".png",
+    "dimensions": [
+      748,
+      707
+    ]
+  },
+  {
+    "path": "Panduan Teknis Capstone.pdf",
+    "bytes": 62147,
+    "sha256": "694d7f4f47afde016d249ea219cf38c1647ea4e0cc469304dd4d7474c2eb1c87",
+    "type": ".pdf",
+    "pages": 11
+  },
+  {
+    "path": "Referensi Design Dashboard\\Design Dashboard.jpeg",
+    "bytes": 74180,
+    "sha256": "429509ecf9915283633bccc85c6abc8abd54b0d79bd0a497535d5212bb697ae1",
+    "type": ".jpeg",
+    "dimensions": [
+      702,
+      529
+    ]
+  },
+  {
+    "path": "Referensi Design Dashboard\\drive-download-20261129T143031Z-1-001.zip",
+    "bytes": 3520751,
+    "sha256": "3ffe82217af72227db46bb159c9fd0979fa8c080d5d4d7351ddc43ac0a50f205",
+    "type": ".zip",
+    "entries": 11
+  },
+  {
+    "path": "Referensi Design Dashboard\\drive-download-20261129T143031Z-1-001.zip::barang.csv",
+    "bytes": 28554,
+    "sha256": "f9382dbd9ff4147748b833fa2cb9d5d7962764de22199edae25b838c9ecd6e84",
+    "type": ".csv"
+  },
+  {
+    "path": "Referensi Design Dashboard\\drive-download-20261129T143031Z-1-001.zip::pengeluaran.csv",
+    "bytes": 203443,
+    "sha256": "73fd5856ecf9982aac0517db2ddb8b1c633aae7b11cec0bb6717464743495d38",
+    "type": ".csv"
+  },
+  {
+    "path": "Referensi Design Dashboard\\drive-download-20261129T143031Z-1-001.zip::pembelian_stok.csv",
+    "bytes": 32165,
+    "sha256": "a5a25db0f9f94ae82e376700da2a614e0d7b442720f8b2338c397000b58bf872",
+    "type": ".csv"
+  },
+  {
+    "path": "Referensi Design Dashboard\\drive-download-20261129T143031Z-1-001.zip::montir.csv",
+    "bytes": 720,
+    "sha256": "26b015fb976c252e453365b681d1d22c72ea1e33c638c0ddb4a1e72d6ee06077",
+    "type": ".csv"
+  },
+  {
+    "path": "Referensi Design Dashboard\\drive-download-20261129T143031Z-1-001.zip::users.csv",
+    "bytes": 690,
+    "sha256": "17ce7f0ae6fa24a945cde0bc1e5742811c3da0569e6b93ec113a2b55aa5975e0",
+    "type": ".csv"
+  },
+  {
+    "path": "Referensi Design Dashboard\\drive-download-20261129T143031Z-1-001.zip::transaksi.csv",
+    "bytes": 1400472,
+    "sha256": "d9af70285dd66a8b524ecae513e33186da4c4b6f3ac8233c0d2636ba2f38d357",
+    "type": ".csv"
+  },
+  {
+    "path": "Referensi Design Dashboard\\drive-download-20261129T143031Z-1-001.zip::pembelian_detail.csv",
+    "bytes": 200780,
+    "sha256": "b2147ee7184c9eae923654de23445f93ddc2dbf5affb86bbb15b8959727e3d06",
+    "type": ".csv"
+  },
+  {
+    "path": "Referensi Design Dashboard\\drive-download-20261129T143031Z-1-001.zip::pekerjaan_servis.csv",
+    "bytes": 495867,
+    "sha256": "81d9d153fb83d8932cdcd9af3fc75c71520da5ff9dcf5f9c5a4bd9bf5269285a",
+    "type": ".csv"
+  },
+  {
+    "path": "Referensi Design Dashboard\\drive-download-20261129T143031Z-1-001.zip::penggajian_montir.csv",
+    "bytes": 496648,
+    "sha256": "cd895669716cd3d322b515d02ee0159ad9b1a60d802757a69b5e1d3baf87fe8c",
+    "type": ".csv"
+  },
+  {
+    "path": "Referensi Design Dashboard\\drive-download-20261129T143031Z-1-001.zip::pergerakan_stok.csv",
+    "bytes": 4233331,
+    "sha256": "8c643e7e904abf733ba56b86c008f3f53c05aff9bd7895aa6f5ea9711cc00623",
+    "type": ".csv"
+  },
+  {
+    "path": "Referensi Design Dashboard\\drive-download-20261129T143031Z-1-001.zip::transaksi_detail.csv",
+    "bytes": 4526922,
+    "sha256": "7f39ab6f7033762eddf76c4c2d7c3bf7927bfc5febaab3179044e2481cf2d47a",
+    "type": ".csv"
+  },
+  {
+    "path": "Referensi Design Dashboard\\Login and Register Page Design.jpeg",
+    "bytes": 29457,
+    "sha256": "261bf2a508ac2b18af5ff1b7ae3d2a2ba15aaa9ce31fb4768f365332791e4567",
+    "type": ".jpeg",
+    "dimensions": [
+      540,
+      386
+    ]
+  },
+  {
+    "path": "revisi_Asah_2026_Project_Plan_-_A26-CS049.docx",
+    "bytes": 5655370,
+    "sha256": "8b6edf19895a0efd56b49d9e476c3b9f1f201c8033683653a6bbc5c0dc7db831",
+    "type": ".docx"
+  },
+  {
+    "path": "revisi_Asah_2026_Project_Plan_-_A26-CS049.docx::word/media/image1.png",
+    "bytes": 167115,
+    "sha256": "0a53aa6e2b5994630629a91d4bcd1f6482ef085c47824c6756b0e360f9245266",
+    "type": ".png",
+    "dimensions": [
+      1511,
+      2048
+    ]
+  },
+  {
+    "path": "revisi_Asah_2026_Project_Plan_-_A26-CS049.docx::word/media/image2.png",
+    "bytes": 1017471,
+    "sha256": "00283f8b5d411c2018a7e0f96afe950a9100262c9be5665e8e4db5b834aab853",
+    "type": ".png",
+    "dimensions": [
+      1447,
+      2048
+    ]
+  },
+  {
+    "path": "revisi_Asah_2026_Project_Plan_-_A26-CS049.docx::word/media/image3.png",
+    "bytes": 3889,
+    "sha256": "275f8eedab09f74a4bbc0c08d6f918c19fa882e3288ab2e125c2939f16b14bf9",
+    "type": ".png",
+    "dimensions": [
+      595,
+      842
+    ]
+  },
+  {
+    "path": "t_mc2 (1).sql",
+    "bytes": 8885,
+    "sha256": "87338c980741dd7e1a2256df86c9710494919650f92978e1ef91a2de5e66893e",
+    "type": ".sql"
+  },
+  {
+    "path": "t_op2 (1).sql",
+    "bytes": 2974,
+    "sha256": "fe48386d4eb57d8bd3eb6d938aacaf10f41b36f2b3a2df7a1b902fc53285b0b9",
+    "type": ".sql"
+  },
+  {
+    "path": "Timeline\\Timeline_A26-CS049_Filled.xlsx",
+    "bytes": 41474,
+    "sha256": "84596a6e227a83a8b02e11e5480f0d1acfc123652f1bbeb550576098e79df68f",
+    "type": ".xlsx"
+  },
+  {
+    "path": "Tracking Data yang Dibutuhkan.xlsx",
+    "bytes": 69435,
+    "sha256": "ad2a3d97391783215d79b3cf0958e6037e1f4354102cd35249e3d226446a0800",
+    "type": ".xlsx"
+  }
+]

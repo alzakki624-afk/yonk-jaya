@@ -1,0 +1,117 @@
+{
+  "master_rows": 26882,
+  "reference": {
+    "revenue": 4637507712,
+    "transactions": 7770,
+    "units": 57174,
+    "cogs": 3409640000,
+    "grossProfit": 1227867712,
+    "margin": 26.476887765011657,
+    "aov": 596847.8393822394
+  },
+  "header_total": 4637507712,
+  "header_detail_difference": 0,
+  "headers_disagree_with_details": 0,
+  "headers_without_details": 0,
+  "excluded_orphan_details": 3638,
+  "details_missing_product_id": 632,
+  "details_unknown_nonblank_product": 0,
+  "joined_subtotal_multiplication_mismatches": 0,
+  "statuses": {
+    "lunas": 5644,
+    "selesai": 1290,
+    "pending": 836
+  },
+  "revenue_by_status": {
+    "lunas": 3348424650,
+    "pending": 507930532,
+    "selesai": 781152530
+  },
+  "negative_stock": 205,
+  "critical_stock": 205,
+  "products": 211,
+  "payroll_status": {
+    "dibayar": 1544,
+    "Dibayar": 897,
+    "belum dibayar": 376,
+    "belum_dibayar": 369,
+    "DIBAYAR": 206,
+    "Pending": 193,
+    "pending": 177
+  },
+  "service_status": {
+    "pending": 1084,
+    "selesai": 1043,
+    "proses": 530
+  },
+  "foreign_keys": {
+    "transaksi_detail.transaksi_id": {
+      "blank": 0,
+      "orphan_nonblank": 3638
+    },
+    "transaksi_detail.barang_id": {
+      "blank": 632,
+      "orphan_nonblank": 0
+    },
+    "pergerakan_stok.barang_id": {
+      "blank": 0,
+      "orphan_nonblank": 0
+    },
+    "pekerjaan_servis.transaksi_detail_id": {
+      "blank": 0,
+      "orphan_nonblank": 12
+    },
+    "pekerjaan_servis.penggajian_id": {
+      "blank": 642,
+      "orphan_nonblank": 0
+    }
+  },
+  "workbook_barang": {
+    "rows": 211,
+    "csv_rows": 211,
+    "ids_equal": true
+  },
+  "workbook_master": {
+    "rows": 26882,
+    "revenue": 4637507712,
+    "units": 57174,
+    "profit": 1227867712,
+    "unique_transactions": 7770,
+    "detail_ids_equal_csv_join": true
+  },
+  "workbook_pekerjaan_servis": {
+    "rows": 2657,
+    "csv_rows": 2657,
+    "ids_equal": true
+  },
+  "workbook_pembelian_stok": {
+    "rows": 248,
+    "csv_rows": 248,
+    "ids_equal": true
+  },
+  "workbook_pengeluaran": {
+    "rows": 1518,
+    "csv_rows": 1518,
+    "ids_equal": true
+  },
+  "workbook_penggajian_montir": {
+    "rows": 3762,
+    "csv_rows": 3762,
+    "ids_equal": true
+  },
+  "workbook_pergerakan_stok": {
+    "rows": 28223,
+    "csv_rows": 28223,
+    "ids_equal": true
+  },
+  "workbook_transaksi": {
+    "rows": 7770,
+    "csv_rows": 7770,
+    "ids_equal": true
+  },
+  "workbook_transaksi_detail": {
+    "rows": 30520,
+    "csv_rows": 30520,
+    "ids_equal": true
+  }
+}

@@ -1,0 +1,13 @@
+node_modules
+.next
+.git
+.env*
+!.env.example
+.work
+Dokumen Capstone
+artifacts
+docs/previews
+*.log
+*.tsbuildinfo
+*.zip
+**/__pycache__

@@ -1,0 +1,10 @@
+node_modules
+src/generated
+.next
+.work
+Dokumen Capstone
+artifacts
+data/*.json
+docs/audit/*.json
+docs/previews
+prisma/migrations

@@ -1,0 +1,77 @@
+# Deployment sesuai Panduan Teknis Capstone
+
+Konfigurasi ini menyiapkan monolit Next.js, PostgreSQL, Prisma migration, GitHub Actions, Docker standalone, GHCR dan Nginx Proxy Manager. **Belum ada VPS/domain atau deployment publik yang dijalankan dari sesi lokal ini.** Docker tidak tersedia di komputer pengerjaan; image/compose perlu dijalankan melalui CI atau host Docker dan diverifikasi sebelum demo publik.
+
+## CI dan image
+
+Workflow `.github/workflows/ci.yml` memeriksa typecheck, lint, unit/data tests, PostgreSQL integration, audit dependency, build dan UI E2E. Push ke main yang lulus menghasilkan dua image GHCR ber-tag SHA commit: aplikasi runtime non-root dan `SHA-migrate` untuk migrasi/seed. Rahasia tidak ikut build; `.dockerignore` menolak `.env`, dokumen asli dan database lokal.
+
+Repository private memerlukan izin akses GHCR pada VPS. Login GHCR menggunakan token read:packages yang disimpan server/secret store; jangan masukkan token ke file Git. Gunakan `docker login ghcr.io --password-stdin`, bukan argumen password yang terekam history.
+
+## Menyiapkan VPS Linux
+
+Pasang Docker + Compose plugin melalui dokumentasi resminya, siapkan SSH user deployment, firewall 80/443 dan SSH terbatas. Buat folder `/opt/yonk-jaya`, salin `compose.production.yml`, skrip `deploy.sh`/`backup.sh`, dan buat `.env.production` dengan izin baca hanya administrator (`chmod 600 .env.production`).
+
+Isi variabel berikut memakai nilai server sendiri:
+
+```dotenv
+POSTGRES_PASSWORD=PASSWORD_DB_YANG_KUAT
+DATABASE_URL=postgresql://yonk_jaya:PASSWORD_DB_URL_ENCODED@db:5432/yonk_jaya
+APP_URL=https://bengkel.example.com
+APP_IMAGE=ghcr.io/username/yonk-jaya:SHA_COMMIT
+MIGRATION_IMAGE=ghcr.io/username/yonk-jaya:SHA_COMMIT-migrate
+PROXY_NETWORK=nginx-proxy-manager_default
+DEMO_DATA=false
+SEED_ADMIN_EMAIL=EMAIL_PEMILIK
+SEED_ADMIN_PASSWORD=PASSWORD_AWAL_MINIMAL_12_KARAKTER
+SEED_ADMIN_NAME=Pemilik Bengkel
+SMTP_HOST=HOST_SMTP
+SMTP_PORT=587
+SMTP_USER=USER_SMTP
+SMTP_PASSWORD=PASSWORD_SMTP
+SMTP_FROM=EMAIL_PENGIRIM
+AI_API_URL=
+AI_API_KEY=
+```
+
+Password DB pada URL harus sesuai POSTGRES_PASSWORD. Network proxy harus sama dengan network Nginx Proxy Manager yang benar-benar ada (`docker network ls`). Compose produksi tidak mem-publish port aplikasi 3000 maupun PostgreSQL 5432 ke internet.
+
+```bash
+bash scripts/deploy.sh
+docker compose --env-file .env.production -f compose.production.yml run --rm migrate node node_modules/tsx/dist/cli.mjs prisma/seed.ts
+```
+
+Seed dengan DEMO_DATA=false hanya membuat owner. Setelah berhasil, simpan password awal secara aman dan gunakan fitur ubah kata sandi sebelum mengundang staf. Jangan mengubah `.env.production` menjadi publik. Setelah data nyata masuk, jangan mengulang demo seed pada database yang sama.
+
+## Nginx Proxy Manager
+
+Buat Proxy Host untuk domain bengkel, scheme `http`, forward hostname service app yang dapat dijangkau pada network bersama, port 3000. Aktifkan sertifikat TLS dan Force SSL. Domain harus sudah mengarah ke VPS. Untuk SSE, tambahkan pada Advanced:
+
+```nginx
+proxy_buffering off;
+proxy_cache off;
+proxy_read_timeout 3600s;
+```
+
+Pastikan tidak ada caching API atau halaman akun. APP_URL harus sama dengan origin HTTPS yang dipakai pengguna; pemeriksaan Origin sengaja menolak alamat lain. Uji login, cetak nota, perubahan lintas dua tab, logout dan session expiry setelah proxy dikonfigurasi.
+
+## SSH deploy dan rollback
+
+Setelah PR merge dan CI/image selesai, login SSH ke VPS, ubah APP_IMAGE/MIGRATION_IMAGE ke SHA yang lulus, backup database, lalu jalankan `bash scripts/deploy.sh`. Skrip berhenti bila migrasi gagal. Ini alur SSH yang siap dijalankan pemilik, bukan pengiriman rahasia SSH dari laptop ke repository.
+
+Untuk otomatisasi berikutnya, tambahkan job deployment dengan GitHub Environment protection, SSH key deployment khusus dan known_hosts yang sudah diverifikasi. Jangan menonaktifkan pemeriksaan host key. Hak akses server dan URL belum disediakan, sehingga tidak ada host/secrets fiktif yang ditanam pada workflow.
+
+Rollback kode: gunakan tag SHA aplikasi sebelumnya setelah menilai kompatibilitas schema. Migrasi yang telah berjalan bersifat immutable; perbaikan schema memakai migrasi baru. Jangan rollback database dengan menghapus tabel atau menjalankan migrate reset.
+
+## Backup harian dan restore
+
+`scripts/backup.sh` membuat pg_dump format custom dengan izin file ketat. Jalankan via cron harian, simpan salinan terenkripsi di host terpisah, tentukan masa retensi bersama pemilik. Folder backups diabaikan Git.
+
+Contoh restore untuk **database baru yang kosong**, bukan menimpa data produksi:
+
+```bash
+docker compose --env-file .env.production -f compose.production.yml exec -T db createdb -U yonk_jaya yonk_jaya_restore
+docker compose --env-file .env.production -f compose.production.yml exec -T db pg_restore -U yonk_jaya -d yonk_jaya_restore < backups/NAMA_BACKUP.dump
+```
+
+Validasi jumlah nota, stok dan kas sebelum mengganti koneksi aplikasi. Lakukan latihan restore, bukan hanya memastikan file dump ada. Log, backup dan nota dapat mengandung informasi internal UMKM.

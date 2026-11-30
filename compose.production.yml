@@ -1,0 +1,50 @@
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: yonk_jaya
+      POSTGRES_USER: yonk_jaya
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Required}
+      TZ: Asia/Jakarta
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks: [backend]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U yonk_jaya -d yonk_jaya"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+  migrate:
+    image: ${MIGRATION_IMAGE:?Required image tag ending in -migrate}
+    env_file: .env.production
+    networks: [backend]
+    depends_on:
+      db: {condition: service_healthy}
+    restart: "no"
+  app:
+    image: ${APP_IMAGE:?Required immutable application image tag}
+    restart: unless-stopped
+    env_file: .env.production
+    environment:
+      NODE_ENV: production
+      HOSTNAME: 0.0.0.0
+      PORT: 3000
+    networks: [backend, proxy]
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/login').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+networks:
+  backend:
+    internal: true
+  proxy:
+    external: true
+    name: ${PROXY_NETWORK:-nginx-proxy-manager_default}
+volumes:
+  pgdata:

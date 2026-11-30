@@ -1,0 +1,113 @@
+{
+  "report": [
+    {
+      "route": "dashboard",
+      "width": 1440,
+      "violations": [],
+      "overflow": 0
+    },
+    {
+      "route": "stok",
+      "width": 1440,
+      "violations": [],
+      "overflow": 0
+    },
+    {
+      "route": "kasir",
+      "width": 1440,
+      "violations": [],
+      "overflow": 0
+    },
+    {
+      "route": "kasir?buat=1",
+      "width": 1440,
+      "violations": [],
+      "overflow": 0
+    },
+    {
+      "route": "montir",
+      "width": 1440,
+      "violations": [],
+      "overflow": 0
+    },
+    {
+      "route": "keuangan",
+      "width": 1440,
+      "violations": [],
+      "overflow": 0
+    },
+    {
+      "route": "analisis",
+      "width": 1440,
+      "violations": [],
+      "overflow": 0
+    },
+    {
+      "route": "pengaturan",
+      "width": 1440,
+      "violations": [],
+      "overflow": 0
+    },
+    {
+      "route": "panduan",
+      "width": 1440,
+      "violations": [],
+      "overflow": 0
+    },
+    {
+      "route": "dashboard",
+      "width": 390,
+      "violations": [],
+      "overflow": 0
+    },
+    {
+      "route": "stok",
+      "width": 390,
+      "violations": [],
+      "overflow": 0
+    },
+    {
+      "route": "kasir",
+      "width": 390,
+      "violations": [],
+      "overflow": 0
+    },
+    {
+      "route": "kasir?buat=1",
+      "width": 390,
+      "violations": [],
+      "overflow": 0
+    },
+    {
+      "route": "montir",
+      "width": 390,
+      "violations": [],
+      "overflow": 0
+    },
+    {
+      "route": "keuangan",
+      "width": 390,
+      "violations": [],
+      "overflow": 0
+    },
+    {
+      "route": "analisis",
+      "width": 390,
+      "violations": [],
+      "overflow": 0
+    },
+    {
+      "route": "pengaturan",
+      "width": 390,
+      "violations": [],
+      "overflow": 0
+    },
+    {
+      "route": "panduan",
+      "width": 390,
+      "violations": [],
+      "overflow": 0
+    }
+  ],
+  "errors": []
+}

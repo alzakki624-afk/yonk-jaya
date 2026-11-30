@@ -1,0 +1,41 @@
+# Skenario demo kepada tim dan UMKM
+
+Gunakan database demo. Beri tahu peserta bahwa nama pelanggan, montir dan transaksi awal adalah simulasi. Siapkan dua tab: Kasir dan Analisis (sumber Operasional aplikasi). Tutup kas dilakukan paling akhir karena mengunci periode.
+
+## Alur utama 12–15 menit
+
+1. **Masuk (1 menit).** Login menggunakan akun admin. Jelaskan navigasi enam modul dan ringkasan dashboard. Ganti tema Clear/Tinted lalu kembali ke tema pilihan.
+2. **Cari lokasi (1 menit).** Buka Stok & Lokasi, cari oli/sparepart, filter rak/kategori. Pilih barang, tunjukkan stok, batas minimum, harga dan lokasinya. Buka peta rak, pilih rak dan lihat barang di dalamnya.
+3. **Penerimaan barang (1 menit).** Pilih Barang masuk, isi jumlah 5, harga beli per unit, supplier dan catatan. Simpan. Stok bertambah dan pengeluaran pembelian muncul di buku kas. Riwayat barang mencatat pergerakannya.
+4. **Buat nota (2 menit).** Klik Buat nota baru, pilih barang, atur jumlah. Tambah jasa: nama servis, Ringan/Sedang/Berat, montir, biaya jasa dan ongkos. Isi pelanggan, plat motor dan catatan. Harga barang berasal dari server, ongkos tidak boleh melebihi subtotal jasa.
+5. **Simpan draf (1 menit).** Simpan tanpa pembayaran. Detail nota terlihat, kas dan stok belum berubah. Tandai pekerjaan selesai. Status selesai tetap belum dianggap lunas.
+6. **Pembayaran (1 menit).** Bayar nota, pilih tunai, masukkan uang diterima; tampilkan kembalian. Simpan. Buka nota dan Cetak/simpan PDF. Tautan nota memerlukan login, bukan tautan publik tanpa kontrol akses.
+7. **Verifikasi lintas modul (2 menit).** Stok berkurang sesuai jumlah, kas masuk bertambah, pekerjaan/ongkos montir muncul, grafik dan 6 KPI analisis live diperbarui otomatis. Tunjukkan tab analisis tanpa menekan refresh. Filter periode/kategori untuk memeriksa populasi.
+8. **Analisis referensi (1 menit).** Pilih Sintetis tim DS, 1 Januari 2024–31 Desember 2025, semua kategori/status. Bandingkan angka pada DATA.md. Jelaskan data negatif historis dan perbedaan profit kotor vs arus kas. Buka tautan Looker Studio bila akun memiliki izin akses.
+9. **Ongkos (1 menit).** Buka Montir, tampilkan minimum Rp35.000 saat ongkos terkumpul lebih kecil. Masukkan bonus bila diperlukan, bayar sekali. Pengeluaran dicatat otomatis. Pembayaran ongkos menutup pekerjaan montir hari itu; lakukan setelah seluruh nota servis dibayar.
+10. **Keuangan (1 menit).** Filter rentang, ganti harian/bulanan/tahunan, cari transaksi, unduh CSV. File dapat dibuka di Excel; CSV bukan workbook `.xlsx`.
+11. **Tutup kas (terakhir).** Hitung uang tunai fisik, isi nominal dan catatan selisih. Transfer/QRIS tidak termasuk uang tunai. Setelah ditutup, transaksi kas pada periode tersebut dan tanggal sebelumnya ditolak.
+
+## Skenario tambahan
+
+| Skenario                             | Hasil yang ditunjukkan                                                                   |
+| ------------------------------------ | ---------------------------------------------------------------------------------------- |
+| Barang kosong / jumlah melebihi stok | Pesan jelas dan tidak ada transaksi setengah tersimpan                                   |
+| Klik bayar dua kali / dua kasir      | Tidak terjadi pencatatan pembayaran atau pengurangan stok ganda                          |
+| Daftar anggota                       | Akun PENDING; pemilik mengaktifkan melalui Pengaturan                                    |
+| Akun montir                          | Akses baca stok/lokasi dan ongkos, tanpa API kas/analisis atau perubahan harga           |
+| Modal                                | Escape menutup, fokus tetap di dialog, tombol utama jelas                                |
+| Ponsel                               | KPI dapat digeser, navigasi bawah, ketuk item untuk rincian, kembali ke daftar           |
+| Asisten                              | Pertanyaan stok dijawab dengan konteks; fallback berlabel; topik di luar bengkel ditolak |
+| Browser offline                      | Data lama tidak dianggap tersimpan; kegagalan ditampilkan, koneksi dicoba kembali        |
+| Stok kosong setelah filter           | Empty state mengarahkan pengguna untuk reset filter                                      |
+
+## 6 KPI dan 8 bagian visual
+
+KPI: pendapatan, transaksi unik, unit terjual, estimasi profit kotor, margin, rata-rata nilai transaksi.
+
+Visual: pendapatan kategori; top 10 item; proporsi stok; pemasukan/pengeluaran per bulan; transaksi per hari; kesibukan per jam; matriks keterkaitan; **Key Insight**. Insight dihitung dari data yang tampil. Rekomendasi stok dan bundling berada pada tab tersendiri tanpa menambah jumlah delapan visual di tab kinerja.
+
+## Catat hasil demo, jangan mengarang outcome
+
+Sediakan tabel: tanggal/peserta, tugas, waktu penyelesaian, berhasil/tidak, kesalahan, komentar peserta, perbaikan dan penanggung jawab. Ukur waktu pencarian barang, pembuatan nota dan pemahaman laporan. Minta PIC memberi skor kemudahan 1–5 serta alasan. Isi hasil hanya setelah sesi benar-benar berlangsung. MVP belum membuktikan penurunan kehabisan stok atau peningkatan omzet UMKM.

@@ -44,6 +44,18 @@ gh repo create yonk-jaya --private --source=. --remote=origin --push
 
 GitHub CLI belum tersedia saat pengerjaan lokal ini. Tidak ada remote yang dibuat atau kode yang dikirim ke akun eksternal secara otomatis.
 
+## Mengirim revisi radius dan glass dari folder kerja ini
+
+Repository lokal sudah ada, dan revisi berada pada branch `fix/rounded-glass-ui`. Jangan menjalankan `git init` ulang atau menghapus `.git`. Setelah memasang remote di atas, kirim kedua branch lalu buka Pull Request:
+
+```powershell
+git status
+git push -u origin main
+git push -u origin fix/rounded-glass-ui
+```
+
+Pada GitHub pilih **Compare & pull request**, base `main`, compare `fix/rounded-glass-ui`. Periksa perubahan dan hasil CI sebelum merge. Bila memulai dari ZIP, `.git` memang tidak disertakan; ikuti langkah inisialisasi sekali di bagian awal dokumen.
+
 ## Alur kerja tim sesuai panduan
 
 ```powershell

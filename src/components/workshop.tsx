@@ -21,7 +21,6 @@ import {
   Sun,
   Moon,
   Plus,
-  ArrowLeft,
   ArrowUpRight,
   CircleHelp,
   Menu,
@@ -371,15 +370,6 @@ export function Workshop({
         <main id="main-content" className="page-enter">
           <section className="page-heading">
             <div className="heading-left">
-              <Link
-                className="icon-button"
-                href={module === "dashboard" ? "/panduan" : "/dashboard"}
-                aria-label={
-                  module === "dashboard" ? "Panduan" : "Kembali ke dashboard"
-                }
-              >
-                <ArrowLeft size={17} />
-              </Link>
               <div>
                 <div className="breadcrumb">
                   Ruang kerja <span>/</span> Terus Jaya Motor

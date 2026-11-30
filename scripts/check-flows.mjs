@@ -189,6 +189,7 @@ try {
   await page.screenshot({
     path: "docs/previews/nota-modal.png",
     fullPage: true,
+    caret: "initial",
   });
   await closeModal();
   assert.equal(
@@ -245,6 +246,7 @@ try {
   await page.screenshot({
     path: "docs/previews/analisis-historis.png",
     fullPage: true,
+    caret: "initial",
   });
   pass("enam KPI historis tetap sesuai populasi DS");
 

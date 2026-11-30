@@ -1,6 +1,6 @@
 # Bukti verifikasi dan batas pengujian
 
-Tanggal pengujian: **30 November 2026**, Windows, Node.js 24, PostgreSQL 17 lokal dan Microsoft Edge melalui Playwright. Hasil ini menunjukkan cakupan yang benar-benar diperiksa; bukan janji bebas seluruh cacat atau sertifikasi keamanan/aksesibilitas.
+Pengujian awal: **30 November 2026**; revisi antarmuka dan build produksi diuji ulang **1 Desember 2026**, Windows, Node.js 24, PostgreSQL 17 lokal dan Microsoft Edge melalui Playwright. Hasil ini menunjukkan cakupan yang benar-benar diperiksa; bukan janji bebas seluruh cacat atau sertifikasi keamanan/aksesibilitas.
 
 ## Pemeriksaan sumber
 
@@ -52,13 +52,31 @@ Tes snapshot memasukkan 501 nota tambahan di database pengujian: daftar tetap di
 
 Masalah yang ditemukan dan diperbaiki: overflow kasir 320px, perjalanan terlalu panjang menuju keranjang mobile, label form yang ikut membaca opsi datalist, kontras tab/tombol, area scroll yang tidak bisa difokuskan, pembacaan realtime yang bertumpuk, dan timeout ringkasan saat pengujian bersamaan. Ringkasan sekarang memakai batch `RepeatableRead` dan satu kueri agregat tujuh hari.
 
+## Revisi 1 Desember 2026
+
+Build produksi, TypeScript, ESLint, 11 tes unit/data, 12 tes PostgreSQL dan 12 kelompok alur di atas lulus setelah revisi. Audit dependency terbaru melaporkan 0 kerentanan. Semua 156 dokumen asli tetap memiliki checksum yang sama.
+
+Lima kelompok pemeriksaan tambahan pada build produksi lulus:
+
+1. Enam judul utama tanpa panah kembali.
+2. Hero PNG asli termuat; navbar/tombol berbentuk kapsul; radius panel sesuai jarak padding + border; blur kartu 64px dan overlay modal 22px aktif pada build produksi.
+3. Navigasi cekung dan filter status pada 1440, 834, 390 dan 320px; tidak ada tab yang terpotong.
+4. Modal 320px: scrollbar tersembunyi, gulir mouse, fokus keyboard, tombol tutup dan Escape bekerja.
+5. Enam KPI/delapan visual arsip, dua seri bulanan, donut, garis jam dan diagonal bundling; nol temuan Axe dan nol overflow pada Clear/Tinted × desktop/ponsel.
+
+74 kombinasi halaman/state utama diuji ulang tanpa overflow atau runtime error. Ditambah 4 kombinasi grafik historis, total 78 kombinasi dengan 48 pemindaian Axe halaman, serta pemeriksaan dialog terpisah. Semua hasil tersimpan pada `audit/revision-validation.json` dan `audit/design-revision-report.json`; laporan UI/alur/tema/akun/produksi juga diperbarui. `chart-labels-report.json` dan `runtime-dev.json` tetap merupakan bukti pemeriksaan awal 30 November, bukan pemeriksaan baru.
+
+Perbaikan yang ditemukan saat pengujian revisi: tab stok terpotong di 320px, nominal KPI panjang mendorong grid mobile keluar layar, tipe domain grafik perlu mengikuti tuple readonly Recharts, dan optimasi CSS membuang deklarasi blur standar bila urutan prefiks terbalik. Urutan deklarasi diperbaiki dan seluruh pemeriksaan UI diulang dengan blur aktif. Tes pemulihan PWA juga menunggu transisi streaming selesai agar tidak memilih dua elemen main sementara. Hasil render final diperiksa pada dashboard desktop, analisis kedua tema, grafik historis mobile, dan modal sempit. Detail implementasi pada [UI-REVISION](UI-REVISION.md).
+
 ## Cara mengulang
 
 ```powershell
 npm run check
 npm run test:integration
 npm run build
-npm run test:e2e
+npm run test:e2e -- --full-ui
+# Seluruh tes browser di atas dijalankan pada fixture terpisah.
+# Untuk pemeriksaan manual server utama:
 npm run start
 # Terminal lain, server utama tetap aktif:
 npm run test:ui
@@ -73,4 +91,4 @@ Skrip UI memerlukan Edge atau `PLAYWRIGHT_CHANNEL` yang sesuai. Tes integrasi/E2
 
 Docker/GHCR, deployment VPS/HTTPS/Nginx, email SMTP sungguhan, izin Looker Studio, layanan model AE, GitHub Actions remote, perangkat fisik, Safari/Firefox dan penetration test belum dijalankan. Docker tidak tersedia pada komputer pengerjaan. File deployment dan kontrak integrasi disertakan, tetapi belum boleh disebut berhasil produksi.
 
-ZIP/aset Jayatrack yang tidak tersedia tidak dapat diuji kesamaan pixel. Galeri dan implementasi menggunakan pengganti lokal yang dijelaskan pada UI-UX.md. Pengujian dengan PIC UMKM serta pengukuran hasil bisnis tetap perlu dilakukan tim sesuai DEMO.md.
+ZIP/aset Jayatrack yang tidak tersedia tidak dapat diuji kesamaan pixel. Ilustrasi kini memakai hero-dashboard.png yang diberikan pengguna; avatar tetap inisial, sesuai UI-UX.md. Pengujian dengan PIC UMKM serta pengukuran hasil bisnis tetap perlu dilakukan tim sesuai DEMO.md.

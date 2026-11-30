@@ -48,7 +48,13 @@ export function Mechanics() {
           caption="Montir aktif terdaftar"
           icon={<UsersRound size={16} />}
         >
-          <img className="kpi-art" src="/workshop-art.svg" alt="" />
+          <img
+            className="kpi-art"
+            src="/hero-dashboard.png"
+            alt=""
+            width={500}
+            height={500}
+          />
         </Kpi>
         <Kpi
           label="Pekerjaan pada nota lunas"

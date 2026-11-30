@@ -51,6 +51,7 @@ try {
         await page.screenshot({
           path: `docs/previews/${slug}-${width}.png`,
           fullPage: true,
+          caret: "initial",
         });
       if (slug === "register") {
         await page
@@ -76,6 +77,7 @@ try {
           await page.screenshot({
             path: `docs/previews/register-step-2-${width}.png`,
             fullPage: true,
+            caret: "initial",
           });
       }
       console.log(

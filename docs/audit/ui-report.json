@@ -335,7 +335,20 @@
       "overflow": {
         "viewport": 390,
         "width": 390,
-        "offenders": []
+        "offenders": [
+          "heatmap",
+          "heatmap-caption",
+          "",
+          "",
+          "top-label",
+          "top-label",
+          "top-label",
+          "top-label",
+          "",
+          "",
+          "",
+          ""
+        ]
       },
       "violations": [],
       "accessibilityScanned": true
@@ -499,7 +512,20 @@
       "overflow": {
         "viewport": 320,
         "width": 320,
-        "offenders": []
+        "offenders": [
+          "heatmap",
+          "heatmap-caption",
+          "",
+          "",
+          "top-label",
+          "top-label",
+          "top-label",
+          "top-label",
+          "top-label",
+          "",
+          "",
+          ""
+        ]
       },
       "violations": [],
       "accessibilityScanned": false
@@ -510,7 +536,20 @@
       "overflow": {
         "viewport": 320,
         "width": 320,
-        "offenders": []
+        "offenders": [
+          "data-table",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
       },
       "violations": [],
       "accessibilityScanned": false

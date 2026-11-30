@@ -66,6 +66,7 @@ try {
         await page.screenshot({
           path: `docs/previews/${route}-tinted-${width}.png`,
           fullPage: true,
+          caret: "initial",
         });
     }
   }

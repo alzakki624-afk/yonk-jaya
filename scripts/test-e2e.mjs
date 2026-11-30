@@ -70,6 +70,16 @@ try {
   if (!ready) throw new Error("UI test server unavailable");
   run(["scripts/check-flows.mjs"]);
   run(["scripts/check-secondary-flows.mjs"]);
+  run(["scripts/check-design-revision.mjs"]);
+  if (process.argv.includes("--full-ui")) {
+    for (const script of [
+      "check-ui",
+      "check-auth-ui",
+      "check-theme-ui",
+      "check-runtime",
+    ])
+      run([`scripts/${script}.mjs`]);
+  }
 } finally {
   server.kill("SIGTERM");
 }

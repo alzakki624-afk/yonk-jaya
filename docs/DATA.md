@@ -51,7 +51,7 @@ Nilai arsip HPP menggunakan harga beli master yang tersedia, bukan rekonstruksi 
 4. **Pemasukan vs pengeluaran bulanan:** dua seri. Arsip pengeluaran mengikuti notebook: operasional + pembelian + semua catatan payroll, termasuk yang berstatus belum dibayar. Pada live, pengeluaran benar-benar tercatat di buku kas. Pengeluaran tidak dialokasikan per kategori barang; keterangan ini selalu terlihat.
 5. **Transaksi per hari operasional:** ID nota unik menurut hari Senin–Sabtu; Minggu muncul bila ada transaksi.
 6. **Kesibukan per jam:** ID nota unik, zona waktu Asia/Jakarta.
-7. **Matriks keterkaitan:** 12 item teratas; isi sel banyak nota yang memuat kedua item, diagonal frekuensi item. Item berulang pada satu nota dihitung satu kali untuk asosiasi.
+7. **Matriks keterkaitan:** maksimal 12 item dari pasangan bundling terkuat, diurutkan menurut nama; bila pasangan sedikit, dilengkapi item terlaris. Isi sel adalah banyak nota yang memuat kedua item; diagonal nol ditampilkan sebagai garis kosong, mengikuti notebook sumber. Item berulang pada satu nota dihitung satu kali untuk asosiasi. Batas 12 menjaga tabel tetap dapat dibaca; tabel dapat digeser tanpa melebarkan halaman.
 8. **Key Insight / Insight utama:** kategori terbesar, item terlaris, margin, dan catatan interpretasi yang dihitung dari hasil filter, bukan teks AI statis yang mengarang manfaat bisnis.
 
 Semua grafik mengikuti sumber/rentang/kategori yang dipilih dengan pengecualian snapshot stok dan cakupan pengeluaran yang diberi label. Sumber historis menyediakan filter status. Sumber live hanya lunas. Tidak ada sinkronisasi otomatis dari Looker Studio; tombol membuka dashboard eksternal yang diberi pengguna, dan aksesnya bergantung pada izin Google.

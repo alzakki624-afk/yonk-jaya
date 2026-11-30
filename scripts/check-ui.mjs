@@ -25,6 +25,7 @@ try {
   await page.screenshot({
     path: "docs/previews/login-desktop.png",
     fullPage: true,
+    caret: "initial",
   });
   await page.locator('input[type="email"]').fill(process.env.SEED_ADMIN_EMAIL);
   await page
@@ -66,10 +67,12 @@ try {
           .map((el) => el.className?.baseVal ?? el.className),
       }));
       const slug = route.replace(/[^a-z0-9]+/gi, "-");
-      if (width !== 320)
+      // Profile screenshots are captured by the isolated fixture runner.
+      if (width !== 320 && route !== "pengaturan")
         await page.screenshot({
           path: `docs/previews/${slug}-${width}.png`,
           fullPage: true,
+          caret: "initial",
         });
       let violations = [];
       if (width === 1440 || width === 390) {

@@ -68,6 +68,15 @@ test("matriks bundling simetris dan support konsisten", async () => {
   r.matrix.forEach((row, i) =>
     row.cells.forEach((n, j) => assert.equal(n, r.matrix[j].cells[i])),
   );
+  r.matrix.forEach((row, i) => assert.equal(row.cells[i], 0));
+  const strongest = r.topPairs[0];
+  const a = r.matrix.findIndex((row) => row.name === strongest.a.name);
+  const b = r.matrix.findIndex((row) => row.name === strongest.b.name);
+  assert.ok(
+    a >= 0 && b >= 0,
+    "Strongest bundle must be represented in the matrix",
+  );
+  assert.equal(r.matrix[a].cells[b], strongest.count);
   assert.ok(
     r.topPairs.every(
       (p) => p.confidence <= 100 && p.support <= 100 && p.count > 0,

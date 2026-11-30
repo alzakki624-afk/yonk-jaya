@@ -42,6 +42,7 @@ Analisis operasional adalah pilihan awal. PostgreSQL `LISTEN/NOTIFY` memicu pemb
 - [Demo langkah demi langkah dan evaluasi UMKM](docs/DEMO.md)
 - [Git, GitHub, branch dan pull request](docs/GITHUB.md)
 - [Rancangan UI/UX, responsivitas dan cakupan state](docs/UI-UX.md)
+- [Revisi radius, navigasi cekung, glass dan bentuk grafik](docs/UI-REVISION.md)
 - [Daftar 44 kelompok state / 126 HTML sumber](docs/SOURCE-STATES.md)
 - [Definisi data, 6 KPI, 8 visualisasi dan rekonsiliasi](docs/DATA.md)
 - [Arsitektur, kontrol keamanan dan batasan](docs/SECURITY.md)
@@ -62,6 +63,7 @@ npm run build
 npm run start
 npm run test:ui
 npm run test:e2e
+npm run test:e2e -- --full-ui
 node scripts/check-auth-ui.mjs
 node scripts/check-theme-ui.mjs
 npm run package
@@ -69,7 +71,7 @@ npm run package
 
 `test:integration` membuat database terpisah berakhiran `_test`; pembersihan fixture dibatasi di database tersebut. `test:ui` memerlukan server aktif, akun seed, dan Microsoft Edge (atau `PLAYWRIGHT_CHANNEL=chrome`). Hasil pemeriksaan UI otomatis tidak menggantikan uji pengguna atau seluruh uji aksesibilitas manual.
 
-`test:e2e` memerlukan build dan PostgreSQL aktif; skrip memakai database `_ui_test` terpisah serta port 3100. Skrip autentikasi/tema memerlukan server utama aktif. `npm run package` membutuhkan Python 3 dan menghasilkan ZIP bersih beserta SHA-256 di `artifacts/`. Gunakan ZIP hasil skrip ini untuk distribusi; jangan memasukkan `.env` atau folder runtime ke arsip bersama.
+`test:e2e` memerlukan build dan PostgreSQL aktif; skrip memakai database `_ui_test` terpisah serta port 3100. Opsi `--full-ui` sekaligus memeriksa responsivitas, akun, kedua tema dan PWA dengan akun fixture; tidak memerlukan server utama. Skrip autentikasi/tema yang dijalankan sendiri memerlukan server aktif. `npm run package` membutuhkan Python 3 dan menghasilkan ZIP bersih beserta SHA-256 di `artifacts/`. Gunakan ZIP hasil skrip ini untuk distribusi; jangan memasukkan `.env` atau folder runtime ke arsip bersama.
 
 ## Struktur
 
@@ -96,6 +98,6 @@ Ini MVP demonstrasi, sesuai batasan Use Case. Integrasi payment gateway, offline
 
 Model ML/GenAI terlatih, evaluasi model, SMTP produksi, domain/VPS dan repository GitHub remote memerlukan artefak/akses tim. Aplikasi sudah menyediakan titik integrasi AE; rekomendasi saat ini dinyatakan sebagai aturan stok dan asosiasi pembelian, bukan model terlatih.
 
-Semua sumber yang tersedia telah diinventarisasi dan dibaca/diekstrak sesuai format. Ada nama berkas yang disebut tetapi tidak tersedia, termasuk ZIP avatar/kunci pas Jayatrack. URL aset Google pada HTML mengembalikan halaman login. Ilustrasi lokal kunci pas dan avatar inisial digunakan sebagai pengganti; bukan klaim identik pixel dengan aset yang tidak tersedia. Rincian pada [UI-UX](docs/UI-UX.md).
+Semua sumber yang tersedia telah diinventarisasi dan dibaca/diekstrak sesuai format. Ada nama berkas yang disebut tetapi tidak tersedia, termasuk ZIP avatar/kunci pas Jayatrack. URL aset Google pada HTML mengembalikan halaman login. Ilustrasi kini menggunakan `public/hero-dashboard.png` dari pengguna; avatar memakai inisial; bukan klaim identik pixel dengan aset yang tidak tersedia. Rincian pada [UI-UX](docs/UI-UX.md).
 
 Informasi internal UMKM tidak boleh dipublikasikan. `.env`, SQL/dokumen asli, database lokal, dan ZIP lengkap tidak masuk Git. Mulai dengan repository **private**; audit data dan persetujuan UMKM sebelum membuka akses publik.

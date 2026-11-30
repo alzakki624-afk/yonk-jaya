@@ -1,0 +1,45 @@
+{
+  "flows-report": {
+    "groups_or_states": 8,
+    "runtime_errors": 0
+  },
+  "secondary-report": {
+    "groups_or_states": 4,
+    "runtime_errors": 0
+  },
+  "design-revision-report": {
+    "groups_or_states": 5,
+    "runtime_errors": 0
+  },
+  "ui-report": {
+    "groups_or_states": 36,
+    "runtime_errors": 0
+  },
+  "auth-ui-report": {
+    "groups_or_states": 20,
+    "runtime_errors": 0
+  },
+  "theme-ui-report": {
+    "groups_or_states": 18,
+    "runtime_errors": 0
+  },
+  "runtime-production": {
+    "groups_or_states": 2,
+    "runtime_errors": 0
+  },
+  "date": "2026-12-01",
+  "environment": "Windows / Node.js 24 / PostgreSQL 17 / Microsoft Edge via Playwright",
+  "build": "passed",
+  "typescript": "passed",
+  "eslint": "passed",
+  "unit_tests": 11,
+  "postgresql_integration_tests": 12,
+  "npm_audit_vulnerabilities": 0,
+  "originals_sha256_unchanged": 156,
+  "hero_sha256": "64d4e6691ae05aeb83865dd53c618da3ecc02e093798fbadf362a1afc5ee1c4b",
+  "limitations": [
+    "Safari/Firefox and physical devices not tested",
+    "External Looker access not verified",
+    "No production penetration test or remote deployment"
+  ]
+}

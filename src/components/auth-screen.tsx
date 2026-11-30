@@ -99,8 +99,10 @@ export function AuthScreen({
           </span>
         </Link>
         <img
-          src="/workshop-art.svg"
-          alt="Ilustrasi kunci pas ungu, sparepart, dan lokasi rak bengkel"
+          src="/hero-dashboard.png"
+          alt="Ilustrasi bengkel ungu dengan helm, sparepart, dan penanda lokasi rak"
+          width={500}
+          height={500}
           className="auth-art"
         />
         <div className="auth-art-copy">

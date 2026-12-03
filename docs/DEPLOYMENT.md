@@ -1,6 +1,6 @@
-# Deployment sesuai Panduan Teknis Capstone
+# Deployment dan pengoperasian
 
-Konfigurasi ini menyiapkan monolit Next.js, PostgreSQL, Prisma migration, GitHub Actions, Docker standalone, GHCR dan Nginx Proxy Manager. **Belum ada VPS/domain atau deployment publik yang dijalankan dari sesi lokal ini.** Docker tidak tersedia di komputer pengerjaan. Build dan publikasi image versi awal berhasil melalui [GitHub Actions](https://github.com/alzakki624-afk/yonk-jaya/actions/runs/47043475994); hasil revisi selanjutnya diperiksa melalui PR dan Actions. Verifikasi di VPS tetap diperlukan sebelum demo publik.
+Deployment menggunakan monolit Next.js, PostgreSQL, migrasi Prisma, Docker standalone, GitHub Container Registry, dan Nginx Proxy Manager. CI memverifikasi kode serta image sebelum rilis. Server produksi memerlukan domain HTTPS, kredensial deployment, dan kebijakan backup.
 
 ## CI dan image
 
@@ -66,9 +66,9 @@ Pastikan tidak ada caching API atau halaman akun. APP_URL harus sama dengan orig
 
 ## SSH deploy dan rollback
 
-Setelah PR merge dan CI/image selesai, login SSH ke VPS, ubah APP_IMAGE/MIGRATION_IMAGE ke SHA yang lulus, backup database, lalu jalankan `bash scripts/deploy.sh`. Skrip berhenti bila migrasi gagal. Ini alur SSH yang siap dijalankan pemilik, bukan pengiriman rahasia SSH dari laptop ke repository.
+Setelah PR merge dan CI/image selesai, login SSH ke VPS, ubah APP_IMAGE/MIGRATION_IMAGE ke SHA yang lulus, backup database, lalu jalankan `bash scripts/deploy.sh`. Skrip berhenti bila migrasi gagal.
 
-Job deploy sudah disiapkan dan hanya aktif bila repository variable DEPLOY_ENABLED=true. Buat GitHub Environment production, lalu isi secrets DEPLOY_HOST, DEPLOY_USER, DEPLOY_SSH_KEY, DEPLOY_KNOWN_HOSTS dari server yang diverifikasi. Siapkan scripts/deploy.sh dan compose.production.yml versi ini di /opt/yonk-jaya serta login GHCR read:packages di server. Host key wajib diverifikasi; jangan menonaktifkan StrictHostKeyChecking. Workflow mengirim tag SHA immutable setelah quality dan container sukses, migrasi dijalankan sebelum restart, lalu readiness database harus lulus. VPS/domain/kredensial belum disediakan, sehingga job ini belum dijalankan.
+Job deploy aktif bila repository variable DEPLOY_ENABLED=true. Gunakan GitHub Environment production, lalu isi secrets DEPLOY_HOST, DEPLOY_USER, DEPLOY_SSH_KEY, DEPLOY_KNOWN_HOSTS dari server yang diverifikasi. Siapkan scripts/deploy.sh dan compose.production.yml versi ini di /opt/yonk-jaya serta login GHCR read:packages di server. Host key wajib diverifikasi; jangan menonaktifkan StrictHostKeyChecking. Workflow mengirim tag SHA immutable setelah quality dan container sukses, migrasi dijalankan sebelum restart, lalu readiness database harus lulus. Aktifkan deployment setelah bootstrap server dan pemeriksaan konfigurasi selesai.
 
 Rollback kode: gunakan tag SHA aplikasi sebelumnya setelah menilai kompatibilitas schema. Migrasi yang telah berjalan bersifat immutable; perbaikan schema memakai migrasi baru. Jangan rollback database dengan menghapus tabel atau menjalankan migrate reset.
 
@@ -99,7 +99,7 @@ Sesudah database dibuat dan migrasi dijalankan dengan MIGRATION_DATABASE_URL, ja
 
 Untuk bootstrap Compose, lakukan urutan: `pull`, `up -d db`, `run --rm migrate`, terapkan SQL role/set password, kemudian `bash scripts/deploy.sh`. Jangan menjalankan app produksi memakai role yang dibuat oleh POSTGRES_USER karena image PostgreSQL memberi role itu hak superuser. Startup aplikasi akan menolaknya untuk host publik. Setup lokal loopback tetap didukung tanpa mengganti data lama.
 
-Readiness tersedia di `/api/health/ready` dengan payload status generik, no-store dan 503 jika database gagal. Batasi akses health publik di proxy. Healthcheck Docker dan deploy script memakai endpoint yang sama. Kegagalan readiness menggagalkan job; rollback kode menggunakan SHA sebelumnya setelah memastikan schema kompatibel. Job yang hijau di lokal belum membuktikan konfigurasi DNS/TLS/proxy di VPS.
+Readiness tersedia di `/api/health/ready` dengan payload status generik, no-store dan 503 jika database gagal. Batasi akses health publik di proxy. Healthcheck Docker dan deploy script memakai endpoint yang sama. Kegagalan readiness menggagalkan job; rollback kode menggunakan SHA sebelumnya setelah memastikan schema kompatibel. Verifikasi DNS, TLS, proxy, dan alur bisnis tetap dilakukan pada domain produksi.
 
 Lihat [SCALING.md](SCALING.md) untuk cache, CDN, rate limit edge, pool koneksi, dan batas bukti uji beban.
 

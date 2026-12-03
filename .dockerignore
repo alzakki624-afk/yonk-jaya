@@ -11,3 +11,12 @@ docs/previews
 *.tsbuildinfo
 *.zip
 **/__pycache__
+.agents
+AGENTS.md
+docs/audit
+docs/SOURCE-STATES.md
+docs/UI-REVISION.md
+docs/CAPSTONE-CHECKLIST.md
+docs/AI-AND-TIMELINE.md
+scripts/audit_sources.py
+scripts/document-audit.py

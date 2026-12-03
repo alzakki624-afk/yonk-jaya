@@ -60,6 +60,9 @@ try {
   const snapshot = await (await api(owner, "snapshot")).json();
   const mechanic = snapshot.mechanics[0];
   const page = await owner.newPage();
+  const accountCard = page.locator(".user-card").filter({
+    has: page.getByText(email, { exact: true }),
+  });
   page.on("pageerror", (error) => errors.push(error.message));
   for (const width of [1440, 834, 390, 320]) {
     await page.setViewportSize({ width, height: width === 1440 ? 1000 : 844 });
@@ -85,9 +88,12 @@ try {
   await page
     .getByLabel("Profil montir untuk Montir Demo", { exact: true })
     .selectOption(mechanic.id);
-  await page.getByRole("button", { name: "Setujui akun", exact: true }).click();
+  await expect(accountCard).toHaveCount(1);
+  await accountCard
+    .getByRole("button", { name: "Setujui akun", exact: true })
+    .click();
   await expect(
-    page.getByRole("button", { name: "Simpan hubungan profil" }),
+    accountCard.getByRole("button", { name: "Simpan hubungan profil" }),
   ).toBeVisible();
   const linked = (await (await api(owner, "users")).json()).find(
     (u) => u.id === createdId,
@@ -106,7 +112,9 @@ try {
   await page
     .getByLabel("Profil montir untuk Montir Demo", { exact: true })
     .selectOption("");
-  await page.getByRole("button", { name: "Simpan hubungan profil" }).click();
+  await accountCard
+    .getByRole("button", { name: "Simpan hubungan profil" })
+    .click();
   await expect
     .poll(
       async () =>

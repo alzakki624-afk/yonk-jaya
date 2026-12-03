@@ -43,12 +43,18 @@ export function Mechanics() {
         aria-label="Ringkasan indikator, geser untuk melihat semua"
       >
         <Kpi
-          label="Tim montir"
+          label={user.role === "MECHANIC" ? "Profil montir Anda" : "Tim montir"}
           value={data.mechanics.length}
           caption="Montir aktif terdaftar"
           icon={<UsersRound size={16} />}
         >
-          <img className="kpi-art" src="/workshop-art.svg" alt="" />
+          <img
+            className="kpi-art"
+            src="/hero-dashboard.png"
+            alt=""
+            width={500}
+            height={500}
+          />
         </Kpi>
         <Kpi
           label="Pekerjaan pada nota lunas"
@@ -229,8 +235,16 @@ export function Mechanics() {
           </div>
         ) : (
           <Empty
-            title="Tidak ada montir pada filter ini"
-            text="Ubah pencarian atau status pembayaran untuk melihat data lain."
+            title={
+              user.role === "MECHANIC" && !data.mechanics.length
+                ? "Profil montir belum dihubungkan"
+                : "Tidak ada montir pada filter ini"
+            }
+            text={
+              user.role === "MECHANIC" && !data.mechanics.length
+                ? "Minta pemilik menghubungkan akun Anda ke profil montir melalui Pengaturan."
+                : "Ubah pencarian atau status pembayaran untuk melihat data lain."
+            }
           />
         )}
       </section>

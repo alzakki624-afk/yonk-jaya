@@ -1,6 +1,14 @@
 import { z } from "zod";
 const text = (max = 120) =>
   z.string().trim().min(1, "Kolom ini wajib diisi.").max(max);
+export const newPasswordSchema = z
+  .string()
+  .min(15, "Gunakan frasa sandi minimal 15 karakter.")
+  .max(128)
+  .refine(
+    (value) => !/^(.)\1+$/u.test(value) && value.trim().length >= 15,
+    "Gunakan frasa sandi yang sulit ditebak, bukan pengulangan satu karakter.",
+  );
 export const amount = z.coerce.number().int().min(0).max(1_000_000_000);
 export const dateSchema = z
   .string()
@@ -21,7 +29,7 @@ export const loginSchema = z.object({
 });
 export const registerSchema = loginSchema.extend({
   name: text(80),
-  password: z.string().min(12, "Gunakan minimal 12 karakter.").max(128),
+  password: newPasswordSchema,
   role: z.enum(["CASHIER", "MECHANIC"]),
 });
 export const productSchema = z.object({

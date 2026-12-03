@@ -18,6 +18,7 @@ Read `docs/DATA.md` and `prisma/schema.prisma` from the repository root before c
 - DRAFT/COMPLETED are unpaid. Payment atomically records stock reduction, sale status and cash entry. Check serializable retry/idempotency before changing services.
 - Period closing locks same/earlier cash dates. Do not bypass for convenient backdating.
 - Stock status is a snapshot, not reconstructed stock at the transaction filter date.
+- Bundling matrix uses up to 12 distinct items from the strongest pairs (then top-selling items as a sparse-data fallback), sorted by name. Count one co-occurrence per distinct sale, mirror cells, and keep the diagonal zero/blank as in the supplied notebook. Never substitute single-item frequency on the diagonal.
 - Realtime comes from PostgreSQL commit notifications and authenticated SSE; historical JSON remains fixed.
 
 ## Privacy and verification

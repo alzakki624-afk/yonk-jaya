@@ -18,25 +18,42 @@ services:
   migrate:
     image: ${MIGRATION_IMAGE:?Required image tag ending in -migrate}
     env_file: .env.production
+    environment:
+      DATABASE_URL: ${MIGRATION_DATABASE_URL:?Required administrator connection for migrations only}
     networks: [backend]
     depends_on:
-      db: {condition: service_healthy}
+      db: { condition: service_healthy }
     restart: "no"
   app:
     image: ${APP_IMAGE:?Required immutable application image tag}
     restart: unless-stopped
-    env_file: .env.production
     environment:
       NODE_ENV: production
       HOSTNAME: 0.0.0.0
       PORT: 3000
+      DATABASE_URL: ${DATABASE_URL:?Required restricted runtime database connection}
+      APP_URL: ${APP_URL:?Required public HTTPS origin}
+      DEMO_DATA: ${DEMO_DATA:-false}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+      AI_API_URL: ${AI_API_URL:-}
+      AI_API_KEY: ${AI_API_KEY:-}
     networks: [backend, proxy]
     depends_on:
-      migrate: {condition: service_completed_successfully}
+      migrate: { condition: service_completed_successfully }
     security_opt: ["no-new-privileges:true"]
     cap_drop: [ALL]
     healthcheck:
-      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/login').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/api/health/ready',{signal:AbortSignal.timeout(4000)}).then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
       interval: 30s
       timeout: 5s
       retries: 3

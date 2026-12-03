@@ -1,0 +1,13 @@
+{
+  "verified_on": "2026-12-03",
+  "login": true,
+  "notch": true,
+  "sidebar": true,
+  "kpis": 6,
+  "visualizations": 8,
+  "bundler": "webpack",
+  "navigations": 4,
+  "stableWindowMs": 5000,
+  "noReloadDuringStableWindow": true,
+  "errors": []
+}

@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { useWorkshop } from "./workshop";
 import { Kpi, Badge, Button, Empty, Field, Modal } from "./ui";
+import { NotchedPanel } from "./notched-panel";
 import { money, number } from "@/lib/format";
 import { stockState } from "@/lib/business";
 export function Inventory() {
@@ -68,7 +69,13 @@ export function Inventory() {
           caption="Barang aktif dalam katalog"
           icon={<Boxes size={16} />}
         >
-          <img className="kpi-art" src="/workshop-art.svg" alt="" />
+          <img
+            className="kpi-art"
+            src="/hero-dashboard.png"
+            alt=""
+            width={500}
+            height={500}
+          />
         </Kpi>
         <Kpi
           label="Unit tersedia"
@@ -147,7 +154,7 @@ export function Inventory() {
           <SlidersHorizontal size={17} />
         </button>
       </div>
-      <section className="ink-panel workspace-panel">
+      <NotchedPanel>
         <div className="panel-topline">
           <h2>
             Daftar sparepart{" "}
@@ -162,6 +169,7 @@ export function Inventory() {
               <button
                 key={id}
                 className={status === id ? "active" : ""}
+                aria-pressed={status === id}
                 onClick={() => setStatus(id)}
               >
                 {label}
@@ -350,7 +358,7 @@ export function Inventory() {
             />
           </div>
         )}
-      </section>
+      </NotchedPanel>
       {filters && (
         <Modal
           title="Filter lanjutan"

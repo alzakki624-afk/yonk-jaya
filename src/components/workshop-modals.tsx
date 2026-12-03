@@ -1,5 +1,5 @@
 "use client";
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   Banknote,
   CreditCard,
@@ -501,6 +501,7 @@ export function BusinessModals({ request }: { request: ModalRequest }) {
       <Modal
         title="Asisten bengkel"
         description="Bantu membaca kondisi stok dan operasional. Keputusan tetap di tangan Anda."
+        side
         onClose={close}
       >
         <Assistant />
@@ -1137,12 +1138,20 @@ function Assistant() {
   const [prompt, setPrompt] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const log = useRef<HTMLDivElement>(null);
+  const input = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    log.current?.scrollTo({
+      top: log.current.scrollHeight,
+      behavior: "instant",
+    });
+  }, [messages, busy]);
   async function send(text: string) {
     if (!text.trim() || busy) return;
     setBusy(true);
     setError("");
     setPrompt("");
-    setMessages((m) => [...m, { role: "user", text }]);
+    setMessages((m) => [...m, { role: "user", text: text.trim() }]);
     try {
       const result = await api<{ answer: string; mode: string }>(
         "assistant",
@@ -1158,23 +1167,49 @@ function Assistant() {
       setPrompt(text);
     } finally {
       setBusy(false);
+      input.current?.focus();
     }
   }
   return (
-    <>
-      <div className="info-box">
-        <Sparkles size={18} />
-        <p>
-          Asisten memakai layanan tim AI bila tersedia. Jika belum terhubung,
-          ringkasan aturan akan diberi label.
-        </p>
+    <div className="assistant-panel">
+      <div className="assistant-identity">
+        <span className="assistant-avatar">
+          <Sparkles size={22} />
+        </span>
+        <div>
+          <strong>Teman kerja bengkel</strong>
+          <small>Stok, lokasi & ringkasan operasional</small>
+        </div>
       </div>
-      <div className="chat-log" role="log" aria-live="polite">
+      <div
+        ref={log}
+        className="chat-log"
+        role="log"
+        aria-label="Percakapan dengan asisten bengkel"
+        aria-live="polite"
+        tabIndex={0}
+      >
+        {!messages.length && (
+          <div className="chat-welcome">
+            <h3>Ada yang ingin Anda cek?</h3>
+            <p>
+              Mulai dari barang yang menipis, lokasi sparepart, atau ringkasan
+              kondisi bengkel hari ini.
+            </p>
+            <small>
+              Jawaban otomatis memakai data yang dapat diakses akun Anda. Sumber
+              jawaban ditandai pada setiap pesan.
+            </small>
+          </div>
+        )}
         {messages.map((m, i) => (
           <div
             className={`chat-bubble ${m.role === "user" ? "user" : ""}`}
             key={i}
           >
+            <strong className="chat-sender">
+              {m.role === "user" ? "Anda" : "Asisten bengkel"}
+            </strong>
             {m.mode && (
               <Badge tone="info">
                 {m.mode === "ai"
@@ -1187,7 +1222,11 @@ function Assistant() {
             <p className={m.mode ? "mt-2" : ""}>{m.text}</p>
           </div>
         ))}
-        {busy && <p className="small muted">Sedang menyiapkan ringkasan…</p>}
+        {busy && (
+          <p className="chat-pending" role="status">
+            <span /> Sedang menyiapkan ringkasan…
+          </p>
+        )}
       </div>
       <div className="quick-prompts">
         {[
@@ -1200,15 +1239,22 @@ function Assistant() {
           </button>
         ))}
       </div>
-      <FormError error={error} />
+      <FormError
+        error={
+          error
+            ? `${error} Pertanyaan tetap tersedia di kolom pesan untuk dicoba kembali.`
+            : ""
+        }
+      />
       <form
-        className="row mt-5"
+        className="chat-composer"
         onSubmit={(e) => {
           e.preventDefault();
           send(prompt);
         }}
       >
         <input
+          ref={input}
           aria-label="Pertanyaan untuk asisten"
           placeholder="Tanyakan tentang bengkel…"
           maxLength={1000}
@@ -1219,11 +1265,16 @@ function Assistant() {
           type="submit"
           variant="primary"
           busy={busy}
+          disabled={busy || !prompt.trim()}
           aria-label="Kirim pertanyaan"
         >
           <Send size={18} />
         </Button>
       </form>
-    </>
+      <p className="chat-disclaimer">
+        Asisten memberi informasi, tidak mengubah transaksi. Percakapan berlaku
+        selama panel ini terbuka.
+      </p>
+    </div>
   );
 }

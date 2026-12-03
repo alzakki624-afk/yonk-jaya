@@ -12,6 +12,7 @@ import {
   cloneElement,
   isValidElement,
   useId,
+  useRef,
   type ReactNode,
   type ReactElement,
   type ButtonHTMLAttributes,
@@ -95,6 +96,7 @@ export function Modal({
   open = true,
   onClose,
   wide = false,
+  side = false,
 }: {
   title: string;
   description?: string;
@@ -102,7 +104,9 @@ export function Modal({
   open?: boolean;
   onClose: () => void;
   wide?: boolean;
+  side?: boolean;
 }) {
+  const returnFocus = useRef<HTMLElement | null>(null);
   return (
     <Dialog.Root
       open={open}
@@ -113,7 +117,19 @@ export function Modal({
       <Dialog.Portal>
         <Dialog.Overlay className="modal-overlay" />
         <Dialog.Content
-          className={`modal-content glass ${wide ? "modal-wide" : ""}`}
+          className={`modal-content glass ${wide ? "modal-wide" : ""} ${side ? "modal-sidebar" : ""}`}
+          onOpenAutoFocus={() => {
+            returnFocus.current =
+              document.activeElement instanceof HTMLElement
+                ? document.activeElement
+                : null;
+          }}
+          onCloseAutoFocus={(event) => {
+            if (returnFocus.current?.isConnected) {
+              event.preventDefault();
+              returnFocus.current.focus();
+            }
+          }}
         >
           <div className="modal-heading">
             <div>
@@ -126,7 +142,7 @@ export function Modal({
               <X size={20} />
             </Dialog.Close>
           </div>
-          {children}
+          <div className="modal-body">{children}</div>
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

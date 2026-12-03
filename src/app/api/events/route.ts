@@ -1,85 +1,85 @@
 import { NextRequest } from "next/server";
-import { Client } from "pg";
 import { currentUser, SESSION_COOKIE } from "@/lib/auth";
 import { hashToken } from "@/lib/password";
-import { db } from "@/lib/db";
+import { realtime } from "@/lib/realtime";
+import { AppError } from "@/lib/errors";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-// NOTIFY is delivered only after commit, across app instances. No private data in events.
 export async function GET(request: NextRequest) {
-  const user = await currentUser();
-  if (!user) return Response.json({ error: "Sesi berakhir." }, { status: 401 });
-  const sessionId = hashToken(request.cookies.get(SESSION_COOKIE)!.value);
-  const client = new Client({
-    connectionString: process.env.DATABASE_URL,
-    connectionTimeoutMillis: 8000,
-  });
-  const encoder = new TextEncoder();
+  let unsubscribe: (() => void) | undefined;
   let disposed = false;
-  let heartbeat: ReturnType<typeof setInterval> | undefined;
-  let closeStream: (() => void) | undefined;
+  let controller: ReadableStreamDefaultController<Uint8Array> | undefined;
+  const encoder = new TextEncoder();
   const dispose = () => {
     if (disposed) return;
     disposed = true;
-    clearInterval(heartbeat);
-    void client.end().catch(() => {});
-    closeStream?.();
+    request.signal.removeEventListener("abort", dispose);
+    unsubscribe?.();
+    try {
+      controller?.close();
+    } catch {
+      /* cancelled */
+    }
   };
-  const stream = new ReadableStream<Uint8Array>({
-    async start(controller) {
-      closeStream = () => {
-        try {
-          controller.close();
-        } catch {
-          /* already cancelled */
-        }
-      };
-      const send = (event: string) => {
-        if (!disposed)
-          controller.enqueue(encoder.encode(`event: ${event}\ndata: {}\n\n`));
-      };
-      request.signal.addEventListener("abort", dispose, { once: true });
-      client.on("error", dispose);
-      client.on("notification", () => send("change"));
-      try {
-        await client.connect();
-        if (disposed) return;
-        await client.query("LISTEN workshop_changes");
-        send("ready");
-        heartbeat = setInterval(async () => {
-          try {
-            const session = await db.session.findUnique({
-              where: { id: sessionId },
-              select: { expiresAt: true, user: { select: { status: true } } },
-            });
-            if (
-              !session ||
-              session.expiresAt <= new Date() ||
-              session.user.status !== "ACTIVE"
-            ) {
-              send("expired");
-              dispose();
-              return;
-            }
-            send("heartbeat");
-          } catch {
-            dispose();
-          }
-        }, 20000);
-      } catch {
+  try {
+    const user = await currentUser();
+    if (!user)
+      return Response.json(
+        { error: "Sesi berakhir." },
+        { status: 401, headers: { "Cache-Control": "no-store" } },
+      );
+    const send = (event: string) => {
+      if (disposed || !controller) return;
+      if ((controller.desiredSize ?? 0) <= 0) {
         dispose();
+        return;
       }
-    },
-    cancel: dispose,
-  });
-  return new Response(stream, {
-    headers: {
-      "Content-Type": "text/event-stream",
-      "Cache-Control": "no-cache, no-transform",
-      Connection: "keep-alive",
-      "X-Accel-Buffering": "no",
-    },
-  });
+      controller.enqueue(encoder.encode(`event: ${event}\ndata: {}\n\n`));
+    };
+    unsubscribe = await realtime.subscribe({
+      sessionId: hashToken(request.cookies.get(SESSION_COOKIE)!.value),
+      userId: user.id,
+      send,
+      close: dispose,
+    });
+    if (disposed || request.signal.aborted) {
+      unsubscribe();
+      return new Response(null, { status: 499 });
+    }
+    const stream = new ReadableStream<Uint8Array>(
+      {
+        start(value) {
+          controller = value;
+          request.signal.addEventListener("abort", dispose, { once: true });
+          send("ready");
+        },
+        cancel: dispose,
+      },
+      { highWaterMark: 16 },
+    );
+    return new Response(stream, {
+      headers: {
+        "Content-Type": "text/event-stream",
+        "Cache-Control": "no-store, no-transform",
+        Connection: "keep-alive",
+        "X-Accel-Buffering": "no",
+      },
+    });
+  } catch (error) {
+    dispose();
+    return Response.json(
+      {
+        error:
+          error instanceof AppError
+            ? error.message
+            : "Koneksi realtime belum tersedia.",
+      },
+      {
+        status: error instanceof AppError ? error.status : 503,
+        headers: { "Cache-Control": "no-store", "Retry-After": "20" },
+      },
+    );
+  }
 }

@@ -199,7 +199,6 @@ export async function analytics(filters: AnalyticsFilters) {
     hours[tx.hour].value++;
   }
   const topItems = [...itemTotals.values()].sort((a, b) => b.units - a.units);
-  const topIds = topItems.slice(0, 12).map((i) => i.id);
   const frequency = new Map<string, number>();
   const pairs = new Map<string, number>();
   for (const basket of baskets.values()) {
@@ -228,6 +227,18 @@ export async function analytics(filters: AnalyticsFilters) {
         support: (count / (baskets.size || 1)) * 100,
       };
     });
+  // The source notebook builds the matrix from the strongest bundles, not the
+  // best-selling items. Keep at most 12 unique items; fill sparse data with singles.
+  const topIds = [
+    ...new Set([
+      ...topPairs.flatMap((pair) => [pair.a.id, pair.b.id]),
+      ...topItems.map((item) => item.id),
+    ]),
+  ]
+    .slice(0, 12)
+    .sort((a, b) =>
+      itemTotals.get(a)!.name.localeCompare(itemTotals.get(b)!.name, "id"),
+    );
   const transactions = transactionMeta.size;
   return {
     source: filters.source,
@@ -262,7 +273,7 @@ export async function analytics(filters: AnalyticsFilters) {
     stockAsOf: filters.source === "historical" ? "2025-12-31" : localDate(),
     matrix: topIds.map((a) => ({
       name: itemTotals.get(a)!.name,
-      cells: topIds.map((b) => pairCount(a, b)),
+      cells: topIds.map((b) => (a === b ? 0 : pairCount(a, b))),
     })),
     topPairs,
     expenseScope:

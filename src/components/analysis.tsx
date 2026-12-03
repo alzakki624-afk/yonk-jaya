@@ -14,6 +14,7 @@ import {
   PieChart,
   Pie,
   Cell,
+  LabelList,
 } from "recharts";
 import {
   Sparkles,
@@ -33,13 +34,31 @@ import { api } from "@/lib/client";
 import { money, compact, number, dateLabel } from "@/lib/format";
 import { useWorkshop } from "./workshop";
 import { Kpi, Badge, Button, Field, FormError, Empty } from "./ui";
-const COLORS = ["#7765d9", "#a99aee", "#68b9ca", "#e2ac7c", "#d287b0"];
+const COLORS = [
+  "var(--chart-blue)",
+  "#a99aee",
+  "#68b9ca",
+  "#e2ac7c",
+  "#d287b0",
+];
 const tooltipStyle = {
   borderRadius: 10,
-  border: "1px solid #b9ade0",
-  background: "#f8f6ff",
-  color: "#24213b",
+  border: "1px solid var(--border)",
+  background: "var(--glass-solid)",
+  color: "var(--text)",
   fontSize: 11,
+};
+// Line charts use the observed range, as in the supplied dashboard. Bars retain
+// a zero baseline. Padding keeps the line away from the chart's outer edges.
+const lineDomain = ([minimum, maximum]: readonly [number, number]): [
+  number,
+  number,
+] => {
+  const padding = Math.max(1, (maximum - minimum) * 0.15);
+  return [
+    Math.max(0, Math.floor(minimum - padding)),
+    Math.ceil(maximum + padding),
+  ];
 };
 function subscribeMotion(callback: () => void) {
   const query = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -284,12 +303,12 @@ export function Analysis() {
                           <BarChart
                             data={analytics.categoryRevenue}
                             layout="vertical"
-                            margin={{ left: 0, right: 10 }}
+                            margin={{ left: 0, right: 46, top: 10 }}
                           >
                             <CartesianGrid
                               strokeDasharray="3 5"
                               horizontal={false}
-                              stroke="#a59ac426"
+                              stroke="var(--chart-grid)"
                             />
                             <XAxis
                               type="number"
@@ -317,8 +336,15 @@ export function Analysis() {
                               name="Pendapatan"
                               fill={COLORS[0]}
                               radius={[0, 3, 3, 0]}
-                              maxBarSize={14}
-                            />
+                              maxBarSize={16}
+                            >
+                              <LabelList
+                                dataKey="value"
+                                position="right"
+                                formatter={(v) => compact(Number(v))}
+                                className="chart-value-label"
+                              />
+                            </Bar>
                           </BarChart>
                         </ResponsiveContainer>
                       </div>
@@ -332,12 +358,12 @@ export function Analysis() {
                           <BarChart
                             data={analytics.topItems}
                             layout="vertical"
-                            margin={{ right: 10 }}
+                            margin={{ right: 38, top: 10 }}
                           >
                             <CartesianGrid
                               strokeDasharray="3 5"
                               horizontal={false}
-                              stroke="#a59ac426"
+                              stroke="var(--chart-grid)"
                             />
                             <XAxis
                               type="number"
@@ -361,8 +387,15 @@ export function Analysis() {
                               name="Unit"
                               fill={COLORS[0]}
                               radius={[0, 3, 3, 0]}
-                              maxBarSize={15}
-                            />
+                              maxBarSize={16}
+                            >
+                              <LabelList
+                                dataKey="units"
+                                position="right"
+                                formatter={(v) => number(Number(v))}
+                                className="chart-value-label"
+                              />
+                            </Bar>
                           </BarChart>
                         </ResponsiveContainer>
                       </div>
@@ -371,7 +404,7 @@ export function Analysis() {
                       title="Proporsi status stok gudang"
                       subtitle={`Snapshot stok ${dateLabel(analytics.stockAsOf)} · tidak mengikuti filter tanggal`}
                     >
-                      <div className="chart">
+                      <div className="chart stock-donut">
                         <ResponsiveContainer width="100%" height="100%">
                           <PieChart>
                             <Pie
@@ -380,28 +413,51 @@ export function Analysis() {
                               data={analytics.stock}
                               dataKey="value"
                               nameKey="name"
-                              innerRadius="55%"
-                              outerRadius="83%"
-                              paddingAngle={3}
+                              innerRadius="62%"
+                              outerRadius="88%"
+                              paddingAngle={1}
                               stroke="none"
                             >
                               {analytics.stock.map((s, i) => (
                                 <Cell
                                   key={s.name}
-                                  fill={i === 0 ? "#cf8c72" : "#8070d7"}
+                                  fill={
+                                    i === 0
+                                      ? "var(--chart-orange)"
+                                      : "var(--chart-blue)"
+                                  }
                                 />
                               ))}
                             </Pie>
                             <Tooltip contentStyle={tooltipStyle} />
                           </PieChart>
                         </ResponsiveContainer>
+                        <div className="donut-center">
+                          <strong>
+                            {(
+                              (analytics.stock[0].value /
+                                (analytics.stock.reduce(
+                                  (sum, item) => sum + item.value,
+                                  0,
+                                ) || 1)) *
+                              100
+                            ).toLocaleString("id-ID", {
+                              maximumFractionDigits: 1,
+                            })}
+                            %
+                          </strong>
+                          <small>stok kritis</small>
+                        </div>
                       </div>
                       <div className="chart-key justify-center">
                         {analytics.stock.map((s, i) => (
                           <span key={s.name}>
                             <i
                               style={{
-                                background: i === 0 ? "#cf8c72" : "#8070d7",
+                                background:
+                                  i === 0
+                                    ? "var(--chart-orange)"
+                                    : "var(--chart-blue)",
                               }}
                             />
                             {s.name}: {s.value}
@@ -425,7 +481,7 @@ export function Analysis() {
                           Pemasukan penjualan
                         </span>
                         <span>
-                          <i style={{ background: "#d59d7c" }} />
+                          <i style={{ background: "var(--chart-orange)" }} />
                           Pengeluaran
                         </span>
                       </div>
@@ -438,18 +494,30 @@ export function Analysis() {
                             <CartesianGrid
                               strokeDasharray="3 5"
                               vertical={false}
-                              stroke="#a59ac426"
+                              stroke="var(--chart-grid)"
                             />
                             <XAxis
                               dataKey="name"
                               tick={{ fontSize: 8 }}
-                              tickFormatter={(m) => String(m).slice(2)}
+                              tickFormatter={(m) =>
+                                new Date(
+                                  String(m) + "-01T12:00:00Z",
+                                ).toLocaleDateString("id-ID", {
+                                  month: "short",
+                                  year: "2-digit",
+                                  timeZone: "Asia/Jakarta",
+                                })
+                              }
                               axisLine={false}
                               tickLine={false}
-                              minTickGap={24}
+                              minTickGap={14}
+                              angle={-35}
+                              textAnchor="end"
+                              height={48}
                             />
                             <YAxis
                               tickFormatter={compact}
+                              domain={lineDomain}
                               tick={{ fontSize: 9 }}
                               axisLine={false}
                               tickLine={false}
@@ -461,22 +529,22 @@ export function Analysis() {
                             <Line
                               isAnimationActive={!reducedMotion}
                               animationDuration={350}
-                              type="monotone"
+                              type="linear"
                               dataKey="income"
                               name="Pemasukan"
                               stroke={COLORS[0]}
                               strokeWidth={2}
-                              dot={false}
+                              dot={{ r: 2, strokeWidth: 1 }}
                             />
                             <Line
                               isAnimationActive={!reducedMotion}
                               animationDuration={350}
-                              type="monotone"
+                              type="linear"
                               dataKey="expense"
                               name="Pengeluaran"
-                              stroke="#d59d7c"
+                              stroke="var(--chart-orange)"
                               strokeWidth={2}
-                              dot={false}
+                              dot={{ r: 2, strokeWidth: 1 }}
                             />
                           </LineChart>
                         </ResponsiveContainer>
@@ -484,7 +552,7 @@ export function Analysis() {
                       <p className="chart-summary">{analytics.expenseScope}</p>
                     </ChartCard>
                     <ChartCard
-                      title="Transaksi per hari operasional"
+                      title="Jumlah transaksi per hari operasional"
                       subtitle="Jumlah nota unik menurut hari dalam minggu"
                     >
                       <div className="chart">
@@ -493,12 +561,12 @@ export function Analysis() {
                             data={analytics.weekdays.filter(
                               (d, i) => i < 6 || d.value,
                             )}
-                            margin={{ left: -20 }}
+                            margin={{ left: -20, top: 20, right: 6 }}
                           >
                             <CartesianGrid
                               strokeDasharray="3 5"
                               vertical={false}
-                              stroke="#a59ac426"
+                              stroke="var(--chart-grid)"
                             />
                             <XAxis
                               dataKey="name"
@@ -521,13 +589,19 @@ export function Analysis() {
                               fill={COLORS[0]}
                               radius={[4, 4, 0, 0]}
                               maxBarSize={32}
-                            />
+                            >
+                              <LabelList
+                                dataKey="value"
+                                position="top"
+                                className="chart-value-label"
+                              />
+                            </Bar>
                           </BarChart>
                         </ResponsiveContainer>
                       </div>
                     </ChartCard>
                     <ChartCard
-                      title="Pola kesibukan bengkel per jam"
+                      title="Pola kesibukan bengkel berdasarkan jam"
                       subtitle="Waktu transaksi dalam WIB"
                     >
                       <div className="chart">
@@ -539,7 +613,7 @@ export function Analysis() {
                             <CartesianGrid
                               strokeDasharray="3 5"
                               vertical={false}
-                              stroke="#a59ac426"
+                              stroke="var(--chart-grid)"
                             />
                             <XAxis
                               dataKey="name"
@@ -552,7 +626,7 @@ export function Analysis() {
                               tick={{ fontSize: 9 }}
                               axisLine={false}
                               tickLine={false}
-                              domain={[0, "auto"]}
+                              domain={lineDomain}
                             />
                             <Tooltip contentStyle={tooltipStyle} />
                             <Line
@@ -560,17 +634,17 @@ export function Analysis() {
                               animationDuration={350}
                               dataKey="value"
                               name="Nota"
-                              stroke="#c68e79"
+                              stroke="var(--chart-orange)"
                               strokeWidth={2}
-                              dot={{ r: 2, fill: "#c68e79" }}
+                              dot={{ r: 2, fill: "var(--chart-orange)" }}
                             />
                           </LineChart>
                         </ResponsiveContainer>
                       </div>
                     </ChartCard>
                     <ChartCard
-                      title="Keterkaitan pembelian antar item / jasa"
-                      subtitle="Jumlah nota yang memuat pasangan item · 12 item teratas · diagonal = frekuensi item"
+                      title="Keterkaitan pembelian antar item / jasa (Bundling Matrix)"
+                      subtitle="Item dari pasangan terkuat · jumlah nota bersama · diagonal dikosongkan"
                       wide
                     >
                       <Heatmap analytics={analytics} />
@@ -782,6 +856,9 @@ function Heatmap({ analytics }: { analytics: Analytics }) {
       aria-label="Tabel dapat digeser horizontal"
     >
       <table className="heatmap">
+        <caption className="heatmap-caption">
+          Top {analytics.matrix.length} item · jumlah nota pasangan item
+        </caption>
         <thead>
           <tr>
             <th>Item</th>
@@ -804,7 +881,7 @@ function Heatmap({ analytics }: { analytics: Analytics }) {
                     background:
                       i === j
                         ? "#b9b0cf33"
-                        : `rgba(179, 116, 146, ${v ? 0.12 + Math.min(1, v / max) * 0.62 : 0.04})`,
+                        : `rgba(211, 115, 87, ${v ? 0.14 + Math.min(1, v / max) * 0.55 : 0.04})`,
                   }}
                 >
                   {v || "–"}

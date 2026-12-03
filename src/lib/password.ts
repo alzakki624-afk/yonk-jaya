@@ -12,6 +12,12 @@ export async function hashPassword(password: string) {
   return `scrypt:${salt}:${hash.toString("hex")}`;
 }
 export async function verifyPassword(password: string, saved: string) {
+  if (
+    password.length < 1 ||
+    password.length > 128 ||
+    !/^scrypt:[a-f0-9]{32}:[a-f0-9]{128}$/.test(saved)
+  )
+    return false;
   const [algorithm, salt, hash] = saved.split(":");
   if (algorithm !== "scrypt" || !salt || !hash) return false;
   const expected = Buffer.from(hash, "hex");

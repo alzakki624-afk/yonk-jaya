@@ -17,6 +17,7 @@ export type User = {
   email: string;
   role: "OWNER" | "CASHIER" | "MECHANIC";
   status: string;
+  mechanicId?: string | null;
 };
 export type Module =
   | "dashboard"

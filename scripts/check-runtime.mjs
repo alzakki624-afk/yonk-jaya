@@ -66,7 +66,12 @@ try {
     assert.equal(await page.locator(".analytics-kpi").count(), 0);
     await context.setOffline(false);
     await page.getByRole("link", { name: "Coba hubungkan kembali" }).click();
-    await expect(page.locator("main")).toBeVisible();
+    // Streaming navigation can briefly contain both the loading fallback and
+    // the hidden completed tree. Wait for the actual workspace to settle.
+    await expect(page.locator("main.page-enter")).toBeVisible({
+      timeout: 15000,
+    });
+    await expect(page.locator("main")).toHaveCount(1);
     results.push(
       "cache hanya pemberitahuan publik, fallback offline dan pemulihan koneksi",
     );

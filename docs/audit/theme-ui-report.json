@@ -56,6 +56,60 @@
     },
     {
       "route": "dashboard",
+      "width": 834,
+      "violations": [],
+      "overflow": 0
+    },
+    {
+      "route": "stok",
+      "width": 834,
+      "violations": [],
+      "overflow": 0
+    },
+    {
+      "route": "kasir",
+      "width": 834,
+      "violations": [],
+      "overflow": 0
+    },
+    {
+      "route": "kasir?buat=1",
+      "width": 834,
+      "violations": [],
+      "overflow": 0
+    },
+    {
+      "route": "montir",
+      "width": 834,
+      "violations": [],
+      "overflow": 0
+    },
+    {
+      "route": "keuangan",
+      "width": 834,
+      "violations": [],
+      "overflow": 0
+    },
+    {
+      "route": "analisis",
+      "width": 834,
+      "violations": [],
+      "overflow": 0
+    },
+    {
+      "route": "pengaturan",
+      "width": 834,
+      "violations": [],
+      "overflow": 0
+    },
+    {
+      "route": "panduan",
+      "width": 834,
+      "violations": [],
+      "overflow": 0
+    },
+    {
+      "route": "dashboard",
       "width": 390,
       "violations": [],
       "overflow": 0
@@ -105,6 +159,60 @@
     {
       "route": "panduan",
       "width": 390,
+      "violations": [],
+      "overflow": 0
+    },
+    {
+      "route": "dashboard",
+      "width": 320,
+      "violations": [],
+      "overflow": 0
+    },
+    {
+      "route": "stok",
+      "width": 320,
+      "violations": [],
+      "overflow": 0
+    },
+    {
+      "route": "kasir",
+      "width": 320,
+      "violations": [],
+      "overflow": 0
+    },
+    {
+      "route": "kasir?buat=1",
+      "width": 320,
+      "violations": [],
+      "overflow": 0
+    },
+    {
+      "route": "montir",
+      "width": 320,
+      "violations": [],
+      "overflow": 0
+    },
+    {
+      "route": "keuangan",
+      "width": 320,
+      "violations": [],
+      "overflow": 0
+    },
+    {
+      "route": "analisis",
+      "width": 320,
+      "violations": [],
+      "overflow": 0
+    },
+    {
+      "route": "pengaturan",
+      "width": 320,
+      "violations": [],
+      "overflow": 0
+    },
+    {
+      "route": "panduan",
+      "width": 320,
       "violations": [],
       "overflow": 0
     }

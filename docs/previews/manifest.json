@@ -1,0 +1,840 @@
+{
+  "generated_at": "2026-12-03T11:18:06.696334+00:00",
+  "app_source_sha256": "2ffc645fa77ba0d8622243eba526487a72d84b379b13197fb5eb27bc74bf2f9f",
+  "image_count": 119,
+  "images": [
+    {
+      "file": "analisis-1440.png",
+      "width": 1440,
+      "height": 2199,
+      "sha256": "47dba05699f21b6f35235de5ee213fd0e9756753a9ebb7c8eed5764589b1791c",
+      "captured_at": "2026-12-03T11:12:36.581992+00:00"
+    },
+    {
+      "file": "analisis-320.png",
+      "width": 320,
+      "height": 5085,
+      "sha256": "85fd11e5140a061f727e3878339c76fc9e1c48b728b13aba999395e7b57076eb",
+      "captured_at": "2026-12-03T11:13:42.053466+00:00"
+    },
+    {
+      "file": "analisis-390.png",
+      "width": 390,
+      "height": 4901,
+      "sha256": "4e34fe61560c3d1107234560a5a432f95da6f6a222911f992e3ddf421c2269cd",
+      "captured_at": "2026-12-03T11:13:25.052366+00:00"
+    },
+    {
+      "file": "analisis-834.png",
+      "width": 834,
+      "height": 3569,
+      "sha256": "4511b4b6e1b6444f7ad42ef4671cf7fe8ba5a284be73b77141d35a7c0bbd79f2",
+      "captured_at": "2026-12-03T11:12:59.002448+00:00"
+    },
+    {
+      "file": "analisis-historis-clear-1440.png",
+      "width": 1440,
+      "height": 2532,
+      "sha256": "5c825767d1f7f56d52be18c579fdcad866dde34400009472d9ef007ee0239edf",
+      "captured_at": "2026-12-03T11:08:51.979169+00:00"
+    },
+    {
+      "file": "analisis-historis-clear-390.png",
+      "width": 390,
+      "height": 5304,
+      "sha256": "6da56e70e7a27b39a81fc4f084b02a7473a5e5f044a6712521a08172bbcf16da",
+      "captured_at": "2026-12-03T11:08:58.103300+00:00"
+    },
+    {
+      "file": "analisis-historis-tinted-1440.png",
+      "width": 1440,
+      "height": 2532,
+      "sha256": "7529f4813cd90b7a856bdcda9a80cfb56a3afd3e1af1b71ccd9cd5899ad02a92",
+      "captured_at": "2026-12-03T11:09:06.538339+00:00"
+    },
+    {
+      "file": "analisis-historis-tinted-390.png",
+      "width": 390,
+      "height": 5304,
+      "sha256": "b5c70151186cc9c9d9971bd830899d8621cdd54e3a18ee2093d734a5a25fbbca",
+      "captured_at": "2026-12-03T11:09:14.844791+00:00"
+    },
+    {
+      "file": "analisis-historis.png",
+      "width": 1440,
+      "height": 2532,
+      "sha256": "8f86157999529a90d924b820b2a7aa730cb983bac49fae645ac2ac29f22bbe97",
+      "captured_at": "2026-12-03T11:07:29.563307+00:00"
+    },
+    {
+      "file": "analisis-tinted-1440.png",
+      "width": 1440,
+      "height": 2199,
+      "sha256": "1b13f888dc6ef9c0c3352afe12fb0eaad057cbd680e1fed9caa08fd4bb2a6be9",
+      "captured_at": "2026-12-03T11:14:53.222575+00:00"
+    },
+    {
+      "file": "analisis-tinted-320.png",
+      "width": 320,
+      "height": 5085,
+      "sha256": "26283cc27e0f249435cc6007b1280cef9dda7eb61e81805b4503602dc458fd04",
+      "captured_at": "2026-12-03T11:16:46.081591+00:00"
+    },
+    {
+      "file": "analisis-tinted-390.png",
+      "width": 390,
+      "height": 4901,
+      "sha256": "d3d99c0f9b74af4044b5949d8af242c6c9b1f74c359a365c5263d6b1f2e4d354",
+      "captured_at": "2026-12-03T11:16:08.226793+00:00"
+    },
+    {
+      "file": "analisis-tinted-834.png",
+      "width": 834,
+      "height": 3569,
+      "sha256": "df3696b0de597676e149af8600d23a9572afffc37e066e082d3b039a0a36c2f7",
+      "captured_at": "2026-12-03T11:15:34.379648+00:00"
+    },
+    {
+      "file": "dashboard-1440.png",
+      "width": 1440,
+      "height": 1272,
+      "sha256": "6cf7864fa307b7653eedee198bd525dd0aeb86c757896d66deb0d130a18cf3f5",
+      "captured_at": "2026-12-03T11:12:01.486189+00:00"
+    },
+    {
+      "file": "dashboard-320.png",
+      "width": 320,
+      "height": 1544,
+      "sha256": "156c4b42a10338db4c5aa0282fb4953a7fa0bc9a957496b67c96ec875db5909b",
+      "captured_at": "2026-12-03T11:13:33.285124+00:00"
+    },
+    {
+      "file": "dashboard-390.png",
+      "width": 390,
+      "height": 1510,
+      "sha256": "ffb4452f4737765d0c91aec1e965d1c3b58f558afa87612231e4150b8d61af4f",
+      "captured_at": "2026-12-03T11:13:01.830869+00:00"
+    },
+    {
+      "file": "dashboard-834.png",
+      "width": 834,
+      "height": 1826,
+      "sha256": "61982f8d227b62d16bf595e386ab249fa71786ad904d1330d765723bd5b21598",
+      "captured_at": "2026-12-03T11:12:47.498722+00:00"
+    },
+    {
+      "file": "dashboard-tinted-1440.png",
+      "width": 1440,
+      "height": 1272,
+      "sha256": "bbcfa7e98cd1422a97706539cd37497e5116cd67750ce664c97d33c92f6db7b8",
+      "captured_at": "2026-12-03T11:14:24.522659+00:00"
+    },
+    {
+      "file": "dashboard-tinted-320.png",
+      "width": 320,
+      "height": 1544,
+      "sha256": "89bf1dd4fe58eac932733329d1918ef4605d11e62b4334dfe2bdfb2112ff3caa",
+      "captured_at": "2026-12-03T11:16:17.023454+00:00"
+    },
+    {
+      "file": "dashboard-tinted-390.png",
+      "width": 390,
+      "height": 1510,
+      "sha256": "9c24f48dfe3873ac82dcb3901988154fc4e2dccf53ddab2f3ad8fa610c68b63b",
+      "captured_at": "2026-12-03T11:15:44.933833+00:00"
+    },
+    {
+      "file": "dashboard-tinted-834.png",
+      "width": 834,
+      "height": 1826,
+      "sha256": "becf6095597c62e4cd2d0c298bb6496f8208beb2c292a774662707e74264dbaa",
+      "captured_at": "2026-12-03T11:15:03.298012+00:00"
+    },
+    {
+      "file": "forgot-password-1440.png",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "fdb8c47ee55c424b6bb87000b097bd354f375a4c6bdaa1f4c2397fcb6605416b",
+      "captured_at": "2026-12-03T11:13:57.236059+00:00"
+    },
+    {
+      "file": "forgot-password-320.png",
+      "width": 320,
+      "height": 844,
+      "sha256": "f263b127aee0fa43aa3cf08f4c22786f77b575d0874bc5c120d30d825f472a5c",
+      "captured_at": "2026-12-03T11:14:13.982117+00:00"
+    },
+    {
+      "file": "forgot-password-390.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "e17f7fb25e5bb9d83d7f9ac86527b1abb6b6559e8d7f85d2546b43f77855aeb9",
+      "captured_at": "2026-12-03T11:14:10.001014+00:00"
+    },
+    {
+      "file": "forgot-password-834.png",
+      "width": 834,
+      "height": 844,
+      "sha256": "dd9f3ea4a25aa1909e83b753056b937b9b1921cb8a1d8ac4379688d66e7bb627",
+      "captured_at": "2026-12-03T11:14:03.505670+00:00"
+    },
+    {
+      "file": "kasir-1440.png",
+      "width": 1440,
+      "height": 1272,
+      "sha256": "94baba2a96544dbbfb47932fc1357ae84858f219b2218aea81c05aff2bf41d33",
+      "captured_at": "2026-12-03T11:12:13.189431+00:00"
+    },
+    {
+      "file": "kasir-320.png",
+      "width": 320,
+      "height": 1544,
+      "sha256": "1d7d5571244c7af864fd444d3411586e7d075e6a9def9811b7b886d5f67ee760",
+      "captured_at": "2026-12-03T11:13:36.016543+00:00"
+    },
+    {
+      "file": "kasir-390.png",
+      "width": 390,
+      "height": 1530,
+      "sha256": "e3166933369bb85a20619d42d3f5ba90d50f90d7693122dcaa5e600528435bbb",
+      "captured_at": "2026-12-03T11:13:11.792069+00:00"
+    },
+    {
+      "file": "kasir-834.png",
+      "width": 834,
+      "height": 1826,
+      "sha256": "d087cbe3c975aea12746a69e03fa7baadbb096122af6e606153c19820c704a5c",
+      "captured_at": "2026-12-03T11:12:51.360123+00:00"
+    },
+    {
+      "file": "kasir-buat-1-1440.png",
+      "width": 1440,
+      "height": 2244,
+      "sha256": "3eb904736e44945b434c50f11d01b747d76edec7d7991dbbfdbde2d661df8479",
+      "captured_at": "2026-12-03T11:12:16.873427+00:00"
+    },
+    {
+      "file": "kasir-buat-1-320.png",
+      "width": 320,
+      "height": 3623,
+      "sha256": "a80c5e824ff0f58fddf610c22ea1763e1199c3d5335feaf02227286d1db8a67c",
+      "captured_at": "2026-12-03T11:13:37.383893+00:00"
+    },
+    {
+      "file": "kasir-buat-1-390.png",
+      "width": 390,
+      "height": 3575,
+      "sha256": "22d979a29528dcced3f8cd6134c7654dc69e97f1804e62f1644b2cbd20b80f40",
+      "captured_at": "2026-12-03T11:13:15.077223+00:00"
+    },
+    {
+      "file": "kasir-buat-1-834.png",
+      "width": 834,
+      "height": 3268,
+      "sha256": "fc29791419057dcc396b2fb77d45a2e96d95c869929658c606b822838df3dfe2",
+      "captured_at": "2026-12-03T11:12:53.118295+00:00"
+    },
+    {
+      "file": "kasir-buat-1-tinted-1440.png",
+      "width": 1440,
+      "height": 2244,
+      "sha256": "c284e3f968e3ec58f667111bc0598460e99ed2116ff330b9d8a905fc49b4a305",
+      "captured_at": "2026-12-03T11:14:39.639637+00:00"
+    },
+    {
+      "file": "kasir-buat-1-tinted-320.png",
+      "width": 320,
+      "height": 3623,
+      "sha256": "2b98317ead0dbc4b1eb46d8861e9c29dd0189468e68fecda9d26bb773bdcdff2",
+      "captured_at": "2026-12-03T11:16:31.371059+00:00"
+    },
+    {
+      "file": "kasir-buat-1-tinted-390.png",
+      "width": 390,
+      "height": 3575,
+      "sha256": "c98aab282e0ad4cd7b8a3befdb105bcb27d33a313192ae916c62db0c137d4855",
+      "captured_at": "2026-12-03T11:15:58.016270+00:00"
+    },
+    {
+      "file": "kasir-buat-1-tinted-834.png",
+      "width": 834,
+      "height": 3268,
+      "sha256": "43879481fbe4a7da201914f6d88411f71475f49c34e4daf43c96500e08191e16",
+      "captured_at": "2026-12-03T11:15:19.656781+00:00"
+    },
+    {
+      "file": "kasir-tinted-1440.png",
+      "width": 1440,
+      "height": 1272,
+      "sha256": "a879891912990d11c088037cdeaf378879cd97bfae27c9e841bca2cccdeddf8c",
+      "captured_at": "2026-12-03T11:14:34.737041+00:00"
+    },
+    {
+      "file": "kasir-tinted-320.png",
+      "width": 320,
+      "height": 1544,
+      "sha256": "85baeebd3eb4d0e96760305d80990f4cff2e9123a8643d7c87c8d2a83b9352ca",
+      "captured_at": "2026-12-03T11:16:26.099490+00:00"
+    },
+    {
+      "file": "kasir-tinted-390.png",
+      "width": 390,
+      "height": 1530,
+      "sha256": "3d9daf0057344f5919a48281b3783b566310051fc66d5bb3342e5032158e87bd",
+      "captured_at": "2026-12-03T11:15:54.078568+00:00"
+    },
+    {
+      "file": "kasir-tinted-834.png",
+      "width": 834,
+      "height": 1826,
+      "sha256": "55cfa7307d16285e310c30600080bab6292db0de9429f52cde3b7c36d045caed",
+      "captured_at": "2026-12-03T11:15:14.699795+00:00"
+    },
+    {
+      "file": "keuangan-1440.png",
+      "width": 1440,
+      "height": 1524,
+      "sha256": "3375dd21c8d58a8adca2943578af39c5d97d4291a5df5ecbeaa21f469d7057a8",
+      "captured_at": "2026-12-03T11:12:26.930524+00:00"
+    },
+    {
+      "file": "keuangan-320.png",
+      "width": 320,
+      "height": 1455,
+      "sha256": "43fe469a4e1ebb9bd68831d9f65f3452d7ebdf153c3626655a4c91490b865179",
+      "captured_at": "2026-12-03T11:13:39.800303+00:00"
+    },
+    {
+      "file": "keuangan-390.png",
+      "width": 390,
+      "height": 1441,
+      "sha256": "62c59ec90683a7a9592fab986edd752770dfae16efc12fce6032a551e5c64df9",
+      "captured_at": "2026-12-03T11:13:21.180302+00:00"
+    },
+    {
+      "file": "keuangan-834.png",
+      "width": 834,
+      "height": 1868,
+      "sha256": "a1ca6450ffcff0f9e9ccfbc01ed6c0516c87053ddfaddd40e753400665581f82",
+      "captured_at": "2026-12-03T11:12:55.957830+00:00"
+    },
+    {
+      "file": "keuangan-tinted-1440.png",
+      "width": 1440,
+      "height": 1524,
+      "sha256": "224db3d1f54bdeef122adef9cd6bb51e0889ed104609f1779e20671a56e381b8",
+      "captured_at": "2026-12-03T11:14:46.918728+00:00"
+    },
+    {
+      "file": "keuangan-tinted-320.png",
+      "width": 320,
+      "height": 1455,
+      "sha256": "90b31cbd1fbfabc53e574d1ce10ca43ef45b112e5a8c92a1c0e1490cfe09988d",
+      "captured_at": "2026-12-03T11:16:39.084136+00:00"
+    },
+    {
+      "file": "keuangan-tinted-390.png",
+      "width": 390,
+      "height": 1441,
+      "sha256": "e04d1d1ba522750360511bbbc576c1747d9ef2903ff597c26701de0d10c0be12",
+      "captured_at": "2026-12-03T11:16:02.821083+00:00"
+    },
+    {
+      "file": "keuangan-tinted-834.png",
+      "width": 834,
+      "height": 1868,
+      "sha256": "fdfa4b4f5503a0adb797d040e7994eb7031291d2baa68a754ce9d6de45257943",
+      "captured_at": "2026-12-03T11:15:29.161032+00:00"
+    },
+    {
+      "file": "login-1440.png",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "935072df799766b0a8bb3a8c916fccb55c52ca7942f3705ce281d34591f38227",
+      "captured_at": "2026-12-03T11:13:51.863341+00:00"
+    },
+    {
+      "file": "login-320.png",
+      "width": 320,
+      "height": 844,
+      "sha256": "f912e530770a71f32a83375198ab035f89c36a389d90d3c0132052b25cc684ba",
+      "captured_at": "2026-12-03T11:14:12.501472+00:00"
+    },
+    {
+      "file": "login-390.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "0efff6dca44742f5ae00202e7dc33f8ef4fecd4149b9e923ab9dec56a69e52a3",
+      "captured_at": "2026-12-03T11:14:06.476728+00:00"
+    },
+    {
+      "file": "login-834.png",
+      "width": 834,
+      "height": 854,
+      "sha256": "7fdb9b3de78ff22e998e5c0280b339235248fcfc1a5635c7475a50c503c22c4f",
+      "captured_at": "2026-12-03T11:14:01.049018+00:00"
+    },
+    {
+      "file": "login-desktop.png",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "935072df799766b0a8bb3a8c916fccb55c52ca7942f3705ce281d34591f38227",
+      "captured_at": "2026-12-03T11:11:58.298976+00:00"
+    },
+    {
+      "file": "message-sidebar-clear-1440.png",
+      "width": 1440,
+      "height": 844,
+      "sha256": "19caf2bddfdc083e099db4e420d1ef76007edbbd6e97f94c2ad1e8f02653955c",
+      "captured_at": "2026-12-03T11:10:35.481434+00:00"
+    },
+    {
+      "file": "message-sidebar-clear-320.png",
+      "width": 320,
+      "height": 844,
+      "sha256": "71c30b5acfc18b0e10316fc1cc461fcdc5623cc356b3712bb00088ec5c3c433e",
+      "captured_at": "2026-12-03T11:10:46.187940+00:00"
+    },
+    {
+      "file": "message-sidebar-clear-390.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "b864d950c56a9aecb989aa4585569e9ab72d55b2befbf6677b18c02f5eb20463",
+      "captured_at": "2026-12-03T11:10:43.111227+00:00"
+    },
+    {
+      "file": "message-sidebar-clear-834.png",
+      "width": 834,
+      "height": 844,
+      "sha256": "84a421816682db9c27f92af31bddc9aceec62945487e07e889568e4a81b54cfe",
+      "captured_at": "2026-12-03T11:10:39.701808+00:00"
+    },
+    {
+      "file": "message-sidebar-tinted-1440.png",
+      "width": 1440,
+      "height": 844,
+      "sha256": "e4ff521e58a9331aab2bdea2b5fc25f2a2a1b29eae2c8e2625be51a9a03840fd",
+      "captured_at": "2026-12-03T11:10:50.026259+00:00"
+    },
+    {
+      "file": "message-sidebar-tinted-320.png",
+      "width": 320,
+      "height": 844,
+      "sha256": "0e0df3b68858f4193d03591e98a22ef1b6e4342f694f8f7def16737995b0234c",
+      "captured_at": "2026-12-03T11:11:01.124731+00:00"
+    },
+    {
+      "file": "message-sidebar-tinted-390.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "6b6390f863a2c39a994bb957d15598aa42adf6c09f39511c1fc74062c65c0095",
+      "captured_at": "2026-12-03T11:10:57.906272+00:00"
+    },
+    {
+      "file": "message-sidebar-tinted-834.png",
+      "width": 834,
+      "height": 844,
+      "sha256": "4c75f9d52271aaf3efe078f96793529575dbff8e32161c73ef7878aea9396972",
+      "captured_at": "2026-12-03T11:10:53.830227+00:00"
+    },
+    {
+      "file": "modal-barang-320.png",
+      "width": 320,
+      "height": 1522,
+      "sha256": "ad290a72026408b4398e581f7fed7b4b2155146132984c78bcbe8c1b9000cc6d",
+      "captured_at": "2026-12-03T11:08:32.617138+00:00"
+    },
+    {
+      "file": "montir-1440.png",
+      "width": 1440,
+      "height": 1515,
+      "sha256": "744a558ca08563baf81703e06a85d308d5d04fe6b9ea7ebd6e7bf7d255a70d4b",
+      "captured_at": "2026-12-03T11:12:21.399433+00:00"
+    },
+    {
+      "file": "montir-320.png",
+      "width": 320,
+      "height": 1635,
+      "sha256": "d8ea2c30f7fafdf590bd9a1f67f5b90122f42ece3577d33d3f02e862d0100dbe",
+      "captured_at": "2026-12-03T11:13:38.666063+00:00"
+    },
+    {
+      "file": "montir-390.png",
+      "width": 390,
+      "height": 1601,
+      "sha256": "c90c15fd9901adecbd934b0be433a1fad5b994b0befa1be821fe89b57133d206",
+      "captured_at": "2026-12-03T11:13:18.632648+00:00"
+    },
+    {
+      "file": "montir-834.png",
+      "width": 834,
+      "height": 2041,
+      "sha256": "2e3134417e71ffb928b1a8fcaac9f7045d1e2d3574651ce5b18d0c4fd762ac07",
+      "captured_at": "2026-12-03T11:12:54.369116+00:00"
+    },
+    {
+      "file": "montir-tinted-1440.png",
+      "width": 1440,
+      "height": 1515,
+      "sha256": "c39bfc909b15c4874374c3bad7bb7134fee9632ab2bf1750ecdb0d2bd288665b",
+      "captured_at": "2026-12-03T11:14:43.235572+00:00"
+    },
+    {
+      "file": "montir-tinted-320.png",
+      "width": 320,
+      "height": 1635,
+      "sha256": "acd1cfa9564effa427cc2319c00689a61e6498b6c6dec139ae9e00918d8e0b15",
+      "captured_at": "2026-12-03T11:16:35.196616+00:00"
+    },
+    {
+      "file": "montir-tinted-390.png",
+      "width": 390,
+      "height": 1601,
+      "sha256": "9ae7361f64be42ac1453a85b5d6cc969c8f69dd1cd50ac79669abad2eb8ab54d",
+      "captured_at": "2026-12-03T11:16:00.442760+00:00"
+    },
+    {
+      "file": "montir-tinted-834.png",
+      "width": 834,
+      "height": 2041,
+      "sha256": "5e8831361604f587c4292806ea8f9c5ad970cfb03981057385d0fb326022cdb1",
+      "captured_at": "2026-12-03T11:15:26.056367+00:00"
+    },
+    {
+      "file": "nota-modal.png",
+      "width": 1440,
+      "height": 1286,
+      "sha256": "a7885f986c27f4ced86e93725126d33fa3751f0288b37c9ab3faecf36b44620e",
+      "captured_at": "2026-12-03T11:07:21.764612+00:00"
+    },
+    {
+      "file": "ongkos-modal.png",
+      "width": 1440,
+      "height": 1585,
+      "sha256": "f846ed2c2a0119e9880f4948f0036143c6c4af4dbc839a7423098dc577f453ce",
+      "captured_at": "2026-12-03T11:07:56.790175+00:00"
+    },
+    {
+      "file": "panduan-1440.png",
+      "width": 1440,
+      "height": 1172,
+      "sha256": "1aa8af76e5eaff2e46417d79ceea9b7c8eb00faed332b6227833de94071b145e",
+      "captured_at": "2026-12-03T11:12:44.057924+00:00"
+    },
+    {
+      "file": "panduan-320.png",
+      "width": 320,
+      "height": 2941,
+      "sha256": "ac7158e06e640198d1e044c799945b1e66212c781e52f691d5b3982cb845f80d",
+      "captured_at": "2026-12-03T11:13:44.027610+00:00"
+    },
+    {
+      "file": "panduan-390.png",
+      "width": 390,
+      "height": 2625,
+      "sha256": "c9105fa94b43692c38d742e274ac7ba114dd286dc076e61a6b705ef21b399d1b",
+      "captured_at": "2026-12-03T11:13:31.052763+00:00"
+    },
+    {
+      "file": "panduan-834.png",
+      "width": 834,
+      "height": 1623,
+      "sha256": "2a93bb876f99d267bfabe1e869412ef3754df8043827599d1143724e9eb4dafc",
+      "captured_at": "2026-12-03T11:13:00.746789+00:00"
+    },
+    {
+      "file": "panduan-tinted-1440.png",
+      "width": 1440,
+      "height": 1172,
+      "sha256": "ab8bd9bc784327bf86b8b4c204017eaf5a353bb5d895e2b282650d58f86dc864",
+      "captured_at": "2026-12-03T11:14:59.560130+00:00"
+    },
+    {
+      "file": "panduan-tinted-320.png",
+      "width": 320,
+      "height": 2941,
+      "sha256": "965dac955463dec95e2b30296c66a63568e917927f86eb2375512de55bf4e532",
+      "captured_at": "2026-12-03T11:16:53.961906+00:00"
+    },
+    {
+      "file": "panduan-tinted-390.png",
+      "width": 390,
+      "height": 2625,
+      "sha256": "9b1cd5c14183a4be4a03526cb7ef6f5ac9a9f15cb0ff37a50332f7e458d5a998",
+      "captured_at": "2026-12-03T11:16:14.064501+00:00"
+    },
+    {
+      "file": "panduan-tinted-834.png",
+      "width": 834,
+      "height": 1623,
+      "sha256": "c58882bd3f6ce435d0a9e599c40219e6fe9c527940ceb52f41c39e0ddfa23bb8",
+      "captured_at": "2026-12-03T11:15:41.635277+00:00"
+    },
+    {
+      "file": "pengaturan-1440.png",
+      "width": 1440,
+      "height": 2373,
+      "sha256": "76eb79cc37ed715363f9baa392149a6c7d269f85666348aeada4f5d047cafad9",
+      "captured_at": "2026-12-03T11:11:38.083257+00:00"
+    },
+    {
+      "file": "pengaturan-320.png",
+      "width": 320,
+      "height": 3710,
+      "sha256": "f2a7a142ff370c82d6d4df05fa79835c2634fcbf39d20158e6b8054fde792b4b",
+      "captured_at": "2026-12-03T11:11:49.293229+00:00"
+    },
+    {
+      "file": "pengaturan-390.png",
+      "width": 390,
+      "height": 3677,
+      "sha256": "79cb329b669098b76368735f02d106140d1ec91b468debebc1d8ca7106ddd998",
+      "captured_at": "2026-12-03T11:11:45.457984+00:00"
+    },
+    {
+      "file": "pengaturan-834.png",
+      "width": 834,
+      "height": 2972,
+      "sha256": "ac48ea6a183e1bfd7f03acdde63ca6b4c0fb6ad2ef80abf2d37630843abfcba5",
+      "captured_at": "2026-12-03T11:11:41.607975+00:00"
+    },
+    {
+      "file": "pengaturan-tinted-1440.png",
+      "width": 1440,
+      "height": 2279,
+      "sha256": "f1185acfa26d878281a6b722bdfbccdd0749ea24598f0a9d62e35a941232acb1",
+      "captured_at": "2026-12-03T11:14:56.920165+00:00"
+    },
+    {
+      "file": "pengaturan-tinted-320.png",
+      "width": 320,
+      "height": 3532,
+      "sha256": "81c512e1223276eb39f5fd1359814ca8e4cfb4b1c4d4a156a014c87a9d518e70",
+      "captured_at": "2026-12-03T11:16:50.375651+00:00"
+    },
+    {
+      "file": "pengaturan-tinted-390.png",
+      "width": 390,
+      "height": 3499,
+      "sha256": "25eb8de7a552412bbb96157f30b0a182de8a7d42dee66841bea82a0935a5ab4d",
+      "captured_at": "2026-12-03T11:16:11.607358+00:00"
+    },
+    {
+      "file": "pengaturan-tinted-834.png",
+      "width": 834,
+      "height": 2878,
+      "sha256": "9ede95fd6a687559aca543874cc20ea713d105cc3bda43032fd42f362014bd02",
+      "captured_at": "2026-12-03T11:15:38.971944+00:00"
+    },
+    {
+      "file": "peta-rak-modal.png",
+      "width": 1440,
+      "height": 1295,
+      "sha256": "6fdada4329277cc0b1f3e193b0b686e9d755bafbdb06271dccc51f8b2a056695",
+      "captured_at": "2026-12-03T11:07:51.390753+00:00"
+    },
+    {
+      "file": "register-1440.png",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "57a9ac80a7d62b9018bad950f6fba73d2f788acce69724cb9adb3d13689427a2",
+      "captured_at": "2026-12-03T11:13:54.067716+00:00"
+    },
+    {
+      "file": "register-320.png",
+      "width": 320,
+      "height": 844,
+      "sha256": "aa7f12f08aa2737790e397d8f2ccd443d8bee740ba7cce1e2c61b08969ab4a91",
+      "captured_at": "2026-12-03T11:14:12.874207+00:00"
+    },
+    {
+      "file": "register-390.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "0c50db57274645724d1b77d35c035f322068762c5a180afb0c01671e633902ad",
+      "captured_at": "2026-12-03T11:14:08.103417+00:00"
+    },
+    {
+      "file": "register-834.png",
+      "width": 834,
+      "height": 888,
+      "sha256": "684ac476d683899645a94e40cad2ab7eaf0699c094269abadd3fd26aac979560",
+      "captured_at": "2026-12-03T11:14:01.867648+00:00"
+    },
+    {
+      "file": "register-step-2-1440.png",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "92dab1747a7ad1482b0737c258e75ea9c13ce6c94bd5beb7975f0794f9022ebc",
+      "captured_at": "2026-12-03T11:13:55.224386+00:00"
+    },
+    {
+      "file": "register-step-2-320.png",
+      "width": 320,
+      "height": 1148,
+      "sha256": "ecdb4578b9bfe5804178701384959faca345448e92ec009098629055bd61e112",
+      "captured_at": "2026-12-03T11:14:13.525177+00:00"
+    },
+    {
+      "file": "register-step-2-390.png",
+      "width": 390,
+      "height": 1094,
+      "sha256": "3a7dec194d5f64c24630104202c421a4db97793eb1e52c4677d6d3331aa5b894",
+      "captured_at": "2026-12-03T11:14:08.562705+00:00"
+    },
+    {
+      "file": "register-step-2-834.png",
+      "width": 834,
+      "height": 1182,
+      "sha256": "d79e4e009c80b6f1a87ff69253ddd93bdb7414af6dd2271281d26acad99c6d4f",
+      "captured_at": "2026-12-03T11:14:02.645557+00:00"
+    },
+    {
+      "file": "reset-password-1440.png",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "1bff27e961823022f165d2805445d1d7f46f3ff838145bc44ff815bcd6264171",
+      "captured_at": "2026-12-03T11:14:00.043780+00:00"
+    },
+    {
+      "file": "reset-password-320.png",
+      "width": 320,
+      "height": 844,
+      "sha256": "c914a74f12adc897c86dc4d4a6dd718ae518db5803ed446cb86e4a8836f8a284",
+      "captured_at": "2026-12-03T11:14:14.457977+00:00"
+    },
+    {
+      "file": "reset-password-390.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "f95078ed2d470098f84b4b8b2aaafe0095f0396f561c0e088113010cf2ccdea3",
+      "captured_at": "2026-12-03T11:14:11.993649+00:00"
+    },
+    {
+      "file": "reset-password-834.png",
+      "width": 834,
+      "height": 844,
+      "sha256": "8f965b85f411b4cddd4c8bdb8e3bc8ba247834ce8e6d0ea2ef8eab1a4a3b1ffd",
+      "captured_at": "2026-12-03T11:14:04.527160+00:00"
+    },
+    {
+      "file": "status-notch-clear-1440.png",
+      "width": 1376,
+      "height": 180,
+      "sha256": "305ab672031a8b947ca771d6272e25fd3ce149adc46c1434cc5369feb939f12f",
+      "captured_at": "2026-12-03T11:09:30.250478+00:00"
+    },
+    {
+      "file": "status-notch-clear-320.png",
+      "width": 288,
+      "height": 180,
+      "sha256": "29743d93bcc4a2c0d5c6314f0323dcf860229648f3ce81ba2b9c72c6e606614d",
+      "captured_at": "2026-12-03T11:09:24.673919+00:00"
+    },
+    {
+      "file": "status-notch-clear-390.png",
+      "width": 358,
+      "height": 180,
+      "sha256": "2f9ab96fdd23ff4ec3d93ac9e15fc4d9235fa1b8dabe1789d46dfb11bead6fe9",
+      "captured_at": "2026-12-03T11:09:27.178662+00:00"
+    },
+    {
+      "file": "status-notch-clear-834.png",
+      "width": 786,
+      "height": 180,
+      "sha256": "507700ef1945305727e7c738f385283981db13048c713cce592dddf4a004c5a6",
+      "captured_at": "2026-12-03T11:09:28.020691+00:00"
+    },
+    {
+      "file": "status-notch-tinted-1440.png",
+      "width": 1376,
+      "height": 180,
+      "sha256": "9f55f3abae9e4f4eff448897e53d824f5516b842197e0c4da135e5ce6c72d7e8",
+      "captured_at": "2026-12-03T11:10:00.475617+00:00"
+    },
+    {
+      "file": "status-notch-tinted-320.png",
+      "width": 288,
+      "height": 180,
+      "sha256": "c1b500685c5097e68a7dd0e4fc3f6661b5e275dfd78c2b7a938af7c3523f7ac7",
+      "captured_at": "2026-12-03T11:09:54.464731+00:00"
+    },
+    {
+      "file": "status-notch-tinted-390.png",
+      "width": 358,
+      "height": 180,
+      "sha256": "9c39d9cd84733518f66901059a0f403910a6cd83c2d946fc85023c9956f27524",
+      "captured_at": "2026-12-03T11:09:56.338006+00:00"
+    },
+    {
+      "file": "status-notch-tinted-834.png",
+      "width": 786,
+      "height": 180,
+      "sha256": "524857404570c6835b095ebe8f1194d87b735c91afcbcad1347e4c0ff9439b1a",
+      "captured_at": "2026-12-03T11:09:57.324629+00:00"
+    },
+    {
+      "file": "stok-1440.png",
+      "width": 1440,
+      "height": 1295,
+      "sha256": "91660c5b3fd66e2890f8a817504c8c6eac380e7f71f30a5713c46eed1b0c51ba",
+      "captured_at": "2026-12-03T11:12:05.971417+00:00"
+    },
+    {
+      "file": "stok-320.png",
+      "width": 320,
+      "height": 1522,
+      "sha256": "e75851674f20d53d2f51e8ab695581a59c9e6b81e90f2266e0896889488c39e9",
+      "captured_at": "2026-12-03T11:13:35.025560+00:00"
+    },
+    {
+      "file": "stok-390.png",
+      "width": 390,
+      "height": 1502,
+      "sha256": "32eaf27721e62f697e626b05733e0b6dbc7b6120220ca15723dc80fd67abf2ba",
+      "captured_at": "2026-12-03T11:13:05.663962+00:00"
+    },
+    {
+      "file": "stok-834.png",
+      "width": 834,
+      "height": 1873,
+      "sha256": "a33fbef950f08f070224c72c331664046bce5fada3f8c20125df084afc2483c4",
+      "captured_at": "2026-12-03T11:12:50.034978+00:00"
+    },
+    {
+      "file": "stok-tinted-1440.png",
+      "width": 1440,
+      "height": 1295,
+      "sha256": "fbf9ba15f1207e7d506d24ca73458282802b998077b659519dc6a42a4464b37f",
+      "captured_at": "2026-12-03T11:14:31.587603+00:00"
+    },
+    {
+      "file": "stok-tinted-320.png",
+      "width": 320,
+      "height": 1522,
+      "sha256": "80094f979b0174cae83238116f2ab56b324329d93df6deaa57ad5cffbb919060",
+      "captured_at": "2026-12-03T11:16:23.124491+00:00"
+    },
+    {
+      "file": "stok-tinted-390.png",
+      "width": 390,
+      "height": 1502,
+      "sha256": "4342dfe91849e898362271576fd735fdf4154d08de01cedd08a06faca9adaa8b",
+      "captured_at": "2026-12-03T11:15:51.661829+00:00"
+    },
+    {
+      "file": "stok-tinted-834.png",
+      "width": 834,
+      "height": 1873,
+      "sha256": "33390c129580bb38e2c752f647ad609245d47ab58797ce6220e3e1a022b75d99",
+      "captured_at": "2026-12-03T11:15:10.887993+00:00"
+    },
+    {
+      "file": "tutup-kas-modal.png",
+      "width": 1440,
+      "height": 1452,
+      "sha256": "468e2b84f21d9942ef09425d4ae7a7a7eac4b1c4cd57ec3110f016c3066193e5",
+      "captured_at": "2026-12-03T11:08:01.113319+00:00"
+    }
+  ]
+}

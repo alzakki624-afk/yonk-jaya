@@ -55,6 +55,7 @@ try {
   await page.screenshot({
     path: "docs/previews/peta-rak-modal.png",
     fullPage: true,
+    caret: "initial",
   });
   await dialog.getByRole("button", { name: "Tutup dialog" }).click();
   await page.getByRole("button", { name: "Ubah barang", exact: true }).click();
@@ -83,6 +84,7 @@ try {
   await page.screenshot({
     path: "docs/previews/ongkos-modal.png",
     fullPage: true,
+    caret: "initial",
   });
   await dialog.getByRole("button", { name: "Konfirmasi bayar ongkos" }).click();
   await expect(dialog).toHaveCount(0);
@@ -133,6 +135,7 @@ try {
   await page.screenshot({
     path: "docs/previews/tutup-kas-modal.png",
     fullPage: true,
+    caret: "initial",
   });
   await dialog.getByRole("button", { name: "Konfirmasi tutup kas" }).click();
   await expect(dialog).toHaveCount(0);
@@ -159,6 +162,7 @@ try {
     await page.screenshot({
       path: `docs/previews/pengaturan-${width}.png`,
       fullPage: true,
+      caret: "initial",
     });
   }
   assert.equal(errors.length, 0);

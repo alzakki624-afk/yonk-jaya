@@ -99,8 +99,10 @@ export function AuthScreen({
           </span>
         </Link>
         <img
-          src="/workshop-art.svg"
-          alt="Ilustrasi kunci pas ungu, sparepart, dan lokasi rak bengkel"
+          src="/hero-dashboard.png"
+          alt="Ilustrasi bengkel ungu dengan helm, sparepart, dan penanda lokasi rak"
+          width={500}
+          height={500}
           className="auth-art"
         />
         <div className="auth-art-copy">
@@ -176,7 +178,7 @@ export function AuthScreen({
                     ? "Buat akun tim untuk membantu operasional bengkel. Akses akan disetujui oleh pemilik."
                     : mode === "forgot"
                       ? "Masukkan email akun Anda. Kami akan menyiapkan instruksi untuk mengatur ulang kata sandi."
-                      : "Gunakan minimal 12 karakter agar akun Anda tetap terlindungi."}
+                      : "Gunakan minimal 15 karakter agar akun Anda tetap terlindungi."}
               </p>
               {mode === "register" && (
                 <div className="step-indicator">
@@ -272,7 +274,7 @@ export function AuthScreen({
                     label={mode === "reset" ? "Kata sandi baru" : "Kata sandi"}
                     hint={
                       mode !== "login"
-                        ? "Minimal 12 karakter. Gunakan frasa yang sulit ditebak."
+                        ? "Minimal 15 karakter. Gunakan frasa yang sulit ditebak."
                         : undefined
                     }
                   >
@@ -281,7 +283,7 @@ export function AuthScreen({
                       <input
                         type={show ? "text" : "password"}
                         required
-                        minLength={mode === "login" ? 1 : 12}
+                        minLength={mode === "login" ? 1 : 15}
                         maxLength={128}
                         autoComplete={
                           mode === "login" ? "current-password" : "new-password"
@@ -314,7 +316,7 @@ export function AuthScreen({
                       type={show ? "text" : "password"}
                       required
                       autoComplete="new-password"
-                      minLength={12}
+                      minLength={15}
                       placeholder="Ulangi kata sandi"
                       value={form.confirm}
                       onChange={(e) => field("confirm", e.target.value)}

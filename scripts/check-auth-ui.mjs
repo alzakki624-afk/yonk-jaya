@@ -47,11 +47,11 @@ try {
         violations,
         accessibilityScanned: !!axe,
       });
-      if (width !== 320)
-        await page.screenshot({
-          path: `docs/previews/${slug}-${width}.png`,
-          fullPage: true,
-        });
+      await page.screenshot({
+        path: `docs/previews/${slug}-${width}.png`,
+        fullPage: true,
+        caret: "initial",
+      });
       if (slug === "register") {
         await page
           .getByLabel("Nama lengkap", { exact: true })
@@ -72,11 +72,11 @@ try {
           violations: [],
           accessibilityScanned: false,
         });
-        if (width !== 320)
-          await page.screenshot({
-            path: `docs/previews/register-step-2-${width}.png`,
-            fullPage: true,
-          });
+        await page.screenshot({
+          path: `docs/previews/register-step-2-${width}.png`,
+          fullPage: true,
+          caret: "initial",
+        });
       }
       console.log(
         `Auth ${slug} ${width}: overflow=${overflow}, findings=${violations.length}`,

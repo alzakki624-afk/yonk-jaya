@@ -28,7 +28,7 @@ try {
   assert.equal(login.status(), 200);
   await page.goto(base + "/dashboard");
   await page.getByRole("button", { name: "Gunakan tema gelap" }).click();
-  for (const width of [1440, 390]) {
+  for (const width of [1440, 834, 390, 320]) {
     await page.setViewportSize({ width, height: width === 1440 ? 1000 : 844 });
     for (const route of [
       "dashboard",
@@ -62,10 +62,12 @@ try {
       console.log(
         `Tinted ${route} ${width}: findings=${violations.length}, overflow=${overflow}`,
       );
-      if (["dashboard", "analisis"].includes(route))
+      // Only publish settings identities from the isolated synthetic fixture.
+      if (route !== "pengaturan" || base.endsWith(":3100"))
         await page.screenshot({
-          path: `docs/previews/${route}-tinted-${width}.png`,
+          path: `docs/previews/${route.replace(/[^a-z0-9]+/gi, "-")}-tinted-${width}.png`,
           fullPage: true,
+          caret: "initial",
         });
     }
   }

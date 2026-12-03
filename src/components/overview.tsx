@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { useWorkshop } from "./workshop";
 import { Kpi, Badge, Button, Empty } from "./ui";
+import { NotchedPanel } from "./notched-panel";
 import {
   money,
   compact,
@@ -56,7 +57,13 @@ export function OperatingKpis() {
         icon={<Boxes size={16} />}
         onClick={() => open({ kind: "notifications" })}
       >
-        <img className="kpi-art" src="/workshop-art.svg" alt="" />
+        <img
+          className="kpi-art"
+          src="/hero-dashboard.png"
+          alt=""
+          width={500}
+          height={500}
+        />
       </Kpi>
       <Kpi
         label="Pendapatan hari ini"
@@ -224,7 +231,7 @@ export function InvoiceList({ dashboard = false }: { dashboard?: boolean }) {
           Reset filter
         </Button>
       </div>
-      <section className="ink-panel workspace-panel">
+      <NotchedPanel>
         <div className="panel-topline">
           <h2>
             {dashboard ? "Aktivitas bengkel" : "Daftar nota"}{" "}
@@ -233,12 +240,14 @@ export function InvoiceList({ dashboard = false }: { dashboard?: boolean }) {
           <div className="tabs" aria-label="Tampilan nota">
             <button
               className={status === "all" ? "active" : ""}
+              aria-pressed={status === "all"}
               onClick={() => setStatus("all")}
             >
               Semua nota
             </button>
             <button
               className={status === "DRAFT" ? "active" : ""}
+              aria-pressed={status === "DRAFT"}
               onClick={() => setStatus("DRAFT")}
             >
               Draf{" "}
@@ -248,6 +257,7 @@ export function InvoiceList({ dashboard = false }: { dashboard?: boolean }) {
             </button>
             <button
               className={status === "PAID" ? "active" : ""}
+              aria-pressed={status === "PAID"}
               onClick={() => setStatus("PAID")}
             >
               Lunas{" "}
@@ -487,7 +497,7 @@ export function InvoiceList({ dashboard = false }: { dashboard?: boolean }) {
             />
           </div>
         )}
-      </section>
+      </NotchedPanel>
       {data.sales.length === 500 && (
         <p className="data-note">
           Menampilkan 500 nota terbaru. Analisis dan rekap kas tetap dihitung

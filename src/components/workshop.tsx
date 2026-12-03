@@ -18,10 +18,10 @@ import {
   ChartNoAxesCombined,
   Settings2,
   Bell,
+  MessageCircle,
   Sun,
   Moon,
   Plus,
-  ArrowLeft,
   ArrowUpRight,
   CircleHelp,
   Menu,
@@ -352,6 +352,18 @@ export function Workshop({
                 <span className="absolute right-2 top-1.5 h-1.5 w-1.5 rounded-full bg-rose-500" />
               )}
             </button>
+            {user.role !== "MECHANIC" && (
+              <button
+                className="icon-button message-trigger"
+                onClick={() => setModal({ kind: "assistant" })}
+                aria-label="Buka pesan asisten bengkel"
+                aria-haspopup="dialog"
+                aria-expanded={modal?.kind === "assistant"}
+                title="Pesan asisten bengkel"
+              >
+                <MessageCircle size={19} />
+              </button>
+            )}
             <Link
               className="icon-button hide-mobile"
               href="/pengaturan"
@@ -371,15 +383,6 @@ export function Workshop({
         <main id="main-content" className="page-enter">
           <section className="page-heading">
             <div className="heading-left">
-              <Link
-                className="icon-button"
-                href={module === "dashboard" ? "/panduan" : "/dashboard"}
-                aria-label={
-                  module === "dashboard" ? "Panduan" : "Kembali ke dashboard"
-                }
-              >
-                <ArrowLeft size={17} />
-              </Link>
               <div>
                 <div className="breadcrumb">
                   Ruang kerja <span>/</span> Terus Jaya Motor
@@ -458,6 +461,7 @@ export function Workshop({
         <Modal
           title="Perlu perhatian Anda"
           description="Peringatan berdasarkan stok operasional saat ini."
+          side
           onClose={() => setModal(null)}
         >
           <div className="stack">

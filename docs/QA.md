@@ -68,12 +68,12 @@ Lima kelompok pemeriksaan tambahan pada build produksi lulus:
 
 Perbaikan yang ditemukan saat pengujian revisi: tab stok terpotong di 320px, nominal KPI panjang mendorong grid mobile keluar layar, tipe domain grafik perlu mengikuti tuple readonly Recharts, dan optimasi CSS membuang deklarasi blur standar bila urutan prefiks terbalik. Urutan deklarasi diperbaiki dan seluruh pemeriksaan UI diulang dengan blur aktif. Tes pemulihan PWA juga menunggu transisi streaming selesai agar tidak memilih dua elemen main sementara. Hasil render final diperiksa pada dashboard desktop, analisis kedua tema, grafik historis mobile, dan modal sempit. Detail implementasi pada [UI-REVISION](UI-REVISION.md).
 
-## Verifikasi revisi kaca, sidebar dan keamanan ? 3 Desember 2026
+## Verifikasi revisi kaca, sidebar dan keamanan - 3 Desember 2026
 
 - Build produksi dan TypeScript lulus. Unit/data/keamanan sekarang 14 tes; 12 integrasi PostgreSQL lulus ulang setelah pengaturan antrean transaksi berubah. Audit dependency pada lockfile yang sama: 0 advisory. Pemeriksaan secret tidak menemukan nilai rahasia lokal dalam sumber yang akan dikemas.
 - Dua belas kelompok alur transaksi dan lima kelompok desain lulus: SSE tetap memperbarui 6 KPI/8 visual, stok/pembayaran/tutup kas konsisten, hero asli dipakai dan judul utama tanpa panah kembali.
-- Cekungan status: 3 modul ? 2 tema ? 10 lebar (320, 360, 390, 640, 768, 834, 1024, 1280, 1440, 1920) = 60 kombinasi lulus. Titik lengkung SVG diukur terhadap pusat kapsul, jarak 6px, border/padding, hitungan tiga digit dan keyboard; 12 pemindaian Axe panel tidak menemukan pelanggaran.
-- Sidebar pesan: 2 tema ? 4 lebar = 8 kombinasi lulus dengan 0 temuan Axe. Pengiriman pesan API, label fallback/di luar konteks, fokus, Escape, retry error 503 dan layar pendek 390?420 diperiksa. Scrollbar disembunyikan tanpa menghilangkan fungsi gulir.
+- Cekungan status: 3 modul x 2 tema x 10 lebar (320, 360, 390, 640, 768, 834, 1024, 1280, 1440, 1920) = 60 kombinasi lulus. Titik lengkung SVG diukur terhadap pusat kapsul, jarak 6px, border/padding, hitungan tiga digit dan keyboard; 12 pemindaian Axe panel tidak menemukan pelanggaran.
+- Sidebar pesan: 2 tema x 4 lebar = 8 kombinasi lulus dengan 0 temuan Axe. Pengiriman pesan API, label fallback/di luar konteks, fokus, Escape, retry error 503 dan layar pendek 390 x 420 diperiksa. Scrollbar disembunyikan tanpa menghilangkan fungsi gulir.
 - Mode pengembangan diuji ulang: login, cekungan tab, sidebar, 6 KPI/8 visual dan jeda stabil tanpa reload berulang lulus. `npm run dev` memakai Webpack setelah mode Turbopack memicu restart HMR berulang pada lingkungan Windows ini. Cache development lama dipertahankan terpisah, bukan data proyek. Bukti: `audit/runtime-dev-final.json`.
 - Sebanyak 74 kombinasi halaman/state utama (36 Clear, 20 auth, 18 Tinted) diperiksa pada build produksi terbaru: 0 overflow dan 0 runtime error. Grafik historis diperiksa terpisah pada 4 kombinasi tema/ukuran. PWA produksi lulus dua kelompok pemeriksaan.
 - Pengaitan akun montir lewat UI lulus pada 1440/834/390/320px dengan nol overflow/temuan Axe. Persetujuan akun, pembacaan SSR hanya satu profil, pelepasan hubungan, pencabutan sesi dan empty state berhasil. Bukti: `audit/account-privacy-report.json`.
@@ -82,9 +82,9 @@ Perbaikan yang ditemukan saat pengujian revisi: tab stok terpotong di 320px, nom
 
 Uji awal beban menemukan P2028 karena batas tunggu transaksi bawaan 2 detik. Akuisisi diubah menjadi 10 detik, eksekusi tetap dibatasi 15 detik, dan error kapasitas yang dikenal menjadi 503/Retry-After. Seluruh 500 pembacaan berhasil pada pengulangan; tidak ada retry tersembunyi di klien penguji. Ini workload baca dengan fixture 211 produk/6 nota pada Windows lokal, bukan jaminan latensi VPS, 100 pembayaran simultan, soak test atau ketahanan terhadap DDoS.
 
-Bukti tambahan: `audit/status-notch-report.json`, `audit/message-sidebar-report.json`, `audit/security-load-report.json`, serta laporan UI/tema/akun/produksi yang diperbarui. Seluruh 156 sumber asli masih sesuai checksum. Backup privat database lokal dibuat sebelum migrasi aditif User?Mechanic; tidak ada reset database operasional.
+Bukti tambahan: `audit/status-notch-report.json`, `audit/message-sidebar-report.json`, `audit/security-load-report.json`, serta laporan UI/tema/akun/produksi yang diperbarui. Seluruh 156 sumber asli masih sesuai checksum. Backup privat database lokal dibuat sebelum migrasi aditif User-Mechanic; tidak ada reset database operasional.
 
-Git remote origin sudah diarahkan ke repository yang diminta. Akses remote masih memerlukan autentikasi GitHub. Actions, GHCR, Docker dan VPS belum dijalankan; workflow dikunci ke SHA resmi action dan menyediakan job deploy bersyarat dengan host-key verification/readiness. Dokumen ini tidak menyebut pemeriksaan lokal sebagai bukti keberhasilan produksi publik.
+Push ke repository privat berhasil pada 3 Desember 2026. CI versi awal main (b181954) lulus, termasuk quality dan publikasi dua image Docker ke GHCR: [run 47043475994](https://github.com/alzakki624-afk/yonk-jaya/actions/runs/47043475994). Revisi terbaru diperiksa melalui [PR #1](https://github.com/alzakki624-afk/yonk-jaya/pull/1). Bukti lokal di atas tetap dibedakan dari hasil CI Linux dan deployment VPS. Proteksi branch privat belum tersedia pada paket akun ini (HTTP 403); repository tetap privat.
 
 ## Cara mengulang
 
@@ -107,6 +107,10 @@ Skrip UI memerlukan Edge atau `PLAYWRIGHT_CHANNEL` yang sesuai. Tes integrasi/E2
 
 ## Belum diverifikasi di lingkungan luar
 
-Docker/GHCR, deployment VPS/HTTPS/Nginx, email SMTP sungguhan, izin Looker Studio, layanan model AE, GitHub Actions remote, perangkat fisik, Safari/Firefox dan penetration test belum dijalankan. Docker tidak tersedia pada komputer pengerjaan. File deployment dan kontrak integrasi disertakan, tetapi belum boleh disebut berhasil produksi.
+Deployment VPS/HTTPS/Nginx, email SMTP sungguhan, izin Looker Studio, layanan model AE, perangkat fisik, Safari/Firefox dan penetration test belum dijalankan. Docker tidak tersedia pada komputer pengerjaan. File deployment dan kontrak integrasi disertakan, tetapi belum boleh disebut berhasil produksi.
 
 ZIP/aset Jayatrack yang tidak tersedia tidak dapat diuji kesamaan pixel. Ilustrasi kini memakai hero-dashboard.png yang diberikan pengguna; avatar tetap inisial, sesuai UI-UX.md. Pengujian dengan PIC UMKM serta pengukuran hasil bisnis tetap perlu dilakukan tim sesuai DEMO.md.
+
+## Pemeriksaan CI lintas lingkungan
+
+Run awal PR menemukan race pada tes tema: HTML dibaca sebelum preferensi tema tersimpan dipulihkan setelah navigasi. Tes kini menunggu atribut tema sesuai keadaan sebelumnya sebelum menekan tombol; seluruh 60 pemeriksaan geometri tetap dijalankan. Job container menambahkan smoke test runtime PostgreSQL terisolasi melalui `scripts/check-container.sh`. Status terbaru tersedia pada PR #1 dan tab Actions.

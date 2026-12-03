@@ -97,7 +97,7 @@ artifacts/               ZIP hasil pengemasan
 
 Ini MVP demonstrasi, sesuai batasan Use Case. Integrasi payment gateway, offline-first/sinkronisasi, perangkat printer khusus, dan akuntansi perusahaan bukan cakupan MVP. Transfer/QRIS adalah metode **pencatatan** pembayaran, bukan konfirmasi bank otomatis.
 
-Model ML/GenAI terlatih, evaluasi model, SMTP produksi, domain/VPS dan autentikasi GitHub memerlukan artefak/akses tim. Aplikasi sudah menyediakan titik integrasi AE; rekomendasi saat ini dinyatakan sebagai aturan stok dan asosiasi pembelian, bukan model terlatih.
+Model ML/GenAI terlatih, evaluasi model, SMTP produksi, domain/VPS memerlukan artefak/akses tim. Aplikasi sudah menyediakan titik integrasi AE; rekomendasi saat ini dinyatakan sebagai aturan stok dan asosiasi pembelian, bukan model terlatih.
 
 Semua sumber yang tersedia telah diinventarisasi dan dibaca/diekstrak sesuai format. Ada nama berkas yang disebut tetapi tidak tersedia, termasuk ZIP avatar/kunci pas Jayatrack. URL aset Google pada HTML mengembalikan halaman login. Ilustrasi kini menggunakan `public/hero-dashboard.png` dari pengguna; avatar memakai inisial; bukan klaim identik pixel dengan aset yang tidak tersedia. Rincian pada [UI-UX](docs/UI-UX.md).
 
@@ -107,4 +107,4 @@ Informasi internal UMKM tidak boleh dipublikasikan. `.env`, SQL/dokumen asli, da
 
 Kaca transparan diperkuat dengan latar biru/aqua, cekungan status mengikuti ukuran kapsul, dan ikon pesan membuka sidebar asisten yang responsif. Akun montir hanya membaca profil yang dihubungkan pemilik lewat Pengaturan. SSE berbagi satu koneksi LISTEN per proses; API memiliki pembatas frekuensi/beban, pemeriksaan secret dan readiness deployment.
 
-Remote lokal sudah mengarah ke `https://github.com/alzakki624-afk/yonk-jaya.git`; push menunggu autentikasi akun. Panduan Git ada di [GITHUB](docs/GITHUB.md), kontrol akses di [SECURITY](docs/SECURITY.md), dan batas kapasitas/cache/CDN di [SCALING](docs/SCALING.md). Migrasi tambahan bersifat aditif; database lokal dibackup sebelum diterapkan.
+Repository privat [yonk-jaya](https://github.com/alzakki624-afk/yonk-jaya) sudah menerima push `main` dan branch revisi. Perubahan UI/keamanan ditinjau melalui [Pull Request #1](https://github.com/alzakki624-afk/yonk-jaya/pull/1); hasil CI tersedia pada tab Actions. Tidak perlu menginisialisasi Git ulang. Panduan Git ada di [GITHUB](docs/GITHUB.md), kontrol akses di [SECURITY](docs/SECURITY.md), dan batas kapasitas/cache/CDN di [SCALING](docs/SCALING.md). Migrasi tambahan bersifat aditif; database lokal dibackup sebelum diterapkan.

@@ -89,7 +89,10 @@ async function geometry() {
       bodyGap: body ? body.top - t.bottom : null,
       overflow: document.documentElement.scrollWidth - innerWidth,
       tabsClipped: tabs.scrollWidth > tabs.clientWidth + 1,
-      inlineInsets: [tabs.firstElementChild.getBoundingClientRect().left - t.left, t.right - tabs.lastElementChild.getBoundingClientRect().right],
+      inlineInsets: [
+        tabs.firstElementChild.getBoundingClientRect().left - t.left,
+        t.right - tabs.lastElementChild.getBoundingClientRect().right,
+      ],
       buttons: [...tabs.querySelectorAll("button")].map((button) => {
         const b = button.getBoundingClientRect();
         return {
@@ -114,14 +117,21 @@ try {
     headers: { Origin: base },
   });
   assert.equal(login.status(), 200);
+  let selectedTheme = "clear";
   for (const theme of ["clear", "tinted"]) {
     for (const route of ["dashboard", "kasir", "stok"]) {
       await page.goto(base + "/" + route);
-      if (
-        theme === "tinted" &&
-        (await page.locator('html[data-theme="tinted"]').count()) === 0
-      )
+      // A full navigation restores the persisted theme after hydration. Reading
+      // count() immediately can mistake the initial HTML for a user selection.
+      await expect(page.locator("html")).toHaveAttribute(
+        "data-theme",
+        selectedTheme,
+      );
+      if (theme !== selectedTheme) {
         await page.getByRole("button", { name: "Gunakan tema gelap" }).click();
+        await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+        selectedTheme = theme;
+      }
       await page.evaluate(() => document.fonts.ready);
       const panel = page.locator(".notched-panel");
       await expect(panel).toHaveAttribute("data-notch-ready", "true");
@@ -152,7 +162,10 @@ try {
           `${theme} ${route} ${width}: capsule clips its buttons`,
         );
         assert.equal(g.overflow, 0);
-        assert.ok(g.inlineInsets.every(inset => Math.abs(inset - 5) < 1), "Capsule must hug buttons with 4px padding + 1px border");
+        assert.ok(
+          g.inlineInsets.every((inset) => Math.abs(inset - 5) < 1),
+          "Capsule must hug buttons with 4px padding + 1px border",
+        );
         assert.ok(g.buttons.every((b) => b.inside && b.height >= 44));
         if (g.bodyGap !== null) assert.ok(g.bodyGap >= g.gap + 8);
         const tabs = panel.locator(".tabs");

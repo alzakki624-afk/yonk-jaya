@@ -22,39 +22,35 @@ git commit -m "feat: initialize Yonk Jaya capstone MVP"
 
 Pastikan `.env`, `Dokumen Capstone`, `.work`, `artifacts`, `node_modules`, `.next` tidak muncul dalam staging. `.gitignore` sudah disiapkan. ZIP lengkap bersifat arsip lokal, bukan bahan unggahan publik.
 
-## Buat remote melalui browser GitHub
+## Repository yang sudah terhubung
 
-1. Login ke GitHub dan pilih **New repository**.
-2. Isi nama `yonk-jaya`, pilih **Private**, jangan menambahkan README/gitignore baru karena sudah ada lokal.
-3. Setelah repository dibuat, salin URL HTTPS lalu jalankan (ganti `USERNAME`):
+Repository tujuan adalah [alzakki624-afk/yonk-jaya](https://github.com/alzakki624-afk/yonk-jaya), berstatus **private**. Pada 3 Desember 2026, push `main` dan `fix/rounded-glass-ui` berhasil. Revisi UI, realtime dan keamanan tersedia melalui [Pull Request #1](https://github.com/alzakki624-afk/yonk-jaya/pull/1). Status pemeriksaan dapat dilihat di [Actions](https://github.com/alzakki624-afk/yonk-jaya/actions).
 
-```powershell
-git remote add origin https://github.com/alzakki624-afk/yonk-jaya.git
-git push -u origin main
-```
+Folder kerja asli sudah memiliki `.git`, remote `origin`, dan autentikasi Git Credential Manager. Tidak perlu `git init` atau `git remote add` ulang. Autentikasi memakai browser; jangan menuliskan token/password di URL Git, dokumen atau percakapan.
 
-Jika remote `origin` sudah ada, periksa `git remote -v` sebelum menggantinya. Autentikasi GitHub melalui Git Credential Manager/browser; password akun GitHub biasa tidak dipakai sebagai password Git HTTPS.
-
-Alternatif bila GitHub CLI sudah dipasang:
-
-```powershell
-gh auth login
-gh repo create yonk-jaya --private --source=. --remote=origin --push
-```
-
-GitHub CLI belum tersedia saat pengerjaan lokal ini. Remote origin sudah disetel ke https://github.com/alzakki624-afk/yonk-jaya.git pada 2 Desember 2026. Pemeriksaan akses ditolak karena autentikasi GitHub belum tersedia; belum ada push yang berhasil.
-
-## Mengirim revisi UI, realtime dan keamanan dari folder kerja ini
-
-Repository lokal sudah ada, dan revisi berada pada branch `fix/rounded-glass-ui`. Jangan menjalankan `git init` ulang atau menghapus `.git`. Setelah autentikasi GitHub tersedia, kirim kedua branch lalu buka Pull Request:
+Setelah PR digabungkan, sinkronkan kode lokal:
 
 ```powershell
 git status
-git push -u origin main
-git push -u origin fix/rounded-glass-ui
+git fetch origin
+git switch main
+git pull --ff-only origin main
+npm ci
+npm run db:migrate
+npm run dev
 ```
 
-Pada GitHub pilih **Compare & pull request**, base `main`, compare `fix/rounded-glass-ui`. Periksa perubahan dan hasil CI sebelum merge. Bila memulai dari ZIP, `.git` memang tidak disertakan; ikuti langkah inisialisasi sekali di bagian awal dokumen.
+Pastikan perubahan lokal sudah disimpan sebelum berpindah branch. `db:migrate` menerapkan migrasi yang belum dijalankan tanpa mereset data; jangan menjalankan `migrate reset` pada database bengkel. `npm ci` memasang versi dependency dari lockfile. Untuk demo produksi, ganti `npm run dev` dengan `npm run build`, lalu `npm run start`.
+
+Jika memakai ZIP baru yang belum mempunyai `.git`, gunakan petunjuk inisialisasi di atas **atau**, lebih mudah, clone repository agar riwayat tim tetap utuh:
+
+```powershell
+# Jalankan di folder induk yang belum mempunyai folder yonk-jaya.
+git clone https://github.com/alzakki624-afk/yonk-jaya.git
+cd yonk-jaya
+```
+
+Ikuti [SETUP.md](SETUP.md) untuk `.env`, database dan pembuatan akun pertama pada instalasi baru. Jangan menimpa folder proyek lama atau menjalankan seed ulang pada database operasional hanya untuk sinkronisasi kode.
 
 ## Alur kerja tim sesuai panduan
 
@@ -75,20 +71,18 @@ Buka Pull Request ke `main`. Reviewer memeriksa UI/data/migrasi, CI wajib lulus,
 
 ## Rahasia deployment
 
+Proteksi branch belum aktif: pemeriksaan API pada 3 Desember 2026 mengembalikan HTTP 403 karena fitur ini pada repository privat memerlukan GitHub Pro. Repository tetap privat. Setelah paket akun mendukungnya, wajibkan PR, status check `quality` dan `container`, serta larangan force push. Selama itu, tim harus mengikuti alur PR secara disiplin; YAML CI sendiri tidak mencegah push langsung.
+
 `.env` tetap lokal. GitHub Actions menggunakan Secrets/Environment, bukan nilai di YAML atau README. Build GHCR memakai `GITHUB_TOKEN` dengan `packages: write`. Deployment VPS dilakukan dengan konfigurasi pada DEPLOYMENT.md; penyediaan VPS/domain, SSH key dan persetujuan environment dilakukan pemilik repository.
 
-## Pemeriksaan sebelum push revisi ini
-
-Remote sudah terpasang pada folder kerja asli: jangan jalankan remote add lagi. Gunakan integrasi GitHub yang terhubung atau Git Credential Manager saat `git push` meminta login browser. Jangan masukkan password/token ke README, URL remote, atau percakapan.
+## Pemeriksaan sebelum push berikutnya
 
 ```powershell
 npm run check:secrets
+git status
+git diff --check
 git remote -v
-git fetch origin
-git log --oneline --all -8
-# Jika repository tujuan kosong:
-git push -u origin main
-git push -u origin fix/rounded-glass-ui
+git push
 ```
 
-Jika tujuan sudah berisi commit, periksa riwayat dan integrasikan lewat branch/PR; jangan memakai force push. Dokumen asli UMKM dan ZIP lengkap tetap lokal/private. Baca [DEPLOYMENT.md](DEPLOYMENT.md) untuk konfigurasi job deploy yang baru berjalan setelah environment production diisi.
+Jangan memakai force push untuk mengatasi perbedaan riwayat. `.env`, dokumen asli UMKM, backup dan ZIP lengkap tetap lokal/private. Pengiriman kode dan image ke GitHub/GHCR berbeda dari deployment aplikasi: lihat [DEPLOYMENT.md](DEPLOYMENT.md) untuk VPS, HTTPS dan environment production.

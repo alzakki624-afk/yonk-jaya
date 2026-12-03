@@ -1,6 +1,6 @@
 # Deployment sesuai Panduan Teknis Capstone
 
-Konfigurasi ini menyiapkan monolit Next.js, PostgreSQL, Prisma migration, GitHub Actions, Docker standalone, GHCR dan Nginx Proxy Manager. **Belum ada VPS/domain atau deployment publik yang dijalankan dari sesi lokal ini.** Docker tidak tersedia di komputer pengerjaan; image/compose perlu dijalankan melalui CI atau host Docker dan diverifikasi sebelum demo publik.
+Konfigurasi ini menyiapkan monolit Next.js, PostgreSQL, Prisma migration, GitHub Actions, Docker standalone, GHCR dan Nginx Proxy Manager. **Belum ada VPS/domain atau deployment publik yang dijalankan dari sesi lokal ini.** Docker tidak tersedia di komputer pengerjaan. Build dan publikasi image versi awal berhasil melalui [GitHub Actions](https://github.com/alzakki624-afk/yonk-jaya/actions/runs/47043475994); hasil revisi selanjutnya diperiksa melalui PR dan Actions. Verifikasi di VPS tetap diperlukan sebelum demo publik.
 
 ## CI dan image
 
@@ -86,3 +86,9 @@ Untuk bootstrap Compose, lakukan urutan: `pull`, `up -d db`, `run --rm migrate`,
 Readiness tersedia di `/api/health/ready` dengan payload status generik, no-store dan 503 jika database gagal. Batasi akses health publik di proxy. Healthcheck Docker dan deploy script memakai endpoint yang sama. Kegagalan readiness menggagalkan job; rollback kode menggunakan SHA sebelumnya setelah memastikan schema kompatibel. Job yang hijau di lokal belum membuktikan konfigurasi DNS/TLS/proxy di VPS.
 
 Lihat [SCALING.md](SCALING.md) untuk cache, CDN, rate limit edge, pool koneksi, dan batas bukti uji beban.
+
+## Verifikasi image sebelum deploy
+
+CI menjalankan image runtime dan migrasi pada job `container`, termasuk pada PR. PR memakai image lokal runner CI; push main menerbitkan image bertag SHA ke GHCR. Skrip `scripts/check-container.sh` membuat PostgreSQL sementara yang terisolasi, menerapkan migrasi, menyiapkan role SQL terbatas, dan menguji readiness, aset, login, penolakan kata sandi satu karakter, akses tanpa sesi, serta pencabutan sesi saat logout. Seluruh container uji dibersihkan setelah selesai. Hasil tersimpan sebagai artifact `container-qa`. Job deploy hanya dapat berjalan bila quality dan pemeriksaan container lulus.
+
+Smoke test ini tidak menggantikan verifikasi DNS, TLS, backup, reverse proxy, email dan kapasitas server VPS.

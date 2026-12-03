@@ -46,10 +46,14 @@
   },
   "github": {
     "remote": "https://github.com/alzakki624-afk/yonk-jaya.git",
-    "pushed": false,
-    "reason": "Authentication unavailable"
+    "pushed": true,
+    "visibility": "private",
+    "pull_request": "https://github.com/alzakki624-afk/yonk-jaya/pull/1",
+    "baseline_ci": "https://github.com/alzakki624-afk/yonk-jaya/actions/runs/47043475994",
+    "baseline_ci_result": "success",
+    "branch_protection": "Unavailable: GitHub API 403 requires Pro for this private repository; visibility unchanged"
   },
-  "deployment": "Not executed: VPS/Docker credentials unavailable",
+  "deployment": "VPS not executed: server/domain credentials unavailable; baseline container build/publish succeeded in GitHub Actions.",
   "development_smoke": {
     "verified_on": "2026-12-03",
     "login": true,

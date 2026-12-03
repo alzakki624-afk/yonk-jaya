@@ -13,9 +13,9 @@
     "statuses": {
       "200": 500
     },
-    "p50Ms": 3842,
-    "p95Ms": 4793,
-    "elapsedMs": 19246,
+    "p50Ms": 3104,
+    "p95Ms": 4514,
+    "elapsedMs": 17137,
     "postgresConnections": [
       {
         "application_name": "yonk-api",

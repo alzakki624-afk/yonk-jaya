@@ -45,4 +45,14 @@ docker run -d --name "$application" --network "$network" \
 test "$(docker exec "$application" id -u)" != 0
 export SMOKE_URL="http://$(docker port "$application" 3000/tcp)"
 node scripts/check-container-http.mjs
+docker exec "$database" createdb -U postgres yonk_smoke_restore
+docker exec "$database" pg_dump -U postgres -d yonk_smoke -Fc |
+  docker exec -i "$database" pg_restore --exit-on-error -U postgres -d yonk_smoke_restore
+for table in Product User Sale; do
+  original="$(docker exec "$database" psql -U postgres -d yonk_smoke -Atc "SELECT COUNT(*) FROM \"$table\"")"
+  restored="$(docker exec "$database" psql -U postgres -d yonk_smoke_restore -Atc "SELECT COUNT(*) FROM \"$table\"")"
+  test "$original" = "$restored"
+done
+node --input-type=module -e "import fs from 'node:fs'; const p='.work/qa/container-smoke.json'; const report=JSON.parse(fs.readFileSync(p,'utf8')); report.groups.push('PostgreSQL custom dump restores products, users and sales into a separate database'); fs.writeFileSync(p,JSON.stringify(report,null,2)+'\n');"
+echo 'PostgreSQL backup and isolated restore passed.'
 echo 'Container migration, runtime role, authentication, assets and readiness passed.'

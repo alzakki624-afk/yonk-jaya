@@ -7,7 +7,7 @@
   "postgresql_integration_tests": 12,
   "business_flow_groups": 12,
   "design_groups": 5,
-  "main_page_states": 74,
+  "main_page_states": 92,
   "historical_chart_states": 4,
   "notch_cases": 60,
   "sidebar_cases": 8,
@@ -27,9 +27,9 @@
       "statuses": {
         "200": 500
       },
-      "p50Ms": 3842,
-      "p95Ms": 4793,
-      "elapsedMs": 19246,
+      "p50Ms": 3104,
+      "p95Ms": 4514,
+      "elapsedMs": 17137,
       "postgresConnections": [
         {
           "application_name": "yonk-api",
@@ -51,7 +51,9 @@
     "pull_request": "https://github.com/alzakki624-afk/yonk-jaya/pull/1",
     "baseline_ci": "https://github.com/alzakki624-afk/yonk-jaya/actions/runs/47043475994",
     "baseline_ci_result": "success",
-    "branch_protection": "Unavailable: GitHub API 403 requires Pro for this private repository; visibility unchanged"
+    "branch_protection": "Unavailable: GitHub API 403 requires Pro for this private repository; visibility unchanged",
+    "verified_revision_ci": "https://github.com/alzakki624-afk/yonk-jaya/actions/runs/47046142076",
+    "verified_revision_ci_result": "quality and container passed; later preview refresh will run CI again"
   },
   "deployment": "VPS not executed: server/domain credentials unavailable; baseline container build/publish succeeded in GitHub Actions.",
   "development_smoke": {
@@ -66,5 +68,18 @@
     "stableWindowMs": 5000,
     "noReloadDuringStableWindow": true,
     "errors": []
+  },
+  "previews": {
+    "images": 119,
+    "refreshed_all_original_images": 74,
+    "stale_images": 0,
+    "widths": [
+      320,
+      390,
+      834,
+      1440
+    ],
+    "manifest": "../previews/manifest.json",
+    "app_source_sha256": "2ffc645fa77ba0d8622243eba526487a72d84b379b13197fb5eb27bc74bf2f9f"
   }
 }

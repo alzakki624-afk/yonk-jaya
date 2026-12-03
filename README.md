@@ -41,6 +41,7 @@ Analisis operasional adalah pilihan awal. PostgreSQL `LISTEN/NOTIFY` memicu pemb
 - [Pemasangan, terminal, PostgreSQL, troubleshooting](docs/SETUP.md)
 - [Demo langkah demi langkah dan evaluasi UMKM](docs/DEMO.md)
 - [Git, GitHub, branch dan pull request](docs/GITHUB.md)
+- [Kesesuaian Panduan Teknis Capstone dan status deployment](docs/CAPSTONE-CHECKLIST.md)
 - [Rancangan UI/UX, responsivitas dan cakupan state](docs/UI-UX.md)
 - [Revisi radius, navigasi cekung, glass dan bentuk grafik](docs/UI-REVISION.md)
 - [Daftar 44 kelompok state / 126 HTML sumber](docs/SOURCE-STATES.md)

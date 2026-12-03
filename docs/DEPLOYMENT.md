@@ -10,7 +10,7 @@ Repository private memerlukan izin akses GHCR pada VPS. Login GHCR menggunakan t
 
 ## Menyiapkan VPS Linux
 
-Pasang Docker + Compose plugin melalui dokumentasi resminya, siapkan SSH user deployment, firewall 80/443 dan SSH terbatas. Buat folder `/opt/yonk-jaya`, salin `compose.production.yml`, skrip `deploy.sh`/`backup.sh`, dan buat `.env.production` dengan izin baca hanya administrator (`chmod 600 .env.production`).
+Pasang Docker + Compose plugin melalui dokumentasi resminya, siapkan SSH user deployment, firewall 80/443 dan SSH terbatas. Buat folder `/opt/yonk-jaya`, salin `compose.production.yml` serta folder `scripts` (termasuk `database-runtime-role.sql`), dan buat `.env.production` dengan izin baca hanya administrator (`chmod 600 .env.production`).
 
 Isi variabel berikut memakai nilai server sendiri:
 
@@ -19,8 +19,8 @@ POSTGRES_PASSWORD=PASSWORD_DB_YANG_KUAT
 MIGRATION_DATABASE_URL=postgresql://yonk_jaya:PASSWORD_DB_URL_ENCODED@db:5432/yonk_jaya
 DATABASE_URL=postgresql://yonk_runtime:PASSWORD_RUNTIME_URL_ENCODED@db:5432/yonk_jaya
 APP_URL=https://bengkel.example.com
-APP_IMAGE=ghcr.io/username/yonk-jaya:SHA_COMMIT
-MIGRATION_IMAGE=ghcr.io/username/yonk-jaya:SHA_COMMIT-migrate
+APP_IMAGE=ghcr.io/alzakki624-afk/yonk-jaya:SHA_COMMIT
+MIGRATION_IMAGE=ghcr.io/alzakki624-afk/yonk-jaya:SHA_COMMIT-migrate
 PROXY_NETWORK=nginx-proxy-manager_default
 DEMO_DATA=false
 SEED_ADMIN_EMAIL=EMAIL_PEMILIK
@@ -38,8 +38,16 @@ AI_API_KEY=
 Password DB pada URL harus sesuai POSTGRES_PASSWORD. Network proxy harus sama dengan network Nginx Proxy Manager yang benar-benar ada (`docker network ls`). Compose produksi tidak mem-publish port aplikasi 3000 maupun PostgreSQL 5432 ke internet.
 
 ```bash
-bash scripts/deploy.sh
+# Bootstrap pertama: siapkan schema dan role runtime sebelum aplikasi.
+docker compose --env-file .env.production -f compose.production.yml pull
+docker compose --env-file .env.production -f compose.production.yml up -d db
+docker compose --env-file .env.production -f compose.production.yml run --rm migrate
+docker compose --env-file .env.production -f compose.production.yml exec -T db psql -v ON_ERROR_STOP=1 -U yonk_jaya -d yonk_jaya < scripts/database-runtime-role.sql
+docker compose --env-file .env.production -f compose.production.yml exec db psql -U yonk_jaya -d yonk_jaya
+# Di prompt psql: \password yonk_runtime
+# Masukkan password runtime, lalu \q. Samakan dengan DATABASE_URL di .env.production.
 docker compose --env-file .env.production -f compose.production.yml run --rm migrate node node_modules/tsx/dist/cli.mjs prisma/seed.ts
+bash scripts/deploy.sh
 ```
 
 Seed dengan DEMO_DATA=false hanya membuat owner. Setelah berhasil, simpan password awal secara aman dan gunakan fitur ubah kata sandi sebelum mengundang staf. Jangan mengubah `.env.production` menjadi publik. Setelah data nyata masuk, jangan mengulang demo seed pada database yang sama.
@@ -66,7 +74,15 @@ Rollback kode: gunakan tag SHA aplikasi sebelumnya setelah menilai kompatibilita
 
 ## Backup harian dan restore
 
-`scripts/backup.sh` membuat pg_dump format custom dengan izin file ketat. Jalankan via cron harian, simpan salinan terenkripsi di host terpisah, tentukan masa retensi bersama pemilik. Folder backups diabaikan Git.
+`scripts/backup.sh` membuat pg_dump format custom dengan izin file ketat. Hasil ditulis ke file sementara, diperiksa dengan `pg_restore --list`, lalu diberi nama `.dump` final hanya setelah berhasil; kegagalan tidak meninggalkan file final yang seolah siap dipulihkan. Jalankan via cron harian, simpan salinan terenkripsi di host terpisah, tentukan masa retensi bersama pemilik. Folder backups diabaikan Git.
+
+Contoh jadwal pada `crontab -e` milik user deployment (pukul 02.00 mengikuti zona waktu VPS):
+
+```cron
+0 2 * * * cd /opt/yonk-jaya && bash scripts/backup.sh
+```
+
+Pastikan `command -v docker` berhasil pada environment cron dan user tersebut dapat mengakses Docker. Periksa hasil dump setiap hari; jadwal di atas baru aktif setelah benar-benar dipasang di VPS. Setelah rilis sehat, periksa `docker image ls ghcr.io/alzakki624-afk/yonk-jaya`; pertahankan image aktif dan pasangan runtime/migrasi SHA sebelumnya untuk rollback. Hapus hanya ID image proyek yang telah dipastikan tidak dipakai; jangan menjalankan prune volume database.
 
 Contoh restore untuk **database baru yang kosong**, bukan menimpa data produksi:
 
@@ -89,6 +105,6 @@ Lihat [SCALING.md](SCALING.md) untuk cache, CDN, rate limit edge, pool koneksi, 
 
 ## Verifikasi image sebelum deploy
 
-CI menjalankan image runtime dan migrasi pada job `container`, termasuk pada PR. PR memakai image lokal runner CI; push main menerbitkan image bertag SHA ke GHCR. Skrip `scripts/check-container.sh` membuat PostgreSQL sementara yang terisolasi, menerapkan migrasi, menyiapkan role SQL terbatas, dan menguji readiness, aset, login, penolakan kata sandi satu karakter, akses tanpa sesi, serta pencabutan sesi saat logout. Seluruh container uji dibersihkan setelah selesai. Hasil tersimpan sebagai artifact `container-qa`. Job deploy hanya dapat berjalan bila quality dan pemeriksaan container lulus.
+CI menjalankan image runtime dan migrasi pada job `container`, termasuk pada PR. PR memakai image lokal runner CI; push main menerbitkan image bertag SHA ke GHCR. Skrip `scripts/check-container.sh` membuat PostgreSQL sementara yang terisolasi, menerapkan migrasi, menyiapkan role SQL terbatas, dan menguji readiness, aset, login, penolakan kata sandi satu karakter, akses tanpa sesi, serta pencabutan sesi saat logout. Dump format custom juga dipulihkan ke database sementara lain dan jumlah produk, akun serta nota dibandingkan. Seluruh container uji dibersihkan setelah selesai. Hasil tersimpan sebagai artifact `container-qa`. Job deploy hanya dapat berjalan bila quality dan pemeriksaan container lulus.
 
 Smoke test ini tidak menggantikan verifikasi DNS, TLS, backup, reverse proxy, email dan kapasitas server VPS.

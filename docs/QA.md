@@ -114,3 +114,11 @@ ZIP/aset Jayatrack yang tidak tersedia tidak dapat diuji kesamaan pixel. Ilustra
 ## Pemeriksaan CI lintas lingkungan
 
 Run awal PR menemukan race pada tes tema: HTML dibaca sebelum preferensi tema tersimpan dipulihkan setelah navigasi. Tes kini menunggu atribut tema sesuai keadaan sebelumnya sebelum menekan tombol; seluruh 60 pemeriksaan geometri tetap dijalankan. Job container menambahkan smoke test runtime PostgreSQL terisolasi melalui `scripts/check-container.sh`. Status terbaru tersedia pada PR #1 dan tab Actions.
+
+## Pembaruan seluruh preview - 3 Desember 2026
+
+Semua 74 PNG yang sebelumnya ada di `docs/previews` diambil ulang dari build aplikasi. Galeri sekarang berisi **119 screenshot**: halaman utama Clear/Tinted, autentikasi, kedua langkah daftar, nota, modal, analisis historis, sidebar dan cekungan status. Halaman utama dan autentikasi mencakup 320/390/834/1440px; preview tablet Tinted yang tertinggal sudah diganti. Tidak ada PNG lama yang tersisa menurut pemeriksaan waktu capture. Manifest menyimpan checksum setiap gambar, dimensinya, waktu capture dan checksum sumber aplikasi.
+
+Suite penuh pada fixture lokal lulus: 36 state Clear + 36 Tinted + 20 autentikasi = **92 state**, 60 geometri cekungan, 8 sidebar, 4 ukuran pengaitan akun, alur bisnis dan PWA. Nol error runtime, overflow atau temuan aksesibilitas pada pemindaian yang dijalankan. Uji 100 sesi/100 SSE/500 pembacaan API kembali seluruhnya HTTP 200; p50 3104 ms, p95 4514 ms pada pengulangan ini. Batas workload tetap sama seperti penjelasan di atas.
+
+Buka `docs/previews/index.html` untuk pencarian berdasarkan halaman, tema dan ukuran. Semua identitas berasal dari fixture sintetis. Jalankan `npm run test:e2e -- --full-ui`, kemudian `python scripts/gallery.py` untuk memperbarui galeri; jangan memakai database operasional untuk menghasilkan bukti publik. CI juga mengunggah galeri sebagai artifact `ui-previews`.

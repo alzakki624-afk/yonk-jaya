@@ -42,6 +42,6 @@ Sediakan tabel: tanggal/peserta, tugas, waktu penyelesaian, berhasil/tidak, kesa
 
 ## Sidebar pesan dan privasi montir
 
-Klik ikon gelembung pesan di kanan navbar (pemilik/kasir). Sidebar muncul dari kanan desktop dan memenuhi layar ponsel. Coba ?Barang apa yang perlu direstok??; label menjelaskan apakah jawaban berasal dari aturan atau layanan AI. Pertanyaan di luar urusan bengkel mendapat penjelasan batas konteks. Saat gagal jaringan, pertanyaan dipertahankan untuk dicoba lagi. Escape/tombol tutup mengembalikan fokus ke pemicu. Percakapan tidak disimpan setelah panel ditutup.
+Klik ikon gelembung pesan di kanan navbar (pemilik/kasir). Sidebar muncul dari kanan desktop dan memenuhi layar ponsel. Coba “Barang apa yang perlu direstok?”; label menjelaskan apakah jawaban berasal dari aturan atau layanan AI. Pertanyaan di luar urusan bengkel mendapat penjelasan batas konteks. Saat gagal jaringan, pertanyaan dipertahankan untuk dicoba lagi. Escape/tombol tutup mengembalikan fokus ke pemicu. Percakapan tidak disimpan setelah panel ditutup.
 
 Di Pengaturan pemilik, pilih profil montir pada akun staf lalu setujui/simpan hubungan. Masuk dengan akun montir tersebut: hanya pekerjaan dan ongkos profilnya yang tampil; akun yang belum dihubungkan mendapatkan daftar kosong. Kasir tetap mengelola nota bengkel bersama sesuai hak tugasnya.

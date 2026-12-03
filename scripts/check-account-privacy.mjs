@@ -78,11 +78,10 @@ try {
       .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
       .analyze();
     assert.equal(axe.violations.length, 0);
-    if (width !== 320)
-      await page.screenshot({
-        path: `docs/previews/pengaturan-${width}.png`,
-        fullPage: true,
-      });
+    await page.screenshot({
+      path: `docs/previews/pengaturan-${width}.png`,
+      fullPage: true,
+    });
     report.push({ width, overflow, violations: axe.violations.length });
   }
   await page

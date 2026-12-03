@@ -68,7 +68,7 @@ try {
       }));
       const slug = route.replace(/[^a-z0-9]+/gi, "-");
       // Profile screenshots are captured by the isolated fixture runner.
-      if (width !== 320 && route !== "pengaturan")
+      if (route !== "pengaturan")
         await page.screenshot({
           path: `docs/previews/${slug}-${width}.png`,
           fullPage: true,

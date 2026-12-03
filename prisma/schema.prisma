@@ -44,6 +44,8 @@ model User {
   passwordHash String
   role         Role            @default(CASHIER)
   status       UserStatus      @default(PENDING)
+  mechanicId   String?         @unique
+  mechanic     Mechanic?       @relation(fields: [mechanicId], references: [id], onDelete: SetNull)
   createdAt    DateTime        @default(now())
   sessions     Session[]
   resets       PasswordReset[]
@@ -72,6 +74,8 @@ model LoginAttempt {
   key       String   @id
   count     Int      @default(0)
   expiresAt DateTime
+
+  @@index([expiresAt])
 }
 
 model Product {
@@ -164,6 +168,7 @@ model Mechanic {
   createdAt    DateTime      @default(now())
   lines        SaleLine[]
   wages        WagePayment[]
+  account      User?
 }
 
 model WagePayment {

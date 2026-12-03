@@ -342,8 +342,8 @@
           "",
           "top-label",
           "top-label",
-          "top-label",
-          "top-label",
+          "",
+          "",
           "",
           "",
           "",
@@ -520,8 +520,8 @@
           "top-label",
           "top-label",
           "top-label",
-          "top-label",
-          "top-label",
+          "",
+          "",
           "",
           "",
           ""
@@ -536,20 +536,7 @@
       "overflow": {
         "viewport": 320,
         "width": 320,
-        "offenders": [
-          "data-table",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          ""
-        ]
+        "offenders": []
       },
       "violations": [],
       "accessibilityScanned": false

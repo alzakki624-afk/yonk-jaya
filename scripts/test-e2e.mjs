@@ -1,7 +1,8 @@
 import "dotenv/config";
 import { Client } from "pg";
 import { spawn, spawnSync } from "node:child_process";
-import { cp } from "node:fs/promises";
+import { cp, mkdir } from "node:fs/promises";
+import { openSync, closeSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 
 const target = new URL(process.env.DATABASE_URL);
@@ -52,10 +53,13 @@ await cp(".next/static", ".next/standalone/.next/static", {
   recursive: true,
   force: false,
 });
+await mkdir(".work/qa", { recursive: true });
+const log = openSync(".work/qa/fixture-server.log", "w");
 const server = spawn(process.execPath, [".next/standalone/server.js"], {
   env,
-  stdio: "ignore",
+  stdio: ["ignore", log, log],
 });
+closeSync(log);
 try {
   let ready = false;
   for (let attempt = 0; attempt < 30; attempt++) {
@@ -68,17 +72,33 @@ try {
     await new Promise((resolve) => setTimeout(resolve, 500));
   }
   if (!ready) throw new Error("UI test server unavailable");
-  run(["scripts/check-flows.mjs"]);
-  run(["scripts/check-secondary-flows.mjs"]);
-  run(["scripts/check-design-revision.mjs"]);
-  if (process.argv.includes("--full-ui")) {
-    for (const script of [
-      "check-ui",
-      "check-auth-ui",
-      "check-theme-ui",
-      "check-runtime",
-    ])
-      run([`scripts/${script}.mjs`]);
+  if (process.argv.includes("--accounts-only")) {
+    run(["scripts/check-account-privacy.mjs"]);
+    process.exitCode = 0;
+  } else {
+    const securityOnly = process.argv.includes("--security-only");
+    if (!process.argv.includes("--panels-only") && !securityOnly) {
+      run(["scripts/check-flows.mjs"]);
+      run(["scripts/check-secondary-flows.mjs"]);
+      run(["scripts/check-design-revision.mjs"]);
+    }
+    if (!securityOnly) {
+      run(["scripts/check-status-notch.mjs"]);
+      run(["scripts/check-message-sidebar.mjs"]);
+    }
+    if (!process.argv.includes("--panels-only"))
+      run(["scripts/check-security-load.mjs"]);
+    if (!process.argv.includes("--panels-only"))
+      run(["scripts/check-account-privacy.mjs"]);
+    if (process.argv.includes("--full-ui")) {
+      for (const script of [
+        "check-ui",
+        "check-auth-ui",
+        "check-theme-ui",
+        "check-runtime",
+      ])
+        run([`scripts/${script}.mjs`]);
+    }
   }
 } finally {
   server.kill("SIGTERM");

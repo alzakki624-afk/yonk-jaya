@@ -2,9 +2,9 @@
   "name": "yonk-jaya",
   "version": "1.0.0",
   "private": true,
-  "description": "YONK JAYA — MVP manajemen Bengkel Terus Jaya Motor, A26-CS049",
+  "description": "YONK JAYA \u00e2\u20ac\u201d MVP manajemen Bengkel Terus Jaya Motor, A26-CS049",
   "scripts": {
-    "dev": "next dev --hostname 127.0.0.1",
+    "dev": "next dev --webpack --hostname 127.0.0.1",
     "build": "prisma generate && next build",
     "start": "node scripts/start.mjs",
     "typecheck": "next typegen && tsc --noEmit",
@@ -20,7 +20,8 @@
     "test:integration": "node scripts/test-integration.mjs",
     "test:ui": "node scripts/check-ui.mjs",
     "test:e2e": "node scripts/test-e2e.mjs",
-    "check": "npm run typecheck && npm run lint && npm test"
+    "check": "npm run typecheck && npm run lint && npm test && npm run check:secrets",
+    "check:secrets": "node scripts/check-secrets.mjs"
   },
   "dependencies": {
     "@fontsource-variable/plus-jakarta-sans": "5.3.0",

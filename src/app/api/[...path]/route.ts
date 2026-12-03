@@ -14,7 +14,13 @@ import {
   randomToken,
   verifyPassword,
 } from "@/lib/password";
-import { loginSchema, registerSchema, dateSchema } from "@/lib/schemas";
+import {
+  loginSchema,
+  registerSchema,
+  dateSchema,
+  newPasswordSchema,
+} from "@/lib/schemas";
+import { acquireRequest } from "@/lib/capacity";
 import { AppError } from "@/lib/errors";
 import { sendReset } from "@/lib/mail";
 import * as service from "@/lib/services";
@@ -26,6 +32,12 @@ export const dynamic = "force-dynamic";
 type Context = { params: Promise<{ path: string[] }> };
 
 async function handle(req: NextRequest, context: Context) {
+  const release = acquireRequest();
+  if (!release)
+    return json(
+      { error: "Server sedang sibuk. Tunggu sebentar lalu coba lagi." },
+      503,
+    );
   try {
     const path = (await context.params).path;
     const route = path.join("/");
@@ -143,7 +155,7 @@ async function handle(req: NextRequest, context: Context) {
       const { token, password } = z
         .object({
           token: z.string().min(32).max(128),
-          password: z.string().min(12).max(128),
+          password: newPasswordSchema,
         })
         .parse(body);
       await rateLimit("reset-use", "global", 30);
@@ -173,9 +185,14 @@ async function handle(req: NextRequest, context: Context) {
       return json({ ok: true });
     }
     const user = await requireUser();
+    await rateLimit(
+      method === "GET" ? "api-read" : "api-write",
+      user.id,
+      method === "GET" ? 900 : 180,
+    );
     if (method === "GET" && route === "session") return json(user);
     if (method === "GET" && route === "snapshot")
-      return json(await service.snapshot(user.role));
+      return json(await service.snapshot(user.role, user.id));
     if (method === "GET" && route === "analytics") {
       await requireUser(["OWNER", "CASHIER"]);
       const q = req.nextUrl.searchParams;
@@ -202,7 +219,7 @@ async function handle(req: NextRequest, context: Context) {
     }
     if (path[0] === "users") {
       await requireUser(["OWNER"]);
-      if (method === "GET")
+      if (method === "GET" && path.length === 1)
         return json(
           await db.user.findMany({
             select: {
@@ -211,17 +228,20 @@ async function handle(req: NextRequest, context: Context) {
               email: true,
               role: true,
               status: true,
+              mechanicId: true,
               createdAt: true,
             },
             orderBy: { createdAt: "desc" },
           }),
         );
-      if (method === "PATCH" && path[1]) {
+      if (method === "PATCH" && path.length === 2) {
         const data = z
           .object({
             status: z.enum(["ACTIVE", "DISABLED"]),
             role: z.enum(["CASHIER", "MECHANIC"]),
+            mechanicId: z.string().min(1).max(100).nullable().optional(),
           })
+          .strict()
           .parse(body);
         const target = await db.user.findUnique({ where: { id: path[1] } });
         if (!target || target.role === "OWNER" || target.id === user.id)
@@ -229,7 +249,23 @@ async function handle(req: NextRequest, context: Context) {
             "Akun pemilik tidak dapat diubah lewat formulir ini.",
           );
         await service.transaction(async (tx) => {
-          await tx.user.update({ where: { id: target.id }, data });
+          const mechanicId =
+            data.role === "MECHANIC"
+              ? data.mechanicId === undefined
+                ? target.mechanicId
+                : data.mechanicId
+              : null;
+          if (
+            mechanicId &&
+            !(await tx.mechanic.findFirst({
+              where: { id: mechanicId, active: true },
+            }))
+          )
+            throw new AppError("Profil montir tidak ditemukan.", 404);
+          await tx.user.update({
+            where: { id: target.id },
+            data: { ...data, mechanicId },
+          });
           await tx.session.deleteMany({ where: { userId: target.id } });
           await tx.auditLog.create({
             data: {
@@ -258,8 +294,9 @@ async function handle(req: NextRequest, context: Context) {
         .object({
           name: z.string().trim().min(2).max(80),
           currentPassword: z.string().min(1).max(128),
-          password: z.string().min(12).max(128).optional(),
+          password: newPasswordSchema.optional(),
         })
+        .strict()
         .parse(body);
       const account = await db.user.findUniqueOrThrow({
         where: { id: user.id },
@@ -457,7 +494,26 @@ async function handle(req: NextRequest, context: Context) {
       );
     if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2025")
       return json({ error: "Data tidak ditemukan. Muat ulang halaman." }, 404);
-    console.error("API failure", e instanceof Error ? e.name : "UnknownError");
+    if (
+      e instanceof Prisma.PrismaClientKnownRequestError &&
+      ["P1001", "P1002", "P1008", "P1017", "P2024", "P2028"].includes(e.code)
+    ) {
+      console.error("API temporarily unavailable", e.code);
+      return json(
+        {
+          error:
+            "Server sedang sibuk atau koneksi database terputus. Tunggu sebentar lalu coba lagi.",
+        },
+        503,
+      );
+    }
+    console.error(
+      "API failure",
+      e instanceof Error ? e.name : "UnknownError",
+      e instanceof Prisma.PrismaClientKnownRequestError
+        ? e.code
+        : "UNCLASSIFIED",
+    );
     return json(
       {
         error:
@@ -465,12 +521,21 @@ async function handle(req: NextRequest, context: Context) {
       },
       500,
     );
+  } finally {
+    release();
   }
 }
 function json(data: unknown, status = 200) {
   return NextResponse.json(data, {
     status,
-    headers: { "Cache-Control": "no-store" },
+    headers: {
+      "Cache-Control": "no-store",
+      ...(status === 429
+        ? { "Retry-After": "900" }
+        : status === 503
+          ? { "Retry-After": "5" }
+          : {}),
+    },
   });
 }
 export { handle as GET, handle as POST, handle as PATCH, handle as DELETE };

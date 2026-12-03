@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { useWorkshop } from "./workshop";
 import { Kpi, Badge, Button, Empty, Field, Modal } from "./ui";
+import { NotchedPanel } from "./notched-panel";
 import { money, number } from "@/lib/format";
 import { stockState } from "@/lib/business";
 export function Inventory() {
@@ -153,7 +154,7 @@ export function Inventory() {
           <SlidersHorizontal size={17} />
         </button>
       </div>
-      <section className="ink-panel workspace-panel notched-panel">
+      <NotchedPanel>
         <div className="panel-topline">
           <h2>
             Daftar sparepart{" "}
@@ -357,7 +358,7 @@ export function Inventory() {
             />
           </div>
         )}
-      </section>
+      </NotchedPanel>
       {filters && (
         <Modal
           title="Filter lanjutan"

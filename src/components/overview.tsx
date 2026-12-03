@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { useWorkshop } from "./workshop";
 import { Kpi, Badge, Button, Empty } from "./ui";
+import { NotchedPanel } from "./notched-panel";
 import {
   money,
   compact,
@@ -230,7 +231,7 @@ export function InvoiceList({ dashboard = false }: { dashboard?: boolean }) {
           Reset filter
         </Button>
       </div>
-      <section className="ink-panel workspace-panel notched-panel">
+      <NotchedPanel>
         <div className="panel-topline">
           <h2>
             {dashboard ? "Aktivitas bengkel" : "Daftar nota"}{" "}
@@ -496,7 +497,7 @@ export function InvoiceList({ dashboard = false }: { dashboard?: boolean }) {
             />
           </div>
         )}
-      </section>
+      </NotchedPanel>
       {data.sales.length === 500 && (
         <p className="data-note">
           Menampilkan 500 nota terbaru. Analisis dan rekap kas tetap dihitung

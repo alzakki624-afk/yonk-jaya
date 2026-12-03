@@ -6,7 +6,7 @@ import type { Role } from "@/generated/prisma/client";
 export const SESSION_COOKIE = "yonk_session";
 export async function currentUser() {
   const raw = (await cookies()).get(SESSION_COOKIE)?.value;
-  if (!raw) return null;
+  if (!raw || !/^[a-f0-9]{64}$/.test(raw)) return null;
   const session = await db.session.findUnique({
     where: { id: hashToken(raw) },
     include: { user: true },

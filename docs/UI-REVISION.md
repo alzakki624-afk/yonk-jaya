@@ -6,7 +6,7 @@ Sumber utama bentuk komponen adalah `Referensi Design Dashboard/Design Dashboard
 
 Navbar, tombol aksi, filter status dan bar navigasi ponsel memakai radius kapsul; tombol ikon berbentuk lingkaran. Panah pada judul enam modul utama dihapus sesuai keputusan pengguna. Tombol kembali ke daftar di dalam detail tetap tersedia.
 
-Panel nota mempunyai ceruk transparan di tepi atas untuk kapsul status, seperti referensi. Ceruk dibuat melalui mask pada lapisan latar panel; isi tetap berada dalam alur grid normal. Pada ponsel judul panel pindah ke bawah kapsul agar label tidak bertabrakan.
+Panel nota mempunyai ceruk transparan di tepi atas untuk kapsul status, seperti referensi. Sejak koreksi 2 Desember, `NotchedPanel` mengukur dimensi kapsul nyata melalui `ResizeObserver`: radius cekungan = setengah tinggi kapsul + jarak 6px. Dua pusat lengkung sama dengan pusat ujung kapsul, dan ukuran mask tidak lagi diregangkan ke lebar tetap. Border kapsul ikut dihitung. Isi berada dalam grid normal tanpa offset negatif. Di bawah 1024px judul panel pindah ke baris bawah; pada stok 320px angka ditaruh di bawah label agar hitungan lebih panjang tetap muat.
 
 Kartu utama memakai radius 28px; panel ruang kerja 32px desktop dan 28px ponsel. Untuk permukaan anak, jarak `d` dihitung dari tepi terluar, termasuk border:
 
@@ -23,7 +23,7 @@ Contoh panel desktop: R=32, padding=22, border=1 menghasilkan d=23 dan radius an
 
 ## Kaca, warna dan gerak
 
-- Clear: putih dengan alpha 0,44; Tinted: `rgb(39 36 74 / 0,56)`; kartu menggunakan blur 64px dengan saturasi 125%.
+- Clear: putih dengan alpha 0,28; Tinted: `rgb(24 31 65 / 0,40)`; kartu menggunakan blur 64px dengan saturasi 125%. Latar biru, aqua dan violet dengan bidang diagonal serta pantulan tepi membuat warna terlihat menembus kaca, mengikuti contoh terbaru pengguna.
 - Panel navy memiliki lapisan kaca gelap dan blur 64px. Detail violet lebih pekat agar isi transaksi terbaca. Teks, tooltip, grid dan seri chart mengikuti palet masing-masing tema.
 - Transparansi tidak diterapkan merata pada area input/tooltip/nota. Latar di belakang kaca ikut memengaruhi kontras sehingga area tugas tetap mempunyai lapisan penyangga.
 - Motion singkat, fokus keyboard terlihat, dan `prefers-reduced-motion` dihormati. Preferensi mengurangi transparansi mengganti kartu dengan permukaan opak dan menonaktifkan blur.
@@ -52,8 +52,14 @@ Sumbu grafik garis menyesuaikan rentang pengamatan dengan ruang 15% di ujungnya,
 
 ## Modal dan pemeriksaan
 
+Tombol pesan di navbar membuka **Asisten bengkel** sebagai dialog samping kanan (lebar maksimal 460px). Pada layar sampai 600px dialog mengisi layar, memakai tinggi dinamis dan safe-area. Percakapan bergulir di tengah; kolom pesan tetap di bawah. Pada viewport pendek bagian pengantar disederhanakan agar tombol kirim tetap terjangkau. Tombol notifikasi juga membuka panel samping. Escape/tombol tutup mengembalikan fokus ke tombol pembuka; halaman di belakang dialog tidak dapat dioperasikan.
+
+Pesan merupakan percakapan dengan asisten otomatis, bukan chat dengan staf atau layanan manusia. Mode aturan/AI/di luar konteks ditampilkan. Jawaban dibaca dari API yang memeriksa sesi/peran dan batas permintaan; tidak mengubah transaksi. Saat gagal, pertanyaan dipertahankan untuk dicoba lagi. Percakapan berakhir ketika panel ditutup. Kontrol blur dan transparansi tetap mengikuti preferensi OS.
+
 Judul serta tombol tutup berada di luar area gulir. Isi modal tetap dapat digulir dengan sentuhan, roda mouse dan fokus keyboard; hanya visual scrollbar yang disembunyikan. Footer aksi tetap mudah dicapai. Menghilangkan scrollbar memerlukan mekanisme gulir alternatif yang berfungsi, sebagaimana dijelaskan pada [MDN scrollbar-width](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/scrollbar-width).
 
 `scripts/check-design-revision.mjs` memeriksa enam judul, bentuk tombol dan radius panel yang dirender, filter pada 1440/834/390/320px, modal panjang pada 320px, serta arsip enam KPI/delapan visual dalam kedua tema. Hasil akhir dan batas lingkungan ada pada `QA.md`.
+
+Koreksi 2 Desember menambahkan `scripts/check-status-notch.mjs`: selain overflow halaman, tes membaca path mask yang sebenarnya lalu memeriksa kedua sisi lengkung terhadap pusat kapsul, jarak bawah, irisan dengan judul, ruang konten, batas tombol, perubahan badge tiga digit dan keyboard. `scripts/check-message-sidebar.mjs` memeriksa posisi sidebar, percakapan API, label sumber, fokus kembali, error/retry, aksesibilitas dan viewport pendek. Mode `npm run test:e2e -- --panels-only --full-ui` menjalankan tes panel serta seluruh audit visual pada fixture terpisah tanpa mengulang skenario transaksi.
 
 Git sudah terinisialisasi. Revisi dikerjakan pada branch `fix/rounded-glass-ui`; tidak perlu menghapus `.git`, menjalankan ulang seed, atau membuat ulang database. Untuk mencoba perubahan di komputer ini cukup jalankan PostgreSQL lokal dan `npm run dev`. Panduan GitHub tetap pada `GITHUB.md`.

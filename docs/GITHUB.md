@@ -29,7 +29,7 @@ Pastikan `.env`, `Dokumen Capstone`, `.work`, `artifacts`, `node_modules`, `.nex
 3. Setelah repository dibuat, salin URL HTTPS lalu jalankan (ganti `USERNAME`):
 
 ```powershell
-git remote add origin https://github.com/USERNAME/yonk-jaya.git
+git remote add origin https://github.com/alzakki624-afk/yonk-jaya.git
 git push -u origin main
 ```
 
@@ -42,11 +42,11 @@ gh auth login
 gh repo create yonk-jaya --private --source=. --remote=origin --push
 ```
 
-GitHub CLI belum tersedia saat pengerjaan lokal ini. Tidak ada remote yang dibuat atau kode yang dikirim ke akun eksternal secara otomatis.
+GitHub CLI belum tersedia saat pengerjaan lokal ini. Remote origin sudah disetel ke https://github.com/alzakki624-afk/yonk-jaya.git pada 2 Desember 2026. Pemeriksaan akses ditolak karena autentikasi GitHub belum tersedia; belum ada push yang berhasil.
 
-## Mengirim revisi radius dan glass dari folder kerja ini
+## Mengirim revisi UI, realtime dan keamanan dari folder kerja ini
 
-Repository lokal sudah ada, dan revisi berada pada branch `fix/rounded-glass-ui`. Jangan menjalankan `git init` ulang atau menghapus `.git`. Setelah memasang remote di atas, kirim kedua branch lalu buka Pull Request:
+Repository lokal sudah ada, dan revisi berada pada branch `fix/rounded-glass-ui`. Jangan menjalankan `git init` ulang atau menghapus `.git`. Setelah autentikasi GitHub tersedia, kirim kedua branch lalu buka Pull Request:
 
 ```powershell
 git status
@@ -76,3 +76,19 @@ Buka Pull Request ke `main`. Reviewer memeriksa UI/data/migrasi, CI wajib lulus,
 ## Rahasia deployment
 
 `.env` tetap lokal. GitHub Actions menggunakan Secrets/Environment, bukan nilai di YAML atau README. Build GHCR memakai `GITHUB_TOKEN` dengan `packages: write`. Deployment VPS dilakukan dengan konfigurasi pada DEPLOYMENT.md; penyediaan VPS/domain, SSH key dan persetujuan environment dilakukan pemilik repository.
+
+## Pemeriksaan sebelum push revisi ini
+
+Remote sudah terpasang pada folder kerja asli: jangan jalankan remote add lagi. Gunakan integrasi GitHub yang terhubung atau Git Credential Manager saat `git push` meminta login browser. Jangan masukkan password/token ke README, URL remote, atau percakapan.
+
+```powershell
+npm run check:secrets
+git remote -v
+git fetch origin
+git log --oneline --all -8
+# Jika repository tujuan kosong:
+git push -u origin main
+git push -u origin fix/rounded-glass-ui
+```
+
+Jika tujuan sudah berisi commit, periksa riwayat dan integrasikan lewat branch/PR; jangan memakai force push. Dokumen asli UMKM dan ZIP lengkap tetap lokal/private. Baca [DEPLOYMENT.md](DEPLOYMENT.md) untuk konfigurasi job deploy yang baru berjalan setelah environment production diisi.

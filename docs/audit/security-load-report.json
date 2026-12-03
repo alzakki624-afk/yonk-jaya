@@ -1,0 +1,32 @@
+{
+  "groups": [
+    "runtime SQL role can read application tables but cannot migrate, create tables or truncate",
+    "exact-password, malformed session, weak registration and brute-force rejection",
+    "object access isolation: two linked mechanics, unlinked deny, own profile and protected modules",
+    "100 authenticated clients / 500 API reads / 100 SSE streams share one LISTEN connection",
+    "realtime session revocation and batched heartbeat"
+  ],
+  "load": {
+    "concurrentUsers": 100,
+    "openSse": 100,
+    "requests": 500,
+    "statuses": {
+      "200": 500
+    },
+    "p50Ms": 3842,
+    "p95Ms": 4793,
+    "elapsedMs": 19246,
+    "postgresConnections": [
+      {
+        "application_name": "yonk-api",
+        "count": 10
+      },
+      {
+        "application_name": "yonk-realtime",
+        "count": 1
+      }
+    ],
+    "note": "Local Windows production build; seeded small dataset; not a claim about VPS capacity or sustained global traffic."
+  },
+  "errors": []
+}

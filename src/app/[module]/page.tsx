@@ -31,7 +31,7 @@ export default async function ModulePage({
   )
     redirect("/stok");
   const data = JSON.parse(
-    JSON.stringify(await snapshot(user.role)),
+    JSON.stringify(await snapshot(user.role, user.id)),
   ) as Snapshot;
   return (
     <Workshop

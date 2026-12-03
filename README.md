@@ -32,7 +32,7 @@ Untuk ZIP/komputer baru, ikuti [SETUP](docs/SETUP.md): buat `.env`, isi koneksi 
 | Montir        | Daftar/pekerjaan/ongkos, minimum hari sepi Rp35.000, bonus, pembayaran satu kali per hari, riwayat                                                    |
 | Keuangan      | Pemasukan/pengeluaran, rekap harian/bulanan/tahunan, filter/rentang tanggal, buku kas/paginasi, CSV, tutup kas                                        |
 | Analisis      | **6 KPI + 8 visualisasi termasuk Key Insight**, filter, data operasional langsung, arsip DS, rekomendasi minimum stok, bundling, tautan Looker Studio |
-| Utilitas      | Tema Clear/Tinted, navigasi mobile, formulir/modal, empty/loading/error states, panduan, log audit, asisten dengan fallback berlabel                  |
+| Utilitas      | Tema Clear/Tinted, navigasi mobile, formulir/modal, empty/loading/error states, panduan, log audit, sidebar pesan asisten dengan fallback berlabel    |
 
 Analisis operasional adalah pilihan awal. PostgreSQL `LISTEN/NOTIFY` memicu pembaruan SSE setelah commit, dengan pemeriksaan cadangan setiap 30 detik dan saat tab kembali aktif. Semua data dibaca kembali melalui API yang memeriksa sesi/peran. Data historis DS tetap terpisah, berlabel sintetis, dan tidak berubah ketika transaksi demo dibuat.
 
@@ -64,6 +64,7 @@ npm run start
 npm run test:ui
 npm run test:e2e
 npm run test:e2e -- --full-ui
+npm run test:e2e -- --panels-only --full-ui
 node scripts/check-auth-ui.mjs
 node scripts/check-theme-ui.mjs
 npm run package
@@ -96,8 +97,14 @@ artifacts/               ZIP hasil pengemasan
 
 Ini MVP demonstrasi, sesuai batasan Use Case. Integrasi payment gateway, offline-first/sinkronisasi, perangkat printer khusus, dan akuntansi perusahaan bukan cakupan MVP. Transfer/QRIS adalah metode **pencatatan** pembayaran, bukan konfirmasi bank otomatis.
 
-Model ML/GenAI terlatih, evaluasi model, SMTP produksi, domain/VPS dan repository GitHub remote memerlukan artefak/akses tim. Aplikasi sudah menyediakan titik integrasi AE; rekomendasi saat ini dinyatakan sebagai aturan stok dan asosiasi pembelian, bukan model terlatih.
+Model ML/GenAI terlatih, evaluasi model, SMTP produksi, domain/VPS dan autentikasi GitHub memerlukan artefak/akses tim. Aplikasi sudah menyediakan titik integrasi AE; rekomendasi saat ini dinyatakan sebagai aturan stok dan asosiasi pembelian, bukan model terlatih.
 
 Semua sumber yang tersedia telah diinventarisasi dan dibaca/diekstrak sesuai format. Ada nama berkas yang disebut tetapi tidak tersedia, termasuk ZIP avatar/kunci pas Jayatrack. URL aset Google pada HTML mengembalikan halaman login. Ilustrasi kini menggunakan `public/hero-dashboard.png` dari pengguna; avatar memakai inisial; bukan klaim identik pixel dengan aset yang tidak tersedia. Rincian pada [UI-UX](docs/UI-UX.md).
 
 Informasi internal UMKM tidak boleh dipublikasikan. `.env`, SQL/dokumen asli, database lokal, dan ZIP lengkap tidak masuk Git. Mulai dengan repository **private**; audit data dan persetujuan UMKM sebelum membuka akses publik.
+
+## Revisi 2 Desember 2026
+
+Kaca transparan diperkuat dengan latar biru/aqua, cekungan status mengikuti ukuran kapsul, dan ikon pesan membuka sidebar asisten yang responsif. Akun montir hanya membaca profil yang dihubungkan pemilik lewat Pengaturan. SSE berbagi satu koneksi LISTEN per proses; API memiliki pembatas frekuensi/beban, pemeriksaan secret dan readiness deployment.
+
+Remote lokal sudah mengarah ke `https://github.com/alzakki624-afk/yonk-jaya.git`; push menunggu autentikasi akun. Panduan Git ada di [GITHUB](docs/GITHUB.md), kontrol akses di [SECURITY](docs/SECURITY.md), dan batas kapasitas/cache/CDN di [SCALING](docs/SCALING.md). Migrasi tambahan bersifat aditif; database lokal dibackup sebelum diterapkan.

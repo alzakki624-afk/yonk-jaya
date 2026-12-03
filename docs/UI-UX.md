@@ -14,8 +14,8 @@ Tablet mengubah KPI menjadi 2×2, navigasi menjadi baris tersendiri, panel bertu
 | ------------- | ----------------------------------------------------------------------------------------- |
 | Font          | Plus Jakarta Sans, disertakan lokal tanpa CDN                                             |
 | Aksen / tinta | Violet `#5643DC`, navy berlapis; chart biru/oranye mengikuti tema                         |
-| Latar         | Ambient violet/biru/pink, kartu putih transparan                                          |
-| Glass         | Blur 64px; Clear alpha 0,44, Tinted 0,56; area tugas memakai lapisan penyangga            |
+| Latar         | Ambient biru/aqua/violet dengan highlight hangat, kartu putih transparan                  |
+| Glass         | Blur 64px; Clear alpha 0,28, Tinted 0,40; area tugas memakai lapisan penyangga            |
 | Radius        | Kartu 28px, panel 32px, anak mengikuti inset; navbar dan tombol full rounded              |
 | Spasi         | Skala 4/8/12/16/24/32/40/48/64; gutter desktop 32 dan mobile 16                           |
 | Ikon          | Satu keluarga Lucide, ikon bersama label / accessible name                                |

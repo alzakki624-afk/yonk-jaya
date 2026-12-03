@@ -5,13 +5,13 @@
   --color-accent: #5b4ef5;
 }
 :root {
-  --canvas: #eef0fb;
-  --canvas-end: #f6f1ff;
+  --canvas: #dfeafa;
+  --canvas-end: #eeeafa;
   --text: #171a35;
-  --muted: #515c76;
-  --glass: rgba(255, 255, 255, 0.44);
+  --muted: #425572;
+  --glass: rgba(255, 255, 255, 0.28);
   --glass-solid: #f9f9ff;
-  --border: rgba(255, 255, 255, 0.86);
+  --border: rgba(255, 255, 255, 0.66);
   --line: #dddfee;
   --accent: #5643dc;
   --accent-soft: #efedff;
@@ -42,6 +42,7 @@ body {
   font-size: 14px;
   line-height: 1.55;
   min-height: 100vh;
+  isolation: isolate;
   font-variant-numeric: tabular-nums;
 }
 body:before {
@@ -50,10 +51,17 @@ body:before {
   inset: 0;
   pointer-events: none;
   background:
-    radial-gradient(ellipse at 10% 20%, #a5a2ff2e, transparent 35%),
-    radial-gradient(ellipse at 85% 10%, #a4e6ff33, transparent 30%),
-    radial-gradient(ellipse at 90% 80%, #ffc6e638, transparent 40%),
-    radial-gradient(ellipse at 40% 90%, #bcadff29, transparent 40%);
+    radial-gradient(ellipse at 6% 12%, #fff6d9b8, transparent 42%),
+    radial-gradient(ellipse at 86% 18%, #71d5e075, transparent 43%),
+    radial-gradient(ellipse at 10% 90%, #8c90eb55, transparent 50%),
+    linear-gradient(
+      145deg,
+      transparent 25%,
+      #a1b9f35e 40%,
+      #72b7dc4a 49%,
+      #d8e5ff22 59%,
+      transparent 75%
+    );
   z-index: -1;
 }
 button,
@@ -227,7 +235,13 @@ label {
   inset: 0;
   pointer-events: none;
   border-radius: inherit;
-  background: linear-gradient(115deg, #ffffff20, transparent 40%);
+  background: linear-gradient(
+    125deg,
+    #ffffff42,
+    transparent 38%,
+    #ffffff08 78%,
+    #ffffff20
+  );
 }
 .ink-panel {
   background: linear-gradient(145deg, #20213de8, #10132ef5);
@@ -2132,9 +2146,9 @@ label {
   --chart-blue: #a7b2ff;
   --chart-orange: #f4a078;
   --chart-grid: #c0c6e026;
-  --glass: rgba(39, 36, 74, 0.56);
+  --glass: rgba(24, 31, 65, 0.4);
   --glass-solid: #211c43;
-  --border: #6e62a43b;
+  --border: #b3c9ff3b;
   --line: #4a416a;
   --accent: #9686ff;
   --accent-soft: #382d67;
@@ -2147,6 +2161,18 @@ label {
   box-shadow:
     var(--shadow),
     inset 0 1px 0 #ffffff12;
+}
+[data-theme="tinted"] body:before {
+  background:
+    radial-gradient(ellipse at 80% 12%, #146f9166, transparent 44%),
+    radial-gradient(ellipse at 8% 85%, #635ac15c, transparent 50%),
+    linear-gradient(
+      145deg,
+      transparent 27%,
+      #32579740 44%,
+      #5c539d30 57%,
+      transparent 75%
+    );
 }
 [data-theme="tinted"] .button.primary,
 [data-theme="tinted"] .tabs > .active,
@@ -3066,13 +3092,14 @@ label {
   background: var(--glass-solid);
   padding-bottom: 4px;
 }
-/* The reference's status capsule sits in a real transparent cutout, so the
-   ambient background remains continuous in both themes. The SVG defines only
-   the small curved cutout; all panel content stays in normal document flow. */
+/* The cutout is measured by NotchedPanel, never stretched to a guessed width.
+   The capsule stays in normal grid flow; its border is included in the inset. */
 .notched-panel {
-  --notch-width: min(360px, calc(100% - 16px));
+  --notch-gap: 6;
+  --notch-cutout: linear-gradient(transparent, transparent);
+  --notch-depth: 1px;
   isolation: isolate;
-  padding-top: 60px;
+  padding-top: 0;
   background: transparent;
   border-color: transparent;
   box-shadow: none;
@@ -3090,40 +3117,40 @@ label {
   backdrop-filter: blur(64px);
   z-index: -1;
   pointer-events: none;
-  mask-image:
-    linear-gradient(#000 0 0),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 440 54' preserveAspectRatio='none'%3E%3Cpath fill='black' d='M0 0H440C414 0 423 52 390 52H50C17 52 26 0 0 0Z'/%3E%3C/svg%3E");
+  mask-image: linear-gradient(#000 0 0), var(--notch-cutout);
   mask-size:
     100% 100%,
-    var(--notch-width) 54px;
+    100% var(--notch-depth);
   mask-position:
     center,
-    center -1px;
+    center top;
   mask-repeat: no-repeat;
   mask-composite: exclude;
-}
-.notched-panel:has([aria-label="Kondisi stok"]) {
-  --notch-width: min(420px, calc(100% - 16px));
 }
 .notched-panel > .panel-topline {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  margin-top: -52px;
-  margin-bottom: 18px;
-  min-height: 48px;
+  column-gap: 24px;
+  margin: 0 0 22px;
+  min-height: 54px;
+}
+.notched-panel > .panel-topline > h2 {
+  min-width: 0;
 }
 .notched-panel > .panel-topline > :last-child:not(.tabs) {
   justify-self: end;
 }
 .notched-panel > .panel-topline .tabs {
-  transform: translateY(-8px);
+  justify-self: center;
+  width: max-content;
   background: var(--glass);
   border-color: var(--border);
   padding: 4px;
   gap: 2px;
-  max-width: 384px;
-  min-height: 48px;
+  max-width: 100%;
+  min-height: 54px;
+  overflow: visible;
 }
 .notched-panel > .panel-topline .tabs button {
   color: var(--text);
@@ -3257,27 +3284,6 @@ label {
     --r-distance: 19;
     --r-native: 16;
   }
-  .notched-panel {
-    padding-top: 60px;
-  }
-  .notched-panel > .panel-topline {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 4px;
-    margin-bottom: 16px;
-  }
-  .notched-panel > .panel-topline .tabs {
-    grid-row: 1;
-    justify-self: center;
-    width: max-content;
-    max-width: 100%;
-  }
-  .notched-panel > .panel-topline > h2 {
-    margin-top: 6px;
-    padding: 0 4px;
-  }
-  .notched-panel > .panel-topline > svg {
-    display: none;
-  }
   .notched-panel > .panel-topline .tabs button {
     padding: 8px 9px;
     gap: 5px;
@@ -3331,6 +3337,218 @@ label {
 .pagination button {
   border-radius: var(--radius-pill);
 }
+.message-trigger {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent-soft) 62%, transparent);
+}
+.modal-content.modal-sidebar {
+  inset: 16px 16px 16px auto;
+  transform: none;
+  width: min(460px, calc(100vw - 32px));
+  height: calc(100dvh - 32px);
+  max-height: none;
+  padding: 24px;
+  border-radius: 28px;
+  background: color-mix(in srgb, var(--glass-solid) 78%, transparent);
+  animation: sidebar-in 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.modal-sidebar .modal-heading {
+  margin-bottom: 20px;
+}
+.modal-sidebar .modal-heading h2 {
+  font-size: 22px;
+}
+.modal-sidebar .modal-body {
+  flex: 1;
+}
+.modal-sidebar .modal-body:has(.assistant-panel) {
+  display: flex;
+  overflow: hidden;
+}
+.assistant-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+}
+.assistant-identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+.assistant-avatar {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.assistant-identity strong,
+.assistant-identity small {
+  display: block;
+}
+.assistant-identity small,
+.chat-disclaimer {
+  color: var(--muted);
+  font-size: 11px;
+}
+.assistant-panel .chat-log {
+  flex: 1;
+  min-height: 80px;
+  max-height: none;
+  margin: 0;
+  padding: 4px;
+  overscroll-behavior: contain;
+}
+.chat-welcome {
+  padding: 22px 12px;
+}
+.chat-welcome h3 {
+  margin-bottom: 12px;
+}
+.chat-welcome p {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.8;
+}
+.chat-welcome small {
+  display: block;
+  margin-top: 18px;
+  font-size: 11px;
+  color: var(--muted);
+}
+.assistant-panel .chat-bubble {
+  flex-shrink: 0;
+  border: 1px solid var(--border);
+  border-radius: 18px 18px 18px 6px;
+  background: var(--glass);
+  margin-right: 18px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.assistant-panel .chat-bubble.user {
+  border-radius: 18px 18px 6px 18px;
+  background: #5546c3;
+  color: white;
+  margin-left: 32px;
+  margin-right: 0;
+}
+.chat-sender {
+  display: block;
+  font-size: 10px;
+  margin-bottom: 7px;
+}
+.chat-pending {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.chat-pending span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.assistant-panel .quick-prompts {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  flex: 0 0 auto;
+  padding: 4px;
+  margin: -4px;
+}
+.assistant-panel .quick-prompts button {
+  flex-shrink: 0;
+  min-height: 44px;
+  border-radius: var(--radius-pill);
+}
+.chat-composer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+.chat-composer input {
+  min-width: 0;
+  flex: 1;
+  border-radius: var(--radius-pill);
+}
+.chat-composer .button {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  flex-shrink: 0;
+}
+.chat-disclaimer {
+  flex: 0 0 auto;
+  line-height: 1.6;
+}
+@keyframes sidebar-in {
+  from {
+    opacity: 0;
+    translate: 24px 0;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@media (max-width: 600px) {
+  .modal-content.modal-sidebar {
+    inset: 0;
+    width: 100%;
+    height: 100dvh;
+    border-radius: 0;
+    padding: max(18px, env(safe-area-inset-top)) 18px
+      max(16px, env(safe-area-inset-bottom));
+  }
+}
+@media (max-width: 420px) {
+  .topbar {
+    flex-wrap: wrap;
+  }
+  .topbar-tools {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+@media (max-height: 600px) {
+  .modal-sidebar .modal-heading {
+    margin-bottom: 12px;
+  }
+  .modal-sidebar .modal-heading p,
+  .assistant-panel .assistant-identity,
+  .assistant-panel .quick-prompts {
+    display: none;
+  }
+  .assistant-panel {
+    gap: 10px;
+  }
+}
+@media (max-width: 1023px) {
+  .notched-panel > .panel-topline {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 16px 12px;
+    margin-bottom: 18px;
+  }
+  .notched-panel > .panel-topline .tabs {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+  .notched-panel > .panel-topline > h2,
+  .notched-panel > .panel-topline > svg {
+    grid-row: 2;
+    margin: 0;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   *,
   *:before,
@@ -3344,6 +3562,12 @@ label {
   .notched-panel > .panel-topline .tabs button {
     padding-inline: 5px;
     gap: 3px;
+  }
+  .notched-panel [aria-label="Kondisi stok"] button {
+    flex-direction: column;
+    justify-content: center;
+    min-width: 64px;
+    padding-block: 6px;
   }
 }
 @media (prefers-reduced-transparency: reduce) {
@@ -3361,6 +3585,9 @@ label {
     background: transparent;
   }
   .modal-content {
+    background: var(--glass-solid);
+  }
+  .modal-content.modal-sidebar {
     background: var(--glass-solid);
   }
   .glass {

@@ -16,7 +16,7 @@ import { dateLabel, timeLabel } from "@/lib/format";
 import type { User } from "@/lib/types";
 export function Settings() {
   const router = useRouter();
-  const { user, notify } = useWorkshop();
+  const { user, data, notify } = useWorkshop();
   const [users, setUsers] = useState<User[]>([]);
   const [logs, setLogs] = useState<
     Array<{
@@ -47,11 +47,19 @@ export function Settings() {
       active = false;
     };
   }, [user.role, version]);
-  async function updateUser(target: User, status: "ACTIVE" | "DISABLED") {
+  async function updateUser(
+    target: User,
+    status: "ACTIVE" | "DISABLED",
+    mechanicId = target.mechanicId ?? null,
+  ) {
     setBusy(true);
     setError("");
     try {
-      await api(`users/${target.id}`, "PATCH", { role: target.role, status });
+      await api(`users/${target.id}`, "PATCH", {
+        role: target.role,
+        status,
+        mechanicId,
+      });
       setVersion((v) => v + 1);
       notify(
         status === "ACTIVE"
@@ -123,12 +131,12 @@ export function Settings() {
             </Field>
             <Field
               label="Kata sandi baru (opsional)"
-              hint="Minimal 12 karakter. Semua sesi akan diakhiri setelah kata sandi berubah."
+              hint="Minimal 15 karakter. Semua sesi akan diakhiri setelah kata sandi berubah."
             >
               <input
                 name="password"
                 type="password"
-                minLength={12}
+                minLength={15}
                 maxLength={128}
                 autoComplete="new-password"
                 placeholder="Kosongkan jika tidak mengubah"
@@ -182,18 +190,61 @@ export function Settings() {
                     </div>
                   </div>
                   {u.role !== "OWNER" && (
-                    <Button
-                      disabled={busy}
-                      variant={u.status === "ACTIVE" ? "secondary" : "primary"}
-                      onClick={() =>
-                        updateUser(
-                          u,
-                          u.status === "ACTIVE" ? "DISABLED" : "ACTIVE",
-                        )
-                      }
-                    >
-                      {u.status === "ACTIVE" ? "Nonaktifkan" : "Setujui akun"}
-                    </Button>
+                    <div className="stack">
+                      {u.role === "MECHANIC" && (
+                        <Field
+                          label={`Profil montir untuk ${u.name}`}
+                          hint="Montir hanya dapat membaca pekerjaan dan ongkos profil yang dihubungkan."
+                        >
+                          <select
+                            aria-label={`Profil montir untuk ${u.name}`}
+                            value={u.mechanicId ?? ""}
+                            disabled={busy}
+                            onChange={(e) =>
+                              setUsers((previous) =>
+                                previous.map((item) =>
+                                  item.id === u.id
+                                    ? {
+                                        ...item,
+                                        mechanicId: e.target.value || null,
+                                      }
+                                    : item,
+                                ),
+                              )
+                            }
+                          >
+                            <option value="">Belum dihubungkan</option>
+                            {data.mechanics.map((mechanic) => (
+                              <option key={mechanic.id} value={mechanic.id}>
+                                {mechanic.name}
+                              </option>
+                            ))}
+                          </select>
+                        </Field>
+                      )}
+                      {u.role === "MECHANIC" && u.status === "ACTIVE" && (
+                        <Button
+                          disabled={busy}
+                          onClick={() => updateUser(u, "ACTIVE")}
+                        >
+                          Simpan hubungan profil
+                        </Button>
+                      )}
+                      <Button
+                        disabled={busy}
+                        variant={
+                          u.status === "ACTIVE" ? "secondary" : "primary"
+                        }
+                        onClick={() =>
+                          updateUser(
+                            u,
+                            u.status === "ACTIVE" ? "DISABLED" : "ACTIVE",
+                          )
+                        }
+                      >
+                        {u.status === "ACTIVE" ? "Nonaktifkan" : "Setujui akun"}
+                      </Button>
+                    </div>
                   )}
                 </div>
               ))}

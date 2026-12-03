@@ -39,3 +39,9 @@ Visual: pendapatan kategori; top 10 item; proporsi stok; pemasukan/pengeluaran p
 ## Catat hasil demo, jangan mengarang outcome
 
 Sediakan tabel: tanggal/peserta, tugas, waktu penyelesaian, berhasil/tidak, kesalahan, komentar peserta, perbaikan dan penanggung jawab. Ukur waktu pencarian barang, pembuatan nota dan pemahaman laporan. Minta PIC memberi skor kemudahan 1–5 serta alasan. Isi hasil hanya setelah sesi benar-benar berlangsung. MVP belum membuktikan penurunan kehabisan stok atau peningkatan omzet UMKM.
+
+## Sidebar pesan dan privasi montir
+
+Klik ikon gelembung pesan di kanan navbar (pemilik/kasir). Sidebar muncul dari kanan desktop dan memenuhi layar ponsel. Coba ?Barang apa yang perlu direstok??; label menjelaskan apakah jawaban berasal dari aturan atau layanan AI. Pertanyaan di luar urusan bengkel mendapat penjelasan batas konteks. Saat gagal jaringan, pertanyaan dipertahankan untuk dicoba lagi. Escape/tombol tutup mengembalikan fokus ke pemicu. Percakapan tidak disimpan setelah panel ditutup.
+
+Di Pengaturan pemilik, pilih profil montir pada akun staf lalu setujui/simpan hubungan. Masuk dengan akun montir tersebut: hanya pekerjaan dan ongkos profilnya yang tampil; akun yang belum dihubungkan mendapatkan daftar kosong. Kasir tetap mengelola nota bengkel bersama sesuai hak tugasnya.

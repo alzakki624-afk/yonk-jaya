@@ -4,7 +4,7 @@ Konfigurasi ini menyiapkan monolit Next.js, PostgreSQL, Prisma migration, GitHub
 
 ## CI dan image
 
-Workflow `.github/workflows/ci.yml` memeriksa typecheck, lint, unit/data tests, PostgreSQL integration, audit dependency, build dan UI E2E. Push ke main yang lulus menghasilkan dua image GHCR ber-tag SHA commit: aplikasi runtime non-root dan `SHA-migrate` untuk migrasi/seed. Rahasia tidak ikut build; `.dockerignore` menolak `.env`, dokumen asli dan database lokal.
+Workflow `.github/workflows/ci.yml` memeriksa typecheck, lint, unit/data tests, PostgreSQL integration, audit dependency, build dan UI E2E. Push ke main yang lulus menghasilkan dua image GHCR ber-tag SHA commit: aplikasi runtime non-root dan `SHA-migrate` untuk migrasi/seed. Action CI dikunci ke SHA commit yang diverifikasi melalui repository resmi; Dependabot mengusulkan pembaruan melalui PR. Rahasia tidak ikut build; `.dockerignore` menolak `.env`, dokumen asli dan database lokal.
 
 Repository private memerlukan izin akses GHCR pada VPS. Login GHCR menggunakan token read:packages yang disimpan server/secret store; jangan masukkan token ke file Git. Gunakan `docker login ghcr.io --password-stdin`, bukan argumen password yang terekam history.
 
@@ -16,7 +16,8 @@ Isi variabel berikut memakai nilai server sendiri:
 
 ```dotenv
 POSTGRES_PASSWORD=PASSWORD_DB_YANG_KUAT
-DATABASE_URL=postgresql://yonk_jaya:PASSWORD_DB_URL_ENCODED@db:5432/yonk_jaya
+MIGRATION_DATABASE_URL=postgresql://yonk_jaya:PASSWORD_DB_URL_ENCODED@db:5432/yonk_jaya
+DATABASE_URL=postgresql://yonk_runtime:PASSWORD_RUNTIME_URL_ENCODED@db:5432/yonk_jaya
 APP_URL=https://bengkel.example.com
 APP_IMAGE=ghcr.io/username/yonk-jaya:SHA_COMMIT
 MIGRATION_IMAGE=ghcr.io/username/yonk-jaya:SHA_COMMIT-migrate
@@ -59,7 +60,7 @@ Pastikan tidak ada caching API atau halaman akun. APP_URL harus sama dengan orig
 
 Setelah PR merge dan CI/image selesai, login SSH ke VPS, ubah APP_IMAGE/MIGRATION_IMAGE ke SHA yang lulus, backup database, lalu jalankan `bash scripts/deploy.sh`. Skrip berhenti bila migrasi gagal. Ini alur SSH yang siap dijalankan pemilik, bukan pengiriman rahasia SSH dari laptop ke repository.
 
-Untuk otomatisasi berikutnya, tambahkan job deployment dengan GitHub Environment protection, SSH key deployment khusus dan known_hosts yang sudah diverifikasi. Jangan menonaktifkan pemeriksaan host key. Hak akses server dan URL belum disediakan, sehingga tidak ada host/secrets fiktif yang ditanam pada workflow.
+Job deploy sudah disiapkan dan hanya aktif bila repository variable DEPLOY_ENABLED=true. Buat GitHub Environment production, lalu isi secrets DEPLOY_HOST, DEPLOY_USER, DEPLOY_SSH_KEY, DEPLOY_KNOWN_HOSTS dari server yang diverifikasi. Siapkan scripts/deploy.sh dan compose.production.yml versi ini di /opt/yonk-jaya serta login GHCR read:packages di server. Host key wajib diverifikasi; jangan menonaktifkan StrictHostKeyChecking. Workflow mengirim tag SHA immutable setelah quality dan container sukses, migrasi dijalankan sebelum restart, lalu readiness database harus lulus. VPS/domain/kredensial belum disediakan, sehingga job ini belum dijalankan.
 
 Rollback kode: gunakan tag SHA aplikasi sebelumnya setelah menilai kompatibilitas schema. Migrasi yang telah berjalan bersifat immutable; perbaikan schema memakai migrasi baru. Jangan rollback database dengan menghapus tabel atau menjalankan migrate reset.
 
@@ -75,3 +76,13 @@ docker compose --env-file .env.production -f compose.production.yml exec -T db p
 ```
 
 Validasi jumlah nota, stok dan kas sebelum mengganti koneksi aplikasi. Lakukan latihan restore, bukan hanya memastikan file dump ada. Log, backup dan nota dapat mengandung informasi internal UMKM.
+
+## Bootstrap role database sebelum rilis pertama
+
+Sesudah database dibuat dan migrasi dijalankan dengan MIGRATION_DATABASE_URL, jalankan `scripts/database-runtime-role.sql` sebagai administrator database. Atur password role `yonk_runtime` lewat perintah interaktif psql `\password yonk_runtime`, kemudian isi DATABASE_URL runtime dengan password tersebut. Role runtime hanya mendapat DML pada tabel aplikasi; tidak mendapat DDL/TRUNCATE atau hak migrasi. Tambahkan grant eksplisit bila migrasi berikutnya menambah tabel.
+
+Untuk bootstrap Compose, lakukan urutan: `pull`, `up -d db`, `run --rm migrate`, terapkan SQL role/set password, kemudian `bash scripts/deploy.sh`. Jangan menjalankan app produksi memakai role yang dibuat oleh POSTGRES_USER karena image PostgreSQL memberi role itu hak superuser. Startup aplikasi akan menolaknya untuk host publik. Setup lokal loopback tetap didukung tanpa mengganti data lama.
+
+Readiness tersedia di `/api/health/ready` dengan payload status generik, no-store dan 503 jika database gagal. Batasi akses health publik di proxy. Healthcheck Docker dan deploy script memakai endpoint yang sama. Kegagalan readiness menggagalkan job; rollback kode menggunakan SHA sebelumnya setelah memastikan schema kompatibel. Job yang hijau di lokal belum membuktikan konfigurasi DNS/TLS/proxy di VPS.
+
+Lihat [SCALING.md](SCALING.md) untuk cache, CDN, rate limit edge, pool koneksi, dan batas bukti uji beban.

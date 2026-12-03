@@ -1,45 +1,66 @@
 {
-  "flows-report": {
-    "groups_or_states": 8,
-    "runtime_errors": 0
-  },
-  "secondary-report": {
-    "groups_or_states": 4,
-    "runtime_errors": 0
-  },
-  "design-revision-report": {
-    "groups_or_states": 5,
-    "runtime_errors": 0
-  },
-  "ui-report": {
-    "groups_or_states": 36,
-    "runtime_errors": 0
-  },
-  "auth-ui-report": {
-    "groups_or_states": 20,
-    "runtime_errors": 0
-  },
-  "theme-ui-report": {
-    "groups_or_states": 18,
-    "runtime_errors": 0
-  },
-  "runtime-production": {
-    "groups_or_states": 2,
-    "runtime_errors": 0
-  },
-  "date": "2026-12-01",
-  "environment": "Windows / Node.js 24 / PostgreSQL 17 / Microsoft Edge via Playwright",
-  "build": "passed",
-  "typescript": "passed",
+  "verified_on": "2026-12-03",
+  "production_build": "passed",
+  "typecheck": "passed",
   "eslint": "passed",
-  "unit_tests": 11,
+  "unit_tests": 14,
   "postgresql_integration_tests": 12,
-  "npm_audit_vulnerabilities": 0,
-  "originals_sha256_unchanged": 156,
-  "hero_sha256": "64d4e6691ae05aeb83865dd53c618da3ecc02e093798fbadf362a1afc5ee1c4b",
-  "limitations": [
-    "Safari/Firefox and physical devices not tested",
-    "External Looker access not verified",
-    "No production penetration test or remote deployment"
-  ]
+  "business_flow_groups": 12,
+  "design_groups": 5,
+  "main_page_states": 74,
+  "historical_chart_states": 4,
+  "notch_cases": 60,
+  "sidebar_cases": 8,
+  "account_privacy_viewports": 4,
+  "security_load": {
+    "groups": [
+      "runtime SQL role can read application tables but cannot migrate, create tables or truncate",
+      "exact-password, malformed session, weak registration and brute-force rejection",
+      "object access isolation: two linked mechanics, unlinked deny, own profile and protected modules",
+      "100 authenticated clients / 500 API reads / 100 SSE streams share one LISTEN connection",
+      "realtime session revocation and batched heartbeat"
+    ],
+    "load": {
+      "concurrentUsers": 100,
+      "openSse": 100,
+      "requests": 500,
+      "statuses": {
+        "200": 500
+      },
+      "p50Ms": 3842,
+      "p95Ms": 4793,
+      "elapsedMs": 19246,
+      "postgresConnections": [
+        {
+          "application_name": "yonk-api",
+          "count": 10
+        },
+        {
+          "application_name": "yonk-realtime",
+          "count": 1
+        }
+      ],
+      "note": "Local Windows production build; seeded small dataset; not a claim about VPS capacity or sustained global traffic."
+    },
+    "errors": []
+  },
+  "github": {
+    "remote": "https://github.com/alzakki624-afk/yonk-jaya.git",
+    "pushed": false,
+    "reason": "Authentication unavailable"
+  },
+  "deployment": "Not executed: VPS/Docker credentials unavailable",
+  "development_smoke": {
+    "verified_on": "2026-12-03",
+    "login": true,
+    "notch": true,
+    "sidebar": true,
+    "kpis": 6,
+    "visualizations": 8,
+    "bundler": "webpack",
+    "navigations": 4,
+    "stableWindowMs": 5000,
+    "noReloadDuringStableWindow": true,
+    "errors": []
+  }
 }

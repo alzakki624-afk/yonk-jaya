@@ -82,3 +82,7 @@ Pada mode produksi (`npm run start`/Docker), pemulihan email membutuhkan `SMTP_H
 | Realtime di belakang proxy tertunda                       | Nonaktifkan buffering SSE dan atur timeout pada Nginx Proxy Manager                                   |
 
 Jangan menjalankan `prisma migrate reset` pada database yang ingin dipertahankan. Untuk demo baru yang bersih, gunakan database **baru**, lalu migrasi dan seed; simpan database lama sebagai arsip.
+
+## Mode pengembangan pada Windows
+
+`npm run dev` menggunakan opsi Next.js `--webpack` untuk menghindari restart HMR berulang yang ditemukan pada mode Turbopack di lingkungan pengerjaan. Kompilasi pertama dapat memerlukan waktu; tunggu pesan Ready dan proses kompilasi halaman selesai. Build produksi tetap memakai `npm run build`, lalu `npm run start`. Jangan menjalankan dua server pada port yang sama atau menjalankan build saat outputnya sedang dipakai server produksi.

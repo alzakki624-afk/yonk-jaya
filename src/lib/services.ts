@@ -536,9 +536,16 @@ export async function closeCash(input: unknown, userId: string) {
     return close;
   });
 }
-export async function snapshot(role: string) {
+export async function snapshot(role: string, userId?: string) {
   const today = localDate();
   const canReadFinance = role !== "MECHANIC";
+  const account =
+    !canReadFinance && userId
+      ? await db.user.findUnique({
+          where: { id: userId },
+          select: { mechanicId: true },
+        })
+      : null;
   const days = Array.from({ length: 7 }, (_, index) => {
     const d = new Date(today + "T12:00:00+07:00");
     d.setUTCDate(d.getUTCDate() - 6 + index);
@@ -562,7 +569,10 @@ export async function snapshot(role: string) {
           include: { lines: true },
         }),
         db.mechanic.findMany({
-          where: { active: true },
+          where: {
+            active: true,
+            ...(!canReadFinance ? { id: account?.mechanicId ?? "" } : {}),
+          },
           orderBy: { name: "asc" },
           include: {
             wages: { take: 60, orderBy: { date: "desc" } },
@@ -600,10 +610,21 @@ export async function snapshot(role: string) {
     );
   return {
     products: products.map((p) =>
-      role === "MECHANIC" ? { ...p, buyPrice: 0 } : p,
+      role === "MECHANIC" ? { ...p, buyPrice: 0, movements: [] } : p,
     ),
     sales,
-    mechanics,
+    mechanics: canReadFinance
+      ? mechanics
+      : mechanics.map((m) => ({
+          ...m,
+          lines: m.lines.map((line) => ({
+            ...line,
+            price: 0,
+            cost: 0,
+            subtotal: 0,
+            sale: { ...line.sale, customer: "Pelanggan bengkel" },
+          })),
+        })),
     cash,
     closes,
     dailySales: canReadFinance

@@ -1,88 +1,101 @@
-# Pemasangan dan pengoperasian
+# Instalasi dan konfigurasi
 
-## 1. Kebutuhan
+## Prasyarat
 
-Gunakan Node.js 24 LTS, npm, Git dan PostgreSQL 17. Proyek mengunci versi paket di `package-lock.json`; gunakan `npm ci`, bukan memperbarui semua paket sekaligus. Docker opsional. PostgreSQL dari Laragon sudah ditemukan pada komputer pengerjaan.
+- Node.js 24 dan npm.
+- PostgreSQL 17 dengan database khusus aplikasi.
+- Git untuk memperoleh sumber proyek.
+- Python 3 untuk membuat galeri dan ZIP.
+- Docker opsional untuk database lokal dan deployment.
 
-Python 3 hanya diperlukan untuk membuat ZIP dan menjalankan ulang skrip audit sumber. Aplikasi berjalan dengan Node.js dan PostgreSQL.
+Gunakan `npm ci` agar dependency mengikuti `package-lock.json`.
 
-Folder ini sudah mempunyai `.env` lokal dan database proyek pada **127.0.0.1:55432**. Database PostgreSQL lain pada port 5432 tidak diubah. Data cluster berada di `.work/postgres`, sehingga jangan menghapus `.work` bila ingin mempertahankan transaksi lokal.
+## Konfigurasi awal
 
-## 2. Komputer ini
+Clone repository dan buka direktori proyek. Untuk instalasi baru, salin `.env.example` ke `.env` menggunakan file manager atau salah satu perintah berikut.
+
+PowerShell:
 
 ```powershell
-cd C:\laragon\www\yonk_jaya
-powershell -ExecutionPolicy Bypass -File scripts/start-local-db.ps1
+Copy-Item .env.example .env
+```
+
+Linux/macOS:
+
+```bash
+cp .env.example .env
+```
+
+Jangan menimpa `.env` instalasi yang sudah digunakan. Isi variabel berikut:
+
+| Variabel              | Keterangan                                                                                          |
+| --------------------- | --------------------------------------------------------------------------------------------------- |
+| `DATABASE_URL`        | Koneksi PostgreSQL, termasuk user, password, host, port, dan nama database                          |
+| `APP_URL`             | Origin aplikasi; `http://localhost:3000` untuk pengembangan, HTTPS untuk produksi                   |
+| `SEED_ADMIN_EMAIL`    | Email akun pemilik awal                                                                             |
+| `SEED_ADMIN_PASSWORD` | Kata sandi bootstrap minimal 12 karakter; perubahan kata sandi melalui aplikasi minimal 15 karakter |
+| `SEED_ADMIN_NAME`     | Nama akun pemilik                                                                                   |
+| `DEMO_DATA`           | `true` untuk fixture sintetis; `false` untuk instalasi operasional baru                             |
+
+Kredensial database berbeda dari akun aplikasi. Karakter khusus pada password dalam `DATABASE_URL` harus di-URL-encode. `.env` tidak dilacak Git.
+
+## Database lokal
+
+Gunakan database PostgreSQL yang dikelola sendiri, atau layanan pada `compose.yml`. Untuk Docker, isi `POSTGRES_PASSWORD`, samakan dengan password dalam `DATABASE_URL`, dan gunakan port host 55432:
+
+```bash
+docker compose up -d db
+```
+
+Pada Windows dengan PostgreSQL Laragon, helper `scripts/start-local-db.ps1` dapat membuat cluster pengembangan pada `.work/postgres`, port 55432. Direktori itu menyimpan database persisten dan tidak boleh dihapus sebagai cache. Pilih satu penyedia database untuk port yang sama.
+
+```powershell
+powershell -File scripts/start-local-db.ps1
+```
+
+User database pengembangan memerlukan hak membuat database tambahan untuk tes integrasi/E2E. Produksi menggunakan akun migrasi dan runtime terpisah sebagaimana dijelaskan di [DEPLOYMENT.md](DEPLOYMENT.md).
+
+## Menjalankan aplikasi
+
+Pada database baru:
+
+```bash
 npm ci
 npm run db:migrate
 npm run db:seed
 npm run dev
 ```
 
-Biarkan terminal terakhir terbuka, lalu buka `http://localhost:3000/login`. Gunakan akun admin yang Anda tentukan. Database menyimpan hash scrypt, bukan kata sandi asli. Terminal tidak mencetak kata sandi.
+Buka `http://localhost:3000/login`. Akun pemilik dibuat dari konfigurasi seed. Pendaftaran anggota menghasilkan akun berstatus menunggu sampai diaktifkan pemilik.
 
-Untuk penggunaan sehari-hari setelah pemasangan, cukup jalankan skrip database dan `npm run dev`. Hentikan aplikasi dengan Ctrl+C. Membuka `http://yonk_jaya.test` melalui Apache Laragon tidak otomatis menjalankan Next.js.
+Untuk penggunaan berikutnya, hidupkan database lalu jalankan `npm run dev`. Pada pembaruan kode, pasang dependency sesuai lockfile dan terapkan migrasi yang belum dijalankan. Seed bukan bagian dari pembaruan produksi rutin. Jangan menjalankan `prisma migrate reset` pada data operasional.
 
-## 3. ZIP/komputer baru
+## Build produksi lokal
 
-Ekstrak ZIP proyek ke folder kerja, buka PowerShell di folder yang memuat `package.json`, lalu:
-
-```powershell
-Copy-Item .env.example .env
-notepad .env
-```
-
-Isi:
-
-| Variabel              | Isi                                                                                     |
-| --------------------- | --------------------------------------------------------------------------------------- |
-| `DATABASE_URL`        | URL PostgreSQL, misalnya `postgresql://yonk_jaya:PASSWORD_DB@127.0.0.1:55432/yonk_jaya` |
-| `APP_URL`             | `http://localhost:3000` untuk lokal; domain HTTPS saat produksi                         |
-| `SEED_ADMIN_EMAIL`    | Email admin yang akan dibuat                                                            |
-| `SEED_ADMIN_PASSWORD` | Kata sandi awal minimal 12 karakter; jangan commit                                      |
-| `SEED_ADMIN_NAME`     | Nama pemilik                                                                            |
-| `DEMO_DATA`           | `true` untuk demo sintetis; `false` untuk database operasional kosong                   |
-
-Karakter khusus password database harus di-URL-encode. Kredensial akun aplikasi dan kredensial database berbeda. Jangan menyalin contoh `CHANGE_ME` ke produksi.
-
-Jika PostgreSQL Laragon tersedia, jalankan langkah bagian 2. Skrip membuat cluster tersendiri, tidak mengubah layanan database lain. Jika menggunakan PostgreSQL yang dikelola sendiri, buat database dan user dengan hak pada database itu, isi `DATABASE_URL`, lalu lewati skrip `start-local-db.ps1`.
-
-Alternatif Docker lokal: isi `POSTGRES_PASSWORD` dalam `.env`, sesuaikan password yang sama pada `DATABASE_URL`, jalankan `docker compose up -d db`, lalu migrasi dan seed. Gunakan salah satu penyedia pada port 55432, jangan keduanya sekaligus.
-
-## 4. Build produksi lokal
-
-```powershell
+```bash
 npm run build
 npm run start
 ```
 
-Skrip start menyalin aset publik/static ke output standalone dan menjalankan server pada loopback. Build tidak memerlukan pembacaan transaksi database, tetapi migrasi dan seed harus sudah dilakukan sebelum halaman setelah login digunakan.
+Skrip start menyiapkan aset standalone dan menjalankan server pada loopback. Mode pengembangan memakai Webpack; build produksi memakai perintah build Next.js. Hentikan server yang memakai output build sebelum membangun ulang.
 
-## 5. Pemulihan kata sandi
+## Email dan layanan eksternal
 
-Pada `npm run dev`, jika SMTP belum diisi, email simulasi ditulis ke `.work/outbox`. Buka berkas JSON terbaru secara lokal, gunakan tautan `reset` di dalamnya. Token sekali pakai, berlaku 30 menit; setelah reset, seluruh sesi lama dibatalkan. Folder outbox jangan dibagikan.
+Pemulihan kata sandi pada produksi memerlukan `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, dan `SMTP_FROM`. Pada mode pengembangan tanpa SMTP, pesan simulasi disimpan secara lokal di `.work/outbox`. Token reset berlaku sekali selama 30 menit dan pencabutan sesi terjadi setelah reset berhasil.
 
-Pada mode produksi (`npm run start`/Docker), pemulihan email membutuhkan `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, dan `SMTP_FROM`. Respons publik tetap generik agar tidak mengungkap apakah suatu email terdaftar. Tidak ada tautan reset rahasia di browser atau log publik.
+Kontrak layanan asisten dijelaskan di [INTEGRATIONS.md](INTEGRATIONS.md).
 
-## 6. Masalah umum
+## Pemecahan masalah
 
-| Gejala                                                    | Pemeriksaan                                                                                           |
-| --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `npm` tidak ditemukan                                     | Pasang Node.js, tutup/buka terminal, cek `node --version`                                             |
-| PowerShell menolak `npm.ps1`                              | Gunakan `npm.cmd` tanpa mengubah kebijakan sistem                                                     |
-| Halaman gagal memuat setelah login                        | Pastikan PostgreSQL aktif dan `npm run db:migrate` sudah berhasil                                     |
-| Port 3000 digunakan                                       | Hentikan proses aplikasi lama; atau ubah PORT dan APP_URL dengan konsisten                            |
-| Build Windows menampilkan `EBUSY` pada `.next/standalone` | Hentikan server `npm run start` yang sedang memakai hasil build, lalu jalankan build kembali          |
-| Login gagal                                               | Periksa email seed, database yang digunakan, status ACTIVE dan password; seed tidak menimpa akun lama |
-| Terlalu banyak percobaan                                  | Rate limit 15 menit; tunggu, jangan mematikan pembatas untuk produksi                                 |
-| Pendaftaran berhasil tetapi belum bisa masuk              | Pemilik perlu mengaktifkan akun pada Pengaturan                                                       |
-| Kas tanggal ini sudah ditutup                             | Periode sengaja terkunci; lakukan tutup kas paling akhir demo                                         |
-| Grafik historis tidak berubah setelah penjualan           | Pilih **Operasional aplikasi**; arsip DS adalah dataset tetap                                         |
-| Grafik live belum bertambah                               | Nota harus lunas dan tanggal/kategori harus mencakup transaksi; lihat indikator koneksi               |
-| Realtime di belakang proxy tertunda                       | Nonaktifkan buffering SSE dan atur timeout pada Nginx Proxy Manager                                   |
+| Gejala                             | Pemeriksaan                                                     |
+| ---------------------------------- | --------------------------------------------------------------- |
+| PowerShell menolak `npm.ps1`       | Jalankan `npm.cmd`                                              |
+| Koneksi database gagal             | Periksa layanan PostgreSQL, port, kredensial, dan migrasi       |
+| Port 3000 digunakan                | Hentikan server lama atau sesuaikan `PORT` dan `APP_URL`        |
+| Build Windows menghasilkan `EBUSY` | Hentikan proses yang masih memakai `.next/standalone`           |
+| Login ditolak                      | Periksa database tujuan, status akun, email, dan kata sandi     |
+| Akun baru belum dapat masuk        | Pemilik harus mengaktifkan akun melalui Pengaturan              |
+| Grafik operasional tidak berubah   | Periksa pelunasan nota, periode/kategori, dan indikator koneksi |
+| Realtime tertunda di balik proxy   | Nonaktifkan buffering/cache SSE sesuai DEPLOYMENT.md            |
 
-Jangan menjalankan `prisma migrate reset` pada database yang ingin dipertahankan. Untuk demo baru yang bersih, gunakan database **baru**, lalu migrasi dan seed; simpan database lama sebagai arsip.
-
-## Mode pengembangan pada Windows
-
-`npm run dev` menggunakan opsi Next.js `--webpack` untuk menghindari restart HMR berulang yang ditemukan pada mode Turbopack di lingkungan pengerjaan. Kompilasi pertama dapat memerlukan waktu; tunggu pesan Ready dan proses kompilasi halaman selesai. Build produksi tetap memakai `npm run build`, lalu `npm run start`. Jangan menjalankan dua server pada port yang sama atau menjalankan build saat outputnya sedang dipakai server produksi.
+Untuk mengulang demonstrasi dari awal, buat database demo baru dan jalankan migrasi serta seed pada database tersebut.

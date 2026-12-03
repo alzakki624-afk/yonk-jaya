@@ -4,7 +4,7 @@
 
 **Operasional aplikasi** berasal dari PostgreSQL dan selalu menjadi pilihan awal analisis. Nota lunas, snapshot harga/HPP, stok, pembelian dan pengeluaran berasal dari pencatatan aplikasi. Seed menyediakan 211 produk, 6 montir fiktif dan 6 nota simulasi untuk mempermudah demo; ini tidak membuktikan transaksi nyata UMKM.
 
-**Sintetis tim DS 2024–2025** adalah dataset arsip dari CSV/XLSX/notebook yang tersedia. Dataset disimpan terkurasi dalam `data/historical-analytics.json`; tidak ada nama pelanggan/email/kata sandi pada berkas tersebut. `data/demo-products.json` menyediakan katalog sintetis. SQL asli UMKM hanya untuk audit lokal, tidak diimpor secara membabi buta atau dimasukkan ke Git.
+**Sintetis tim DS 2024–2025** adalah dataset arsip dari CSV/XLSX/notebook yang tersedia. Dataset disimpan terkurasi dalam `data/historical-analytics.json`; tidak ada nama pelanggan/email/kata sandi pada berkas tersebut. `data/demo-products.json` menyediakan katalog sintetis. Dataset sintetis terpisah dari database operasional.
 
 ## Rekonsiliasi populasi historis
 
@@ -20,7 +20,7 @@
 | Unit barang dan jasa                                |              57.174 |
 | Saldo rekonstruksi stok negatif                     | 205 dari 211 barang |
 
-XLSX master dan join CSV menghasilkan ID detail, jumlah unit, pendapatan dan profit yang sama. Bukti ringkas terstruktur ada di `docs/audit/data-validation.json`.
+XLSX master dan join CSV menghasilkan ID detail, jumlah unit, pendapatan dan profit yang sama. Nilai referensi diperiksa oleh pengujian data pada `tests/analytics.test.ts`.
 
 Rekonstruksi stok historis: stok awal + pergerakan masuk − keluar. Nilai negatif adalah masalah kualitas dataset, tidak dibenarkan menjadi stok negatif di aplikasi. PostgreSQL operasional menolak stok negatif dan pembelian melebihi ketersediaan.
 
@@ -52,9 +52,9 @@ Nilai arsip HPP menggunakan harga beli master yang tersedia, bukan rekonstruksi 
 5. **Transaksi per hari operasional:** ID nota unik menurut hari Senin–Sabtu; Minggu muncul bila ada transaksi.
 6. **Kesibukan per jam:** ID nota unik, zona waktu Asia/Jakarta.
 7. **Matriks keterkaitan:** maksimal 12 item dari pasangan bundling terkuat, diurutkan menurut nama; bila pasangan sedikit, dilengkapi item terlaris. Isi sel adalah banyak nota yang memuat kedua item; diagonal nol ditampilkan sebagai garis kosong, mengikuti notebook sumber. Item berulang pada satu nota dihitung satu kali untuk asosiasi. Batas 12 menjaga tabel tetap dapat dibaca; tabel dapat digeser tanpa melebarkan halaman.
-8. **Key Insight / Insight utama:** kategori terbesar, item terlaris, margin, dan catatan interpretasi yang dihitung dari hasil filter, bukan teks AI statis yang mengarang manfaat bisnis.
+8. **Key Insight / Insight utama:** kategori terbesar, item terlaris, margin, dan catatan interpretasi yang dihitung dari hasil filter, dengan keterangan batas interpretasi.
 
-Semua grafik mengikuti sumber/rentang/kategori yang dipilih dengan pengecualian snapshot stok dan cakupan pengeluaran yang diberi label. Sumber historis menyediakan filter status. Sumber live hanya lunas. Tidak ada sinkronisasi otomatis dari Looker Studio; tombol membuka dashboard eksternal yang diberi pengguna, dan aksesnya bergantung pada izin Google.
+Semua grafik mengikuti sumber/rentang/kategori yang dipilih dengan pengecualian snapshot stok dan cakupan pengeluaran yang diberi label. Sumber historis menyediakan filter status. Sumber live hanya lunas. Tidak ada sinkronisasi otomatis dari Looker Studio; tombol membuka dashboard eksternal yang dikonfigurasi, dan aksesnya bergantung pada izin Google.
 
 ## Realtime dan konsistensi
 

@@ -1,8 +1,8 @@
 # Kapasitas, cache dan operasional
 
-Aplikasi ini ditujukan untuk satu bengkel. Tidak ada klaim mampu melayani seluruh penduduk dunia atau kapasitas VPS yang belum diukur. Pengujian lokal memakai build produksi, 100 akun dengan sesi berbeda, 100 koneksi SSE terbuka dan 500 pembacaan snapshot/analisis. Fixture kecil dan sesi dibuat langsung untuk mengukur trafik pengguna yang sudah login; ini bukan uji 100 hashing login bersamaan atau soak test berjam-jam. Hasil pengulangan: seluruh 500 HTTP 200, p50 3.842 ms, p95 4.793 ms dan durasi 19.246 ms. Angka aktual tersedia di `audit/security-load-report.json`.
+YONK JAYA ditujukan untuk operasional satu bengkel. Kapasitas ditentukan oleh ukuran data, pola transaksi, resource server, dan konfigurasi PostgreSQL. Suite pengujian menyertakan workload fixture 100 sesi, 100 koneksi SSE, dan 500 pembacaan API; hasil aktual tersedia pada artifact `qa-results` di GitHub Actions. Workload tersebut mengukur pembacaan dari sesi yang sudah aktif, bukan login simultan atau soak test produksi.
 
-## Proteksi yang benar-benar ada
+## Batas resource
 
 - Pool PostgreSQL maksimum 10 koneksi per proses Node; satu koneksi tambahan untuk LISTEN bersama. Heartbeat SSE melakukan satu kueri batch, bukan satu kueri per tab. Setiap replika mendengar NOTIFY dari database yang sama.
 - Maksimal 128 request API aktif per proses. Request berlebih mendapat 503/Retry-After; batas frekuensi per akun tersimpan atomik di PostgreSQL dan menghasilkan 429/Retry-After. Ini mengurangi beban internal, tetapi serangan volumetrik harus ditangani sebelum aplikasi.
@@ -25,7 +25,7 @@ Redis belum diperlukan untuk MVP. Bila hasil profiling menunjukkan kueri analisi
 
 ## Reverse proxy dan rate limit edge
 
-Gunakan Nginx Proxy Manager sesuai panduan capstone. Tempatkan definisi zone pada konteks `http` (konfigurasi custom Nginx), bukan langsung pada kolom Advanced yang berada dalam konteks server:
+Gunakan Nginx Proxy Manager sebagai reverse proxy. Tempatkan definisi zone pada konteks `http` (konfigurasi custom Nginx), bukan langsung pada kolom Advanced yang berada dalam konteks server:
 
 ```nginx
 limit_req_zone $binary_remote_addr zone=yonk_per_ip:10m rate=10r/s;
@@ -51,7 +51,7 @@ Angka tersebut adalah titik awal konfigurasi, belum hasil sizing VPS. Uji NAT ba
 
 ## Load balancing dan pengukuran berikutnya
 
-Sesi, rate limit dan data ada di PostgreSQL sehingga tidak bergantung sticky session. Replika harus memakai APP_URL, database dan image SHA yang sama; SSE perlu graceful drain saat rolling restart. LISTEN memerlukan koneksi session/direct, bukan transaction pooling PgBouncer. Belum ada cluster/load balancer produksi yang dipasang atau diuji di sini.
+Sesi, rate limit dan data ada di PostgreSQL sehingga tidak bergantung sticky session. Replika harus memakai APP_URL, database dan image SHA yang sama; SSE perlu graceful drain saat rolling restart. LISTEN memerlukan koneksi session/direct, bukan transaction pooling PgBouncer. Konfigurasi load balancer harus diuji pada lingkungan deployment.
 
 Sebelum rilis: jalankan ulang workload dengan ukuran data nyata, kemudian soak test; catat throughput, p50/p95/p99, CPU/RAM, event-loop lag, pool wait, active connections, query lambat dan 429/503/5xx. Tentukan SLO dan alert berdasarkan VPS. Uji restore backup, database tidak tersedia, reconnect SSE, dan migrasi kompatibel versi lama. Readiness hijau diperlukan, tetapi tidak menggantikan pemeriksaan alur login–nota–analisis di domain produksi.
 

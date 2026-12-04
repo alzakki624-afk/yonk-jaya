@@ -14,6 +14,7 @@ import { Button, Field, Badge, FormError, Empty } from "./ui";
 import { api } from "@/lib/client";
 import { dateLabel, timeLabel } from "@/lib/format";
 import type { User } from "@/lib/types";
+import { SystemSettings } from "./system-settings";
 export function Settings() {
   const router = useRouter();
   const { user, data, notify } = useWorkshop();
@@ -30,6 +31,17 @@ export function Settings() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [version, setVersion] = useState(0);
+  const [teamQuery, setTeamQuery] = useState("");
+  const [teamStatus, setTeamStatus] = useState("all");
+  const [confirmDisable, setConfirmDisable] = useState<string | null>(null);
+  const [teamLoading, setTeamLoading] = useState(user.role === "OWNER");
+  const visibleUsers = users.filter(
+    (account) =>
+      (teamStatus === "all" || account.status === teamStatus) &&
+      `${account.name} ${account.email}`
+        .toLowerCase()
+        .includes(teamQuery.toLowerCase()),
+  );
   useEffect(() => {
     let active = true;
     if (user.role === "OWNER")
@@ -42,6 +54,9 @@ export function Settings() {
         })
         .catch((e) => {
           if (active) setError(e.message);
+        })
+        .finally(() => {
+          if (active) setTeamLoading(false);
         });
     return () => {
       active = false;
@@ -52,6 +67,10 @@ export function Settings() {
     status: "ACTIVE" | "DISABLED",
     mechanicId = target.mechanicId ?? null,
   ) {
+    if (status === "ACTIVE" && target.role === "MECHANIC" && !mechanicId) {
+      setError("Pilih profil montir sebelum mengaktifkan akun.");
+      return;
+    }
     setBusy(true);
     setError("");
     try {
@@ -61,9 +80,10 @@ export function Settings() {
         mechanicId,
       });
       setVersion((v) => v + 1);
+      setConfirmDisable(null);
       notify(
         status === "ACTIVE"
-          ? "Akun berhasil diaktifkan."
+          ? "Akses akun berhasil disimpan. Pengguna perlu masuk kembali."
           : "Akses akun dinonaktifkan.",
       );
     } catch (e) {
@@ -75,7 +95,10 @@ export function Settings() {
   return (
     <>
       <FormError error={error} />
-      <div className="settings-grid">
+      {user.role === "OWNER" && <SystemSettings />}
+      <div
+        className={`settings-grid${user.role !== "OWNER" ? " profile-only" : ""}`}
+      >
         <section className="glass settings-card">
           <h2 className="row">
             <UserRound size={19} />
@@ -148,57 +171,89 @@ export function Settings() {
             </Button>
           </form>
         </section>
-        <section className="glass settings-card">
-          <h2 className="row">
-            <ShieldCheck size={19} />
-            Akses tim bengkel
-          </h2>
-          {user.role === "OWNER" ? (
-            <>
-              <p className="small muted mb-4">
-                Pendaftar baru menunggu persetujuan Anda. Akun pemilik tidak
-                dapat dibuat dari formulir daftar.
-              </p>
-              {users.map((u) => (
-                <div className="user-card" key={u.id}>
-                  <div>
-                    <strong>{u.name}</strong>
-                    <small>{u.email}</small>
-                    <div className="row mt-2">
-                      <Badge
-                        tone={
-                          u.status === "ACTIVE"
-                            ? "success"
+        {user.role === "OWNER" && (
+          <section className="glass settings-card">
+            <h2 className="row">
+              <ShieldCheck size={19} />
+              Akses tim bengkel
+            </h2>
+            {user.role === "OWNER" ? (
+              <>
+                <p className="small muted mb-4">
+                  Pendaftar baru menunggu persetujuan Anda. Akun pemilik tidak
+                  dapat dibuat dari formulir daftar.
+                </p>
+                <div className="team-filters">
+                  <Field label="Cari anggota tim">
+                    <input
+                      type="search"
+                      maxLength={120}
+                      value={teamQuery}
+                      placeholder="Nama atau email"
+                      onChange={(e) => setTeamQuery(e.target.value)}
+                    />
+                  </Field>
+                  <Field label="Status akun">
+                    <select
+                      value={teamStatus}
+                      onChange={(e) => setTeamStatus(e.target.value)}
+                    >
+                      <option value="all">Semua status</option>
+                      <option value="PENDING">Menunggu persetujuan</option>
+                      <option value="ACTIVE">Aktif</option>
+                      <option value="DISABLED">Nonaktif</option>
+                    </select>
+                  </Field>
+                </div>
+                <p className="small muted" role="status">
+                  {teamLoading
+                    ? "Memuat anggota tim..."
+                    : `${visibleUsers.length} dari ${users.length} anggota`}
+                </p>
+                {!teamLoading && !visibleUsers.length && (
+                  <Empty
+                    title="Anggota tidak ditemukan"
+                    text="Ubah pencarian atau status untuk melihat anggota lainnya."
+                  />
+                )}
+                {visibleUsers.map((u) => (
+                  <div className="user-card" key={u.id}>
+                    <div>
+                      <strong>{u.name}</strong>
+                      <small>{u.email}</small>
+                      <div className="row mt-2">
+                        <Badge
+                          tone={
+                            u.status === "ACTIVE"
+                              ? "success"
+                              : u.status === "PENDING"
+                                ? "warning"
+                                : "danger"
+                          }
+                        >
+                          {u.status === "ACTIVE"
+                            ? "Aktif"
                             : u.status === "PENDING"
-                              ? "warning"
-                              : "danger"
-                        }
-                      >
-                        {u.status === "ACTIVE"
-                          ? "Aktif"
-                          : u.status === "PENDING"
-                            ? "Menunggu"
-                            : "Nonaktif"}
-                      </Badge>
-                      <span className="small muted">
-                        {u.role === "OWNER"
-                          ? "Pemilik"
-                          : u.role === "CASHIER"
-                            ? "Kasir"
-                            : "Montir"}
-                      </span>
+                              ? "Menunggu"
+                              : "Nonaktif"}
+                        </Badge>
+                        <span className="small muted">
+                          {u.role === "OWNER"
+                            ? "Pemilik"
+                            : u.role === "CASHIER"
+                              ? "Kasir"
+                              : "Montir"}
+                        </span>
+                      </div>
                     </div>
-                  </div>
-                  {u.role !== "OWNER" && (
-                    <div className="stack">
-                      {u.role === "MECHANIC" && (
+                    {u.role !== "OWNER" && (
+                      <div className="stack team-access-form">
                         <Field
-                          label={`Profil montir untuk ${u.name}`}
-                          hint="Montir hanya dapat membaca pekerjaan dan ongkos profil yang dihubungkan."
+                          label={`Peran ${u.name}`}
+                          hint="Perubahan akses mengakhiri sesi pengguna; pengguna perlu masuk kembali."
                         >
                           <select
-                            aria-label={`Profil montir untuk ${u.name}`}
-                            value={u.mechanicId ?? ""}
+                            value={u.role}
                             disabled={busy}
                             onChange={(e) =>
                               setUsers((previous) =>
@@ -206,72 +261,145 @@ export function Settings() {
                                   item.id === u.id
                                     ? {
                                         ...item,
-                                        mechanicId: e.target.value || null,
+                                        role: e.target.value as
+                                          "CASHIER" | "MECHANIC",
+                                        mechanicId: null,
                                       }
                                     : item,
                                 ),
                               )
                             }
                           >
-                            <option value="">Belum dihubungkan</option>
-                            {data.mechanics.map((mechanic) => (
-                              <option key={mechanic.id} value={mechanic.id}>
-                                {mechanic.name}
-                              </option>
-                            ))}
+                            <option value="CASHIER">Kasir</option>
+                            <option value="MECHANIC">Montir</option>
                           </select>
                         </Field>
-                      )}
-                      {u.role === "MECHANIC" && u.status === "ACTIVE" && (
-                        <Button
-                          disabled={busy}
-                          onClick={() => updateUser(u, "ACTIVE")}
-                        >
-                          Simpan hubungan profil
-                        </Button>
-                      )}
-                      <Button
-                        disabled={busy}
-                        variant={
-                          u.status === "ACTIVE" ? "secondary" : "primary"
-                        }
-                        onClick={() =>
-                          updateUser(
-                            u,
-                            u.status === "ACTIVE" ? "DISABLED" : "ACTIVE",
-                          )
-                        }
-                      >
-                        {u.status === "ACTIVE" ? "Nonaktifkan" : "Setujui akun"}
-                      </Button>
-                    </div>
-                  )}
-                </div>
-              ))}
-            </>
-          ) : (
-            <div className="info-box">
-              <ShieldCheck size={18} />
-              <p>
-                Akses akun dikelola oleh pemilik bengkel. Hubungi pemilik jika
-                perlu mengubah peran.
-              </p>
-            </div>
-          )}
-          <div className="divider" />
-          <h3 className="mb-3">Tentang aplikasi</h3>
-          <p className="small muted leading-7">
-            YONK JAYA v1.0 · Tim AbanXku
-            <br />
-            Bengkel Terus Jaya Motor, Bandung
-            <br />
-            MVP capstone Asah 2026 · A26-CS049
-          </p>
-          <Link href="/panduan" className="text-link small mt-4">
-            <BookOpen size={14} />
-            Buka panduan penggunaan
-          </Link>
-        </section>
+                        {u.role === "MECHANIC" && (
+                          <Field
+                            label={`Profil montir untuk ${u.name}`}
+                            hint="Montir hanya dapat membaca pekerjaan dan ongkos profil yang dihubungkan."
+                          >
+                            <select
+                              aria-label={`Profil montir untuk ${u.name}`}
+                              value={u.mechanicId ?? ""}
+                              disabled={busy}
+                              onChange={(e) =>
+                                setUsers((previous) =>
+                                  previous.map((item) =>
+                                    item.id === u.id
+                                      ? {
+                                          ...item,
+                                          mechanicId: e.target.value || null,
+                                        }
+                                      : item,
+                                  ),
+                                )
+                              }
+                            >
+                              <option value="">Belum dihubungkan</option>
+                              {data.mechanics
+                                .filter(
+                                  (mechanic) =>
+                                    !users.some(
+                                      (account) =>
+                                        account.id !== u.id &&
+                                        account.mechanicId === mechanic.id,
+                                    ),
+                                )
+                                .map((mechanic) => (
+                                  <option key={mechanic.id} value={mechanic.id}>
+                                    {mechanic.name}
+                                  </option>
+                                ))}
+                            </select>
+                          </Field>
+                        )}
+                        {u.status === "ACTIVE" && (
+                          <Button
+                            disabled={busy}
+                            onClick={() => updateUser(u, "ACTIVE")}
+                          >
+                            Simpan akses akun
+                          </Button>
+                        )}
+                        {confirmDisable === u.id ? (
+                          <div
+                            className="team-disable-confirm"
+                            role="group"
+                            aria-label={`Konfirmasi penonaktifan ${u.name}`}
+                          >
+                            <p className="small">
+                              Akun {u.name} akan kehilangan akses dan semua
+                              sesinya berakhir. Riwayat kerja tetap tersimpan.
+                            </p>
+                            <div className="button-row">
+                              <Button
+                                disabled={busy}
+                                onClick={() => setConfirmDisable(null)}
+                              >
+                                Pertahankan akses
+                              </Button>
+                              <Button
+                                disabled={busy}
+                                onClick={() => updateUser(u, "DISABLED")}
+                              >
+                                Ya, nonaktifkan
+                              </Button>
+                            </div>
+                          </div>
+                        ) : (
+                          <Button
+                            disabled={
+                              busy ||
+                              (u.role === "MECHANIC" &&
+                                !u.mechanicId &&
+                                u.status !== "ACTIVE")
+                            }
+                            variant={
+                              u.status === "ACTIVE" ? "secondary" : "primary"
+                            }
+                            onClick={() =>
+                              u.status === "ACTIVE"
+                                ? setConfirmDisable(u.id)
+                                : updateUser(u, "ACTIVE")
+                            }
+                          >
+                            {u.status === "ACTIVE"
+                              ? "Nonaktifkan akun"
+                              : u.status === "PENDING"
+                                ? "Setujui akun"
+                                : "Aktifkan kembali"}
+                          </Button>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </>
+            ) : (
+              <div className="info-box">
+                <ShieldCheck size={18} />
+                <p>
+                  Akses akun dikelola oleh pemilik bengkel. Hubungi pemilik jika
+                  perlu mengubah peran.
+                </p>
+              </div>
+            )}
+            <div className="divider" />
+            <h3 className="mb-3">Tentang aplikasi</h3>
+            <p className="small muted leading-7">
+              YONK JAYA v1.0 · Tim AbanXku
+              <br />
+              Bengkel Terus Jaya Motor, Bandung
+              <br />
+              MVP capstone Asah 2026 · A26-CS049
+            </p>
+            <Link href="/panduan" className="text-link small mt-4">
+              <BookOpen size={14} />
+              Buka panduan penggunaan
+            </Link>
+          </section>
+        )}
       </div>
       {user.role === "OWNER" && (
         <section className="glass table-card">
@@ -350,7 +478,7 @@ export function Guide() {
           [
             "05",
             "Rekap ongkos & kas",
-            "Pemilik memeriksa pekerjaan montir dan membayar ongkos setelah seluruh pekerjaan harian selesai. Tutup kas setelah semua pembayaran selesai.",
+            "Pemilik memilih siklus ongkos harian, mingguan, atau bulanan sesuai kesepakatan montir. Periksa pekerjaan dan periode yang belum dibayar sebelum konfirmasi. Tutup kas setelah semua transaksi selesai.",
             "/montir",
           ],
           [
@@ -389,7 +517,7 @@ export function Guide() {
           </p>
           <p>
             Rekomendasi stok memakai aturan batas minimum. Asisten menampilkan
-            ringkasan aturan apabila layanan tim AI belum tersambung. Hasil
+            ringkasan aturan apabila model lokal tim AI belum tersedia. Hasil
             tersebut diberi label dan tidak diklaim sebagai model yang sudah
             dievaluasi.
           </p>

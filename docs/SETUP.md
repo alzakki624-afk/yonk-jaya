@@ -72,6 +72,8 @@ Untuk penggunaan berikutnya, hidupkan database lalu jalankan `npm run dev`. Pada
 
 ## Build produksi lokal
 
+`npm run dev` memeriksa status migrasi pada database yang dipilih Next.js, termasuk override .env lokal. Jika Prisma melaporkan P2022 untuk `Mechanic.payCycle`, pastikan PostgreSQL aktif, jalankan `npm run db:migrate` dari root proyek lalu buka kembali halaman Montir. Migrasi mengisi siklus harian untuk profil yang sudah ada.
+
 ```bash
 npm run build
 npm run start
@@ -99,3 +101,5 @@ Kontrak layanan asisten dijelaskan di [INTEGRATIONS.md](INTEGRATIONS.md).
 | Realtime tertunda di balik proxy   | Nonaktifkan buffering/cache SSE sesuai DEPLOYMENT.md            |
 
 Untuk mengulang demonstrasi dari awal, buat database demo baru dan jalankan migrasi serta seed pada database tersebut.
+
+Jika Prisma melaporkan P2022 untuk Mechanic.payCycle, periksa target DATABASE_URL dengan `npx prisma migrate status`. Buat cadangan database, jalankan `npm run db:migrate`, lalu mulai ulang `npm run dev`. Pemeriksaan awal pengembangan menggunakan urutan berkas lingkungan Next.js. Untuk memeriksa schema dan membuat client tanpa koneksi PostgreSQL, jalankan `npm run check:prisma`.

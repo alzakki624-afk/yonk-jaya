@@ -22,7 +22,8 @@ class RealtimeHub {
     if (this.connecting) return this.connecting;
     this.connecting = (async () => {
       const client = new Client({
-        connectionString: process.env.DATABASE_URL,
+        connectionString:
+          process.env.SSE_DATABASE_URL || process.env.DATABASE_URL,
         connectionTimeoutMillis: 5000,
         application_name: "yonk-realtime",
       });

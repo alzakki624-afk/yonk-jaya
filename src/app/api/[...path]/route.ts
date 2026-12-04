@@ -1,3 +1,7 @@
+import { exportCash } from "@/lib/reports";
+import { payrollQuote, payrollHistory } from "@/lib/payroll-query";
+import { assistantRequest, assistantResult } from "@/lib/model-jobs";
+import { setSystemActor } from "@/lib/row-access";
 import { NextRequest, NextResponse } from "next/server";
 import { Prisma } from "@/generated/prisma/client";
 import { z, ZodError } from "zod";
@@ -25,8 +29,10 @@ import { AppError } from "@/lib/errors";
 import { sendReset } from "@/lib/mail";
 import * as service from "@/lib/services";
 import { analytics } from "@/lib/analytics";
-import { csvCell } from "@/lib/business";
 import { localDate } from "@/lib/format";
+import { getSettings, saveSettings } from "@/lib/settings";
+import { inbox, markNotificationsRead } from "@/lib/notifications";
+import { financeHistory, saleHistory, stockHistory } from "@/lib/history";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 type Context = { params: Promise<{ path: string[] }> };
@@ -191,6 +197,46 @@ async function handle(req: NextRequest, context: Context) {
       method === "GET" ? 900 : 180,
     );
     if (method === "GET" && route === "session") return json(user);
+    if (route === "notifications" && method === "GET")
+      return json(await inbox(user.id));
+    if (route === "notifications/read" && method === "POST") {
+      const { id } = z
+        .object({ id: z.string().max(100).optional() })
+        .strict()
+        .parse(body);
+      return json(await markNotificationsRead(user.id, id));
+    }
+    if (route === "settings") {
+      if (method === "GET") return json(await getSettings());
+      if (method === "PATCH") {
+        await requireUser(["OWNER"]);
+        return json(await saveSettings(body, user.id));
+      }
+    }
+    if (method === "GET" && ["sales", "finance/history"].includes(route)) {
+      await requireUser(["OWNER", "CASHIER"]);
+      const query = Object.fromEntries(req.nextUrl.searchParams);
+      return json(
+        route === "sales"
+          ? await saleHistory(query)
+          : await financeHistory(query),
+      );
+    }
+    if (
+      method === "GET" &&
+      path.length === 3 &&
+      path[0] === "products" &&
+      path[2] === "history"
+    ) {
+      await requireUser(["OWNER", "CASHIER"]);
+      return json(
+        await stockHistory(
+          path[1],
+          Object.fromEntries(req.nextUrl.searchParams),
+        ),
+      );
+    }
+
     if (method === "GET" && route === "snapshot")
       return json(await service.snapshot(user.role, user.id));
     if (method === "GET" && route === "analytics") {
@@ -243,12 +289,12 @@ async function handle(req: NextRequest, context: Context) {
           })
           .strict()
           .parse(body);
-        const target = await db.user.findUnique({ where: { id: path[1] } });
-        if (!target || target.role === "OWNER" || target.id === user.id)
-          throw new AppError(
-            "Akun pemilik tidak dapat diubah lewat formulir ini.",
-          );
         await service.transaction(async (tx) => {
+          const target = await tx.user.findUnique({ where: { id: path[1] } });
+          if (!target || target.role === "OWNER" || target.id === user.id)
+            throw new AppError(
+              "Akun pemilik tidak dapat diubah lewat formulir ini.",
+            );
           const mechanicId =
             data.role === "MECHANIC"
               ? data.mechanicId === undefined
@@ -262,6 +308,19 @@ async function handle(req: NextRequest, context: Context) {
             }))
           )
             throw new AppError("Profil montir tidak ditemukan.", 404);
+          if (
+            data.role === "MECHANIC" &&
+            data.status === "ACTIVE" &&
+            !mechanicId
+          )
+            throw new AppError(
+              "Hubungkan profil montir sebelum mengaktifkan akun.",
+            );
+          if (data.role !== target.role || mechanicId !== target.mechanicId) {
+            await setSystemActor(tx);
+            await tx.notification.deleteMany({ where: { userId: target.id } });
+            await tx.modelJob.deleteMany({ where: { userId: target.id } });
+          }
           await tx.user.update({
             where: { id: target.id },
             data: { ...data, mechanicId },
@@ -319,111 +378,41 @@ async function handle(req: NextRequest, context: Context) {
       });
       return json({ ok: true, loginAgain: Boolean(data.password) });
     }
+    if (
+      method === "GET" &&
+      (route === "payroll/history" ||
+        (path[0] === "mechanics" && path.length === 3 && path[2] === "quote"))
+    ) {
+      await requireUser(["OWNER", "MECHANIC"]);
+      const query = Object.fromEntries(req.nextUrl.searchParams);
+      return json(
+        route === "payroll/history"
+          ? await payrollHistory(query, user)
+          : await payrollQuote(path[1], query, user),
+      );
+    }
     if (route === "assistant" && method === "POST") {
-      await requireUser(["OWNER", "CASHIER"]);
       const { prompt } = z
         .object({ prompt: z.string().trim().min(1).max(1000) })
+        .strict()
         .parse(body);
       await rateLimit("assistant", user.id, 20);
-      if (
-        !/stok|barang|bengkel|servis|montir|nota|jual|kas|oli|sparepart|bundling|rak|pengeluaran|pendapatan/i.test(
-          prompt,
-        )
-      )
-        return json({
-          mode: "out-of-scope",
-          answer:
-            "Saya membantu urusan stok, lokasi sparepart, transaksi, montir, dan keuangan bengkel. Coba tanyakan barang yang perlu direstok.",
-        });
-      const products = await db.product.findMany({
-        where: { active: true },
-        select: { name: true, stock: true, minStock: true, location: true },
-      });
-      const low = products.filter((p) => p.stock <= p.minStock);
-      if (process.env.AI_API_URL) {
-        try {
-          const response = await fetch(
-            `${process.env.AI_API_URL.replace(/\/$/, "")}/generate-insight`,
-            {
-              method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-                Authorization: `Bearer ${process.env.AI_API_KEY ?? ""}`,
-              },
-              body: JSON.stringify({
-                prompt,
-                context: {
-                  lowStock: low.slice(0, 20),
-                  totalProducts: products.length,
-                },
-              }),
-              signal: AbortSignal.timeout(8000),
-            },
-          );
-          const parsed = z
-            .object({ answer: z.string().min(1).max(6000) })
-            .parse(await response.json());
-          if (!response.ok) throw new Error("Upstream failed");
-          return json({ mode: "ai", answer: parsed.answer });
-        } catch {
-          /* Show a grounded, explicitly labeled fallback below. */
-        }
-      }
-      return json({
-        mode: "fallback",
-        answer: `Ringkasan berbasis aturan: ${low.length} dari ${products.length} barang berada di batas minimum. ${low
-          .slice(0, 3)
-          .map((p) => `${p.name}: ${p.stock} unit, ${p.location}`)
-          .join(
-            ". ",
-          )}. Periksa stok fisik sebelum melakukan pembelian. Layanan AI belum tersedia; ini bukan hasil model prediksi.`,
-      });
+      return json(await assistantRequest(user, prompt));
     }
+    if (path[0] === "assistant" && path.length === 2 && method === "GET")
+      return json(await assistantResult(user.id, path[1]));
     await requireUser(["OWNER", "CASHIER"]);
     if (method === "GET" && route === "export") {
-      const from = dateSchema.parse(
-        req.nextUrl.searchParams.get("from") ?? "2000-01-01",
+      await rateLimit("export", user.id, 6);
+      const report = await exportCash(
+        Object.fromEntries(req.nextUrl.searchParams),
       );
-      const to = dateSchema.parse(
-        req.nextUrl.searchParams.get("to") ?? localDate(),
-      );
-      const kind = req.nextUrl.searchParams.get("kind");
-      if (from > to)
-        throw new AppError("Tanggal akhir harus setelah tanggal awal.");
-      const rows = await db.cashEntry.findMany({
-        where: {
-          date: { gte: from, lte: to },
-          ...(kind === "INCOME" || kind === "EXPENSE" ? { kind } : {}),
-        },
-        orderBy: { date: "asc" },
-      });
-      const csv =
-        "\uFEFF" +
-        [
-          [
-            "Tanggal",
-            "Jenis",
-            "Kategori",
-            "Keterangan",
-            "Nominal (Rp)",
-            "Metode",
-          ],
-          ...rows.map((r) => [
-            r.date,
-            r.kind === "INCOME" ? "Pemasukan" : "Pengeluaran",
-            r.category,
-            r.description,
-            r.amount,
-            r.method,
-          ]),
-        ]
-          .map((r) => r.map(csvCell).join(","))
-          .join("\r\n");
-      return new NextResponse(csv, {
+      return new NextResponse(new Uint8Array(report.body), {
         headers: {
-          "Content-Type": "text/csv; charset=utf-8",
-          "Content-Disposition": `attachment; filename="yonk-jaya-kas-${from}-${to}.csv"`,
+          "Content-Type": report.contentType,
+          "Content-Disposition": `attachment; filename="${report.filename}"`,
           "Cache-Control": "no-store",
+          "X-Content-Type-Options": "nosniff",
         },
       });
     }
@@ -462,6 +451,8 @@ async function handle(req: NextRequest, context: Context) {
     }
     if (path[0] === "mechanics") {
       await requireUser(["OWNER"]);
+      if (method === "PATCH" && path.length === 2)
+        return json(await service.updateMechanic(path[1], body, user.id));
       if (method === "POST" && path.length === 1)
         return json(await service.createMechanic(body, user.id), 201);
       if (method === "POST" && path[2] === "pay")
@@ -489,6 +480,14 @@ async function handle(req: NextRequest, context: Context) {
         {
           error:
             "Data sudah tersimpan. Periksa kode unik atau muat ulang halaman.",
+        },
+        409,
+      );
+    if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2004")
+      return json(
+        {
+          error:
+            "Data bertentangan dengan aturan transaksi. Muat ulang dan periksa kembali.",
         },
         409,
       );

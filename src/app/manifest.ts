@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "YONK JAYA — Bengkel Terus Jaya Motor",
+    name: "YONK JAYA - Bengkel Terus Jaya Motor",
     short_name: "YONK JAYA",
     description: "Stok Rapi, Bengkel Lancar",
     start_url: "/dashboard",

@@ -96,6 +96,7 @@ try {
 
   await page.goto(base + "/keuangan");
   await page
+    .locator(".page-heading")
     .getByRole("button", { name: "Catat transaksi", exact: true })
     .click();
   await dialog.getByLabel("Jenis transaksi").selectOption("EXPENSE");

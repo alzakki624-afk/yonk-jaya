@@ -25,6 +25,8 @@ const privateValues = [
   );
 const findings = [];
 for (const path of new Set(paths)) {
+  if (path.endsWith("/.streamlit/secrets.toml"))
+    findings.push(`${path}: Streamlit secrets`);
   if (/(^|\/)\.env(\.|$)/.test(path) && !path.endsWith(".env.example"))
     findings.push(`${path}: environment file`);
   if (

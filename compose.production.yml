@@ -39,9 +39,12 @@ services:
       SMTP_USER: ${SMTP_USER:-}
       SMTP_PASSWORD: ${SMTP_PASSWORD:-}
       SMTP_FROM: ${SMTP_FROM:-}
-      AI_API_URL: ${AI_API_URL:-}
-      AI_API_KEY: ${AI_API_KEY:-}
-    networks: [backend, proxy]
+      SSE_DATABASE_URL: ${SSE_DATABASE_URL:-}
+      MODEL_EXECUTABLE: ${MODEL_EXECUTABLE:-}
+    networks:
+      backend: {}
+      proxy:
+        aliases: [nextjs-app]
     depends_on:
       migrate: { condition: service_completed_successfully }
     security_opt: ["no-new-privileges:true"]
@@ -57,6 +60,30 @@ services:
       interval: 30s
       timeout: 5s
       retries: 3
+  model-worker:
+    profiles: [model]
+    image: ${MODEL_WORKER_IMAGE:-${MIGRATION_IMAGE}}
+    command: ["node", "node_modules/tsx/dist/cli.mjs", "scripts/model-worker.ts"]
+    user: node
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: ${DATABASE_URL:?Required restricted runtime connection}
+      MODEL_EXECUTABLE: ${MODEL_EXECUTABLE:-}
+      MODEL_ARGS: ${MODEL_ARGS:-[]}
+    volumes:
+      - ./models:/models:ro
+    networks: [backend]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    read_only: true
+    tmpfs: ["/tmp:rw,noexec,nosuid,size=64m"]
+    mem_limit: 1g
+    cpus: 1.0
+    pids_limit: 64
+
 networks:
   backend:
     internal: true

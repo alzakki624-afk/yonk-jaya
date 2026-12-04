@@ -5,6 +5,13 @@ import { Client } from "pg";
 import { db } from "../src/lib/db";
 import * as service from "../src/lib/services";
 import { analytics } from "../src/lib/analytics";
+import { saleHistory, financeHistory } from "../src/lib/history";
+import { inbox, markNotificationsRead } from "../src/lib/notifications";
+import { processModelJob } from "../src/lib/model-worker";
+import { assistantRequest, assistantResult } from "../src/lib/model-jobs";
+import { modelOutputSchema } from "../src/lib/model-contract";
+import { withRowActor } from "../src/lib/row-access";
+import { resolve } from "node:path";
 import { localDate } from "../src/lib/format";
 
 if (
@@ -247,7 +254,7 @@ test("snapshot menghitung seluruh nota di luar batas daftar dan menyaring akses 
   });
   try {
     const ownerSnapshot = await service.snapshot("OWNER");
-    assert.equal(ownerSnapshot.sales.length, 500);
+    assert.equal(ownerSnapshot.sales.length, 20);
     const original = before.dailySales.find((row) => row.date === today)!;
     const latest = ownerSnapshot.dailySales.find((row) => row.date === today)!;
     assert.equal(latest.count, original.count + 501);
@@ -261,6 +268,270 @@ test("snapshot menghitung seluruh nota di luar batas daftar dan menyaring akses 
   } finally {
     await db.sale.deleteMany({ where: { requestKey: { startsWith: key } } });
   }
+});
+test("histori berhalaman tidak mengubah total dan filter berlaku di server", async () => {
+  const q = await saleHistory({ page: "1", status: "PAID" });
+  assert.ok(q.items.every((row) => row.status === "PAID"));
+  const invalid = await saleHistory({ page: "1", query: "does-not-exist" });
+  assert.equal(invalid.count, 0);
+  const ledger = await financeHistory({
+    from: today,
+    to: today,
+    method: "CASH",
+  });
+  const entries = await db.cashEntry.findMany({
+    where: { date: today, method: "CASH" },
+  });
+  assert.equal(
+    ledger.income - ledger.expense,
+    entries.reduce(
+      (n, e) => n + (e.kind === "INCOME" ? e.amount : -e.amount),
+      0,
+    ),
+  );
+});
+test("constraint menolak pembayaran kurang, kas tanpa referensi, dan stok tanpa histori", async () => {
+  const paid = await db.sale.findFirstOrThrow({
+    where: { status: "PAID", total: { gt: 0 } },
+  });
+  await assert.rejects(
+    db.sale.update({ where: { id: paid.id }, data: { tendered: 0 } }),
+  );
+  await assert.rejects(
+    db.cashEntry.create({
+      data: {
+        date: today,
+        category: "Penjualan",
+        description: "Invalid reference",
+        kind: "INCOME",
+        amount: 1,
+      },
+    }),
+  );
+  await assert.rejects(
+    db.product.update({
+      where: { id: product },
+      data: { stock: { increment: 1 } },
+    }),
+  );
+});
+test("pembayaran bulanan mencakup seluruh hari dan menolak periode tumpang tindih", async () => {
+  const m = await service.createMechanic(
+    {
+      name: "Uji bulanan",
+      specialty: "Servis",
+      phone: "",
+      dailyMinimum: 35000,
+      payCycle: "MONTHLY",
+      monthlyMinimum: 900000,
+    },
+    owner,
+  );
+  let paymentId = "";
+  try {
+    const payment = await service.payWage(
+      m.id,
+      { date: "2024-02-15", cycle: "MONTHLY", bonus: 50000 },
+      owner,
+    );
+    paymentId = payment.id;
+    assert.equal(payment.periodStart, "2024-02-01");
+    assert.equal(payment.date, "2024-02-29");
+    assert.equal(payment.total, 950000);
+    assert.equal(await db.wageDay.count({ where: { paymentId } }), 29);
+    await assert.rejects(
+      service.payWage(
+        m.id,
+        { date: "2024-02-01", cycle: "MONTHLY", bonus: 0 },
+        owner,
+      ),
+      /sudah dibayar/,
+    );
+    await db.mechanic.update({
+      where: { id: m.id },
+      data: { payCycle: "DAILY" },
+    });
+    await assert.rejects(
+      service.payWage(
+        m.id,
+        { date: "2024-02-15", cycle: "DAILY", bonus: 0 },
+        owner,
+      ),
+      /sudah dibayar/,
+    );
+  } finally {
+    await db.$transaction(async (tx) => {
+      await tx.cashEntry.deleteMany({ where: { wageId: paymentId } });
+      await tx.wagePayment.deleteMany({ where: { mechanicId: m.id } });
+      await tx.mechanic.delete({ where: { id: m.id } });
+    });
+  }
+});
+test("notifikasi dan hasil model terisolasi per penerima, termasuk role PostgreSQL terbatas", async () => {
+  const u = await db.user.create({
+    data: {
+      name: "Montir privasi",
+      email: "privacy@example.test",
+      passwordHash: "not-a-login-hash",
+      role: "MECHANIC",
+      status: "ACTIVE",
+      mechanicId: mechanic,
+    },
+  });
+  await service.moveProduct(product, "B-2", owner);
+  const own = await inbox(u.id);
+  assert.ok(own.items.length > 0);
+  const privateOwner = (await inbox(owner)).items.find(
+    (n) => n.category !== "stok",
+  )!;
+  assert.ok(privateOwner);
+  assert.equal((await markNotificationsRead(u.id, privateOwner.id)).count, 0);
+  const client = new Client({ connectionString: process.env.DATABASE_URL });
+  await client.connect();
+  const role = "rls_test_" + randomUUID().replaceAll("-", "");
+  try {
+    await client.query("BEGIN");
+    await client.query(`CREATE ROLE ${role} NOLOGIN NOSUPERUSER NOBYPASSRLS`);
+    await client.query(`GRANT USAGE ON SCHEMA public TO ${role}`);
+    await client.query(`GRANT SELECT, UPDATE ON "Notification" TO ${role}`);
+    await client.query(`SET LOCAL ROLE ${role}`);
+    assert.equal(
+      (await client.query('SELECT id FROM "Notification"')).rowCount,
+      0,
+    );
+    await client.query("SELECT set_config('yonk.user_id', $1, true)", [u.id]);
+    const visible = await client.query('SELECT "userId" FROM "Notification"');
+    assert.ok(visible.rowCount! > 0);
+    assert.ok(visible.rows.every((r) => r.userId === u.id));
+    assert.equal(
+      (
+        await client.query(
+          'UPDATE "Notification" SET "readAt" = NOW() WHERE id = $1',
+          [privateOwner.id],
+        )
+      ).rowCount,
+      0,
+    );
+  } finally {
+    await client.query("ROLLBACK");
+    await client.end();
+  }
+  const previous = {
+    executable: process.env.MODEL_EXECUTABLE,
+    args: process.env.MODEL_ARGS,
+  };
+  process.env.MODEL_EXECUTABLE = process.execPath;
+  process.env.MODEL_ARGS = JSON.stringify([
+    resolve("tests/fixtures/model-adapter.cjs"),
+  ]);
+  try {
+    const job = await withRowActor(u.id, (tx) =>
+      tx.modelJob.create({
+        data: {
+          userId: u.id,
+          eventKey: "model-fixture",
+          input: {
+            version: "1",
+            actor: { role: "MECHANIC", mechanicId: mechanic },
+          },
+        },
+      }),
+    );
+    assert.equal(await processModelJob(), true);
+    assert.equal(
+      (
+        await withRowActor(u.id, (tx) =>
+          tx.modelJob.findUniqueOrThrow({ where: { id: job.id } }),
+        )
+      ).status,
+      "SUCCEEDED",
+    );
+    const findings = (await inbox(u.id)).items.filter(
+      (n) => n.source === "MODEL",
+    );
+    assert.equal(findings.length, 1);
+    assert.equal(findings[0].category, "stok");
+  } finally {
+    if (previous.executable === undefined) delete process.env.MODEL_EXECUTABLE;
+    else process.env.MODEL_EXECUTABLE = previous.executable;
+    if (previous.args === undefined) delete process.env.MODEL_ARGS;
+    else process.env.MODEL_ARGS = previous.args;
+  }
+});
+test("pertanyaan manual membatasi antrean bersamaan dan mengembalikan hasil sesuai akun", async () => {
+  const user = await db.user.findUniqueOrThrow({
+    where: { email: "privacy@example.test" },
+  });
+  const previous = {
+    executable: process.env.MODEL_EXECUTABLE,
+    args: process.env.MODEL_ARGS,
+  };
+  process.env.MODEL_EXECUTABLE = process.execPath;
+  process.env.MODEL_ARGS = JSON.stringify([
+    resolve("tests/fixtures/model-adapter.cjs"),
+  ]);
+  try {
+    const questions = await Promise.allSettled(
+      Array.from({ length: 4 }, () =>
+        assistantRequest(user, "Ringkas pekerjaan saya"),
+      ),
+    );
+    const ids: string[] = [];
+    for (const result of questions) {
+      if (result.status === "fulfilled") {
+        assert.equal(result.value.mode, "queued");
+        assert.ok(result.value.jobId);
+        ids.push(result.value.jobId);
+      } else {
+        assert.equal(result.reason.status, 429);
+      }
+    }
+    assert.equal(ids.length, 3);
+    assert.equal(await processModelJob(), true);
+    const completed = await withRowActor(user.id, (tx) =>
+      tx.modelJob.findFirstOrThrow({
+        where: { id: { in: ids }, status: "SUCCEEDED" },
+        select: { id: true },
+      }),
+    );
+    const result = await assistantResult(user.id, completed.id);
+    const output = modelOutputSchema.parse(result.output);
+    assert.equal(output.modelVersion, "protocol-test");
+    assert.deepEqual(
+      output.findings.map((f) => f.category),
+      ["stok"],
+    );
+    await assert.rejects(assistantResult(owner, completed.id), { status: 404 });
+  } finally {
+    if (previous.executable === undefined) delete process.env.MODEL_EXECUTABLE;
+    else process.env.MODEL_EXECUTABLE = previous.executable;
+    if (previous.args === undefined) delete process.env.MODEL_ARGS;
+    else process.env.MODEL_ARGS = previous.args;
+  }
+});
+test("laporan Streamlit membaca KPI yang sama dengan Analisis dan membatasi peran pembaca", async () => {
+  const live = await analytics({ source: "live", from: today, to: today });
+  const [result] = await db.$queryRaw<
+    Array<{ n: bigint; revenue: bigint; units: bigint; profit: bigint }>
+  >`
+    SELECT sum(receipts)::bigint AS n, sum(revenue)::bigint AS revenue,
+           sum(units)::bigint AS units, sum(revenue-cogs)::bigint AS profit
+    FROM workshop_reporting.sales_hourly WHERE day = CAST(${today} AS date)`;
+  assert.deepEqual(
+    [result.n, result.revenue, result.units, result.profit].map(Number),
+    [
+      live.transactions,
+      Math.round(live.revenue),
+      live.units,
+      Math.round(live.grossProfit),
+    ],
+  );
+  const [access] = await db.$queryRaw<
+    Array<{ owner: boolean; mechanic: boolean }>
+  >`
+    SELECT workshop_reporting.can_view('owner@example.test') AS owner,
+           workshop_reporting.can_view('privacy@example.test') AS mechanic`;
+  assert.deepEqual(access, { owner: true, mechanic: false });
 });
 test("tutup kas mengunci mutasi hari ini dan transaksi mundur tanggal", async () => {
   const close = await service.closeCash(

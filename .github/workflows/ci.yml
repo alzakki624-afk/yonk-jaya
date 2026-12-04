@@ -39,6 +39,12 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - name: Verify Streamlit views and charts
+        run: |
+          python3 -m venv "$RUNNER_TEMP/streamlit"
+          "$RUNNER_TEMP/streamlit/bin/pip" install -r streamlit/requirements.txt
+          "$RUNNER_TEMP/streamlit/bin/python" -m unittest discover -s streamlit -p 'test_*.py'
+      - run: npm run check:prisma
       - run: npm run check:secrets
       - run: npm run typecheck
       - run: npm run lint

@@ -186,7 +186,7 @@ export function AuthScreen({
                     <b>{step > 1 ? <CheckCircle2 size={14} /> : "1"}</b>Data
                     diri
                   </span>
-                  <span>—</span>
+                  <span>-</span>
                   <span className={step === 2 ? "current" : ""}>
                     <b>2</b>Peran & keamanan
                   </span>

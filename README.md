@@ -17,12 +17,16 @@ Proyek capstone **Asah 2026**, tim **AbanXku**, ID **A26-CS049**.
 | Dashboard     | Ringkasan operasional, tren penjualan, daftar nota, dan notifikasi stok                             |
 | Stok & Lokasi | Katalog barang, pencarian rak, penerimaan barang, pergerakan stok, dan pengarsipan                  |
 | Kasir & Nota  | Transaksi barang dan jasa, draf, penyelesaian servis, pelunasan, kembalian, serta cetak nota        |
-| Montir        | Pembagian pekerjaan, perhitungan ongkos, bonus, pembayaran, dan riwayat                             |
-| Keuangan      | Buku kas, pemasukan dan pengeluaran, rekap periode, ekspor CSV, serta tutup kas                     |
+| Montir        | Pembagian pekerjaan, ongkos harian, mingguan dan bulanan, bonus, pembayaran, dan riwayat            |
+| Keuangan      | Buku kas, pemasukan dan pengeluaran, rekap periode, ekspor PDF, XLSX dan CSV, serta tutup kas       |
 | Analisis      | Enam KPI, delapan visualisasi, filter periode/kategori, rekomendasi stok, dan keterkaitan pembelian |
 | Akun          | Login, pendaftaran dengan persetujuan pemilik, pemulihan kata sandi, profil, dan pembatasan akses   |
 
 Antarmuka mendukung desktop, tablet, dan ponsel, dengan tema **Clear** dan **Tinted**. Peran Pemilik, Kasir, dan Montir mempunyai hak akses berbeda; akun montir hanya dapat melihat pekerjaan dan ongkos profil yang dihubungkan kepadanya.
+
+Installer Windows, macOS dan Linux menggunakan server HTTPS bengkel dan database PostgreSQL yang sama. [Panduan desktop](docs/DESKTOP.md) | [Unduhan rilis](https://github.com/alzakki624-afk/yonk-jaya/releases)
+
+Pemilik mengelola identitas bengkel, konten dashboard, nota, akses tim dan URL Streamlit melalui Pengaturan. Pemberitahuan operasional tersimpan di lonceng setiap penerima. Tim AI dapat menambahkan temuan model melalui [kontrak worker lokal](docs/INTEGRATIONS.md). Dashboard Streamlit membaca ringkasan PostgreSQL melalui [koneksi baca khusus](docs/STREAMLIT.md).
 
 ## Analisis dan data
 

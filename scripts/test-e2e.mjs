@@ -41,7 +41,7 @@ const fixtureDb = new Client({ connectionString: target.toString() });
 await fixtureDb.connect();
 // All cleanup is confined to the explicitly named _ui_test database.
 await fixtureDb.query(
-  'TRUNCATE "AuditLog", "CashClose", "CashEntry", "WagePayment", "SaleLine", "Sale", "StockMovement", "Product", "Mechanic", "Session", "PasswordReset", "LoginAttempt", "User" CASCADE',
+  'TRUNCATE "WorkshopSettings", "AuditLog", "CashClose", "CashEntry", "WagePayment", "SaleLine", "Sale", "StockMovement", "Product", "Mechanic", "Session", "PasswordReset", "LoginAttempt", "User" CASCADE',
 );
 await fixtureDb.end();
 run(["node_modules/tsx/dist/cli.mjs", "prisma/seed.ts"]);

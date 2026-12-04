@@ -7,7 +7,7 @@ YONK JAYA ditujukan untuk operasional satu bengkel. Kapasitas ditentukan oleh uk
 - Pool PostgreSQL maksimum 10 koneksi per proses Node; satu koneksi tambahan untuk LISTEN bersama. Heartbeat SSE melakukan satu kueri batch, bukan satu kueri per tab. Setiap replika mendengar NOTIFY dari database yang sama.
 - Maksimal 128 request API aktif per proses. Request berlebih mendapat 503/Retry-After; batas frekuensi per akun tersimpan atomik di PostgreSQL dan menghasilkan 429/Retry-After. Ini mengurangi beban internal, tetapi serangan volumetrik harus ditangani sebelum aplikasi.
 - SSE maksimal 1.000 stream per proses dan lima tab per akun. Antrean tiap stream terbatas; sesi dicabut terdeteksi pada heartbeat berikutnya (maksimal sekitar 20 detik). API biasa selalu memeriksa sesi saat request.
-- Akuisisi transaksi dibatasi 10 detik, eksekusi transaksi dan statement timeout 15 detik; stok/pembayaran memakai transaksi dan constraint. Snapshot menghitung KPI seluruh populasi, meskipun daftar nota dibatasi 500. Pemberitahuan frontend digabung selama 180ms dan tidak memuat ulang tab tersembunyi.
+- Akuisisi transaksi dibatasi 10 detik, eksekusi transaksi dan statement timeout 15 detik; stok/pembayaran memakai transaksi dan constraint. Snapshot menghitung KPI seluruh populasi, meskipun halaman nota menampilkan 20 baris. Pemberitahuan frontend digabung selama 180ms dan tidak memuat ulang tab tersembunyi.
 
 Dengan N replika, anggarkan paling sedikit `N × (10 pool + 1 LISTEN)` ditambah koneksi migrasi, backup, pemantauan dan cadangan administrator. Jangan menaikkan replika tanpa meninjau max_connections. [Panduan node-postgres](https://node-postgres.com/guides/pool-sizing).
 

@@ -20,3 +20,7 @@ docs/CAPSTONE-CHECKLIST.md
 docs/AI-AND-TIMELINE.md
 scripts/audit_sources.py
 scripts/document-audit.py
+
+desktop
+streamlit
+.vscode

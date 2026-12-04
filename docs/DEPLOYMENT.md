@@ -24,15 +24,16 @@ MIGRATION_IMAGE=ghcr.io/alzakki624-afk/yonk-jaya:SHA_COMMIT-migrate
 PROXY_NETWORK=nginx-proxy-manager_default
 DEMO_DATA=false
 SEED_ADMIN_EMAIL=EMAIL_PEMILIK
-SEED_ADMIN_PASSWORD=PASSWORD_AWAL_MINIMAL_12_KARAKTER
+SEED_ADMIN_PASSWORD=PASSWORD_AWAL_MINIMAL_15_KARAKTER
 SEED_ADMIN_NAME=Pemilik Bengkel
 SMTP_HOST=HOST_SMTP
 SMTP_PORT=587
 SMTP_USER=USER_SMTP
 SMTP_PASSWORD=PASSWORD_SMTP
 SMTP_FROM=EMAIL_PENGIRIM
-AI_API_URL=
-AI_API_KEY=
+SSE_DATABASE_URL=
+MODEL_EXECUTABLE=
+MODEL_ARGS=[]
 ```
 
 Password DB pada URL harus sesuai POSTGRES_PASSWORD. Network proxy harus sama dengan network Nginx Proxy Manager yang benar-benar ada (`docker network ls`). Compose produksi tidak mem-publish port aplikasi 3000 maupun PostgreSQL 5432 ke internet.
@@ -54,7 +55,7 @@ Seed dengan DEMO_DATA=false hanya membuat owner. Setelah berhasil, simpan passwo
 
 ## Nginx Proxy Manager
 
-Buat Proxy Host untuk domain bengkel, scheme `http`, forward hostname service app yang dapat dijangkau pada network bersama, port 3000. Aktifkan sertifikat TLS dan Force SSL. Domain harus sudah mengarah ke VPS. Untuk SSE, tambahkan pada Advanced:
+Buat Proxy Host untuk domain bengkel dengan scheme `http`, forward hostname `nextjs-app` dan port 3000. Alias tersebut ada pada jaringan bersama Nginx Proxy Manager. Aktifkan sertifikat TLS dan Force SSL. Domain harus sudah mengarah ke VPS. Untuk SSE, tambahkan pada Advanced:
 
 ```nginx
 proxy_buffering off;

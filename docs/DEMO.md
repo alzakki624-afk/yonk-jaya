@@ -11,9 +11,9 @@ Gunakan database demo. Beri tahu peserta bahwa nama pelanggan, montir dan transa
 5. **Simpan draf (1 menit).** Simpan tanpa pembayaran. Detail nota terlihat, kas dan stok belum berubah. Tandai pekerjaan selesai. Status selesai tetap belum dianggap lunas.
 6. **Pembayaran (1 menit).** Bayar nota, pilih tunai, masukkan uang diterima; tampilkan kembalian. Simpan. Buka nota dan Cetak/simpan PDF. Tautan nota memerlukan login, bukan tautan publik tanpa kontrol akses.
 7. **Verifikasi lintas modul (2 menit).** Stok berkurang sesuai jumlah, kas masuk bertambah, pekerjaan/ongkos montir muncul, grafik dan 6 KPI analisis live diperbarui otomatis. Tunjukkan tab analisis tanpa menekan refresh. Filter periode/kategori untuk memeriksa populasi.
-8. **Analisis referensi (1 menit).** Pilih Sintetis tim DS, 1 Januari 2024–31 Desember 2025, semua kategori/status. Bandingkan angka pada DATA.md. Jelaskan data negatif historis dan perbedaan profit kotor vs arus kas. Buka tautan Looker Studio bila akun memiliki izin akses.
+8. **Analisis referensi (1 menit).** Pilih Sintetis tim DS, 1 Januari 2024–31 Desember 2025, semua kategori/status. Bandingkan angka pada DATA.md. Jelaskan data negatif historis dan perbedaan profit kotor vs arus kas. Jika pemilik sudah mengatur URL Streamlit, buka dashboard dari halaman Analisis.
 9. **Ongkos (1 menit).** Buka Montir, tampilkan minimum Rp35.000 saat ongkos terkumpul lebih kecil. Masukkan bonus bila diperlukan, bayar sekali. Pengeluaran dicatat otomatis. Pembayaran ongkos menutup pekerjaan montir hari itu; lakukan setelah seluruh nota servis dibayar.
-10. **Keuangan (1 menit).** Filter rentang, ganti harian/bulanan/tahunan, cari transaksi, unduh CSV. File dapat dibuka di Excel; CSV bukan workbook `.xlsx`.
+10. **Keuangan (1 menit).** Filter rentang, ganti harian/bulanan/tahunan, cari transaksi, unduh laporan PDF atau XLSX. Bandingkan total ekspor dengan periode dan filter yang sama di buku kas.
 11. **Tutup kas (terakhir).** Hitung uang tunai fisik, isi nominal dan catatan selisih. Transfer/QRIS tidak termasuk uang tunai. Setelah ditutup, transaksi kas pada periode tersebut dan tanggal sebelumnya ditolak.
 
 ## Skenario tambahan

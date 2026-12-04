@@ -17,26 +17,18 @@ import {
   Plus,
 } from "lucide-react";
 import { useWorkshop } from "./workshop";
-import { Kpi, Badge, Button, Empty } from "./ui";
+import { Kpi, Badge, Button, Empty, Pagination, FormError } from "./ui";
 import { NotchedPanel } from "./notched-panel";
-import {
-  money,
-  compact,
-  initials,
-  dateLabel,
-  timeLabel,
-  localDate,
-} from "@/lib/format";
-import type { Sale } from "@/lib/types";
+import { money, compact, initials, dateLabel, timeLabel } from "@/lib/format";
+import type { Sale, Serialized } from "@/lib/types";
+import type { saleHistory } from "@/lib/history";
+import { useQuery } from "./use-query";
 export function OperatingKpis() {
   const { data, open } = useWorkshop();
   const todaySummary = data.dailySales.find((s) => s.date === data.today);
   const revenue = todaySummary?.revenue ?? 0;
   const count = todaySummary?.count ?? 0;
-  const balance = data.cash.reduce(
-    (n, e) => n + (e.kind === "INCOME" ? e.amount : -e.amount),
-    0,
-  );
+  const balance = data.cashSummary.balance;
   const low = data.products.filter((p) => p.stock <= p.minStock).length;
   const history = data.dailySales.map((s) => s.revenue);
   const max = Math.max(...history, 1);
@@ -149,23 +141,49 @@ export function Overview() {
   );
 }
 export function InvoiceList({ dashboard = false }: { dashboard?: boolean }) {
-  const { data, open, notify } = useWorkshop();
+  const { data, revision, open, notify } = useWorkshop();
   const params = useSearchParams();
-  const [query, setQuery] = useState("");
-  const [status, setStatus] = useState("all");
-  const [period, setPeriod] = useState("all");
+  const [page, setPage] = useState(1);
+  const [query, setQueryValue] = useState("");
+  const [status, setStatusValue] = useState("all");
+  const [period, setPeriodValue] = useState("all");
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
+  const setQuery = (value: string) => {
+    setQueryValue(value);
+    setPage(1);
+  };
+  const setStatus = (value: string) => {
+    setStatusValue(value);
+    setPage(1);
+  };
+  const setPeriod = (value: string) => {
+    setPeriodValue(value);
+    setPage(1);
+  };
+
   const [selected, setSelected] = useState(params.get("nota") ?? "");
   const [mobileDetail, setMobileDetail] = useState(Boolean(params.get("nota")));
-  const filtered = data.sales.filter(
-    (s) =>
-      (status === "all" || s.status === status) &&
-      (period !== "today" ||
-        localDate(new Date(s.paidAt ?? s.createdAt)) === data.today) &&
-      `${s.number} ${s.customer} ${s.plate}`
-        .toLowerCase()
-        .includes(query.toLowerCase()),
+  const search = new URLSearchParams({ query, status, page: String(page) });
+  if (period === "today") {
+    search.set("from", data.today);
+    search.set("to", data.today);
+  }
+  if (period === "custom") {
+    if (from) search.set("from", from);
+    if (to) search.set("to", to);
+  }
+  if (!query && status === "all" && period === "all" && params.get("nota"))
+    search.set("id", params.get("nota")!);
+  const result = useQuery<Serialized<Awaited<ReturnType<typeof saleHistory>>>>(
+    `sales?${search}`,
+    revision,
   );
-  const sale = filtered.find((s) => s.id === selected) ?? filtered[0];
+  const filtered = result.data?.items ?? [];
+  const sale =
+    filtered.find((s) => s.id === selected) ??
+    result.data?.selected ??
+    filtered[0];
   const select = (s: Sale) => {
     setSelected(s.id);
     setMobileDetail(true);
@@ -182,6 +200,7 @@ export function InvoiceList({ dashboard = false }: { dashboard?: boolean }) {
   };
   return (
     <>
+      <FormError error={result.error ?? ""} />
       <div className="filter-bar">
         <div className="filter-label">
           Filter aktif{" "}
@@ -209,9 +228,35 @@ export function InvoiceList({ dashboard = false }: { dashboard?: boolean }) {
             onChange={(e) => setPeriod(e.target.value)}
           >
             <option value="all">Semua tanggal</option>
+            <option value="custom">Rentang tanggal</option>
+            <option value="custom">Rentang tanggal</option>
             <option value="today">Hari ini · {dateLabel(data.today)}</option>
           </select>
         </div>
+        {period === "custom" && (
+          <>
+            <input
+              type="date"
+              aria-label="Awal periode nota"
+              value={from}
+              max={to || undefined}
+              onChange={(e) => {
+                setFrom(e.target.value);
+                setPage(1);
+              }}
+            />
+            <input
+              type="date"
+              aria-label="Akhir periode nota"
+              value={to}
+              min={from || undefined}
+              onChange={(e) => {
+                setTo(e.target.value);
+                setPage(1);
+              }}
+            />
+          </>
+        )}
         <div className="search-box">
           <Search size={16} />
           <input
@@ -226,6 +271,8 @@ export function InvoiceList({ dashboard = false }: { dashboard?: boolean }) {
             setQuery("");
             setStatus("all");
             setPeriod("all");
+            setFrom("");
+            setTo("");
           }}
         >
           Reset filter
@@ -235,7 +282,9 @@ export function InvoiceList({ dashboard = false }: { dashboard?: boolean }) {
         <div className="panel-topline">
           <h2>
             {dashboard ? "Aktivitas bengkel" : "Daftar nota"}{" "}
-            <span className="ml-2 text-white/50">{filtered.length}</span>
+            <span className="ml-2 text-white/50">
+              {result.data?.count ?? 0}
+            </span>
           </h2>
           <div className="tabs" aria-label="Tampilan nota">
             <button
@@ -252,7 +301,7 @@ export function InvoiceList({ dashboard = false }: { dashboard?: boolean }) {
             >
               Draf{" "}
               <span className="tab-count">
-                {data.sales.filter((s) => s.status === "DRAFT").length}
+                {result.data?.counts.DRAFT ?? 0}
               </span>
             </button>
             <button
@@ -261,9 +310,7 @@ export function InvoiceList({ dashboard = false }: { dashboard?: boolean }) {
               onClick={() => setStatus("PAID")}
             >
               Lunas{" "}
-              <span className="tab-count">
-                {data.sales.filter((s) => s.status === "PAID").length}
-              </span>
+              <span className="tab-count">{result.data?.counts.PAID ?? 0}</span>
             </button>
           </div>
           <ReceiptText size={17} className="text-white/50 hidden sm:block" />
@@ -330,7 +377,7 @@ export function InvoiceList({ dashboard = false }: { dashboard?: boolean }) {
                 <div className="detail-meta">
                   <div>
                     <small>Bengkel</small>
-                    <strong>Terus Jaya Motor</strong>
+                    <strong>{data.settings.name}</strong>
                   </div>
                   <div>
                     <small>Pelanggan</small>
@@ -479,6 +526,10 @@ export function InvoiceList({ dashboard = false }: { dashboard?: boolean }) {
               </div>
             </article>
           </div>
+        ) : result.loading ? (
+          <div className="panel-empty" role="status">
+            Memuat daftar nota...
+          </div>
         ) : (
           <div className="panel-empty">
             <Empty
@@ -498,12 +549,18 @@ export function InvoiceList({ dashboard = false }: { dashboard?: boolean }) {
           </div>
         )}
       </NotchedPanel>
-      {data.sales.length === 500 && (
-        <p className="data-note">
-          Menampilkan 500 nota terbaru. Analisis dan rekap kas tetap dihitung
-          dari seluruh data.
+      {result.loading && (
+        <p className="small muted" role="status">
+          Memuat daftar nota...
         </p>
       )}
+      <Pagination
+        page={result.data?.page ?? page}
+        pages={result.data?.pages ?? 1}
+        count={result.data?.count ?? 0}
+        onChange={setPage}
+        disabled={result.loading}
+      />
     </>
   );
 }

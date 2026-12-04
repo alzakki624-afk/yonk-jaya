@@ -78,7 +78,10 @@ def dashboard():
     left, right = st.columns(2)
     with left:
         st.subheader("Pendapatan per kategori")
-        st.bar_chart(items.groupby("category")["revenue"].sum(), horizontal=True)
+        if items.empty:
+            st.caption("Belum ada penjualan pada periode ini.")
+        else:
+            st.bar_chart(items.groupby("category")["revenue"].sum(), horizontal=True)
         st.subheader("Proporsi status stok saat ini")
         st.vega_lite_chart(stock, {"mark": {"type": "arc", "innerRadius": 46},
                             "encoding": {"theta": {"field": "products", "type": "quantitative"},
@@ -101,12 +104,18 @@ def dashboard():
     with right:
         st.subheader("10 item paling laris")
         ranking = items.groupby("name")["units"].sum().sort_values(ascending=False).head(10)
-        st.bar_chart(ranking, horizontal=True, sort="-x")
+        if ranking.empty:
+            st.caption("Belum ada barang atau jasa terjual.")
+        else:
+            st.bar_chart(ranking, horizontal=True, sort="-units")
         st.subheader("Pemasukan dan pengeluaran bulanan")
         def monthly(frame, column):
             return frame.groupby(pd.to_datetime(frame.day).dt.strftime("%Y-%m"))[column].sum()
         trend = pd.concat([monthly(hourly, "revenue"), monthly(expense, "expense")], axis=1).fillna(0)
-        st.line_chart(trend.rename(columns={"revenue": "Pemasukan", "expense": "Pengeluaran"}))
+        if trend.empty:
+            st.caption("Belum ada pemasukan atau pengeluaran.")
+        else:
+            st.line_chart(trend.rename(columns={"revenue": "Pemasukan", "expense": "Pengeluaran"}))
         st.subheader("Transaksi per jam (WIB)")
         st.bar_chart(hourly.groupby("hour")["receipts"].sum().reindex(range(24), fill_value=0))
         st.subheader("Key Insight")

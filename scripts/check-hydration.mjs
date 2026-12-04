@@ -18,36 +18,39 @@ async function checkPage(context, path, mutation) {
     page.setDefaultTimeout(60000);
     const warnings = [];
     const errors = [];
-    let changedControls = 0;
     page.on("pageerror", (error) => errors.push(error.name));
     page.on("console", (message) => {
       if (message.type() === "error" && /hydrat/i.test(message.text())) {
         warnings.push(message.text());
       }
     });
-    await page.route(origin + path, async (route) => {
-      const response = await route.fetch({ timeout: 120000 });
-      assert.equal(response.status(), 200);
-      let html = await response.text();
-      assert.doesNotMatch(html, /\sfdprocessedid=/);
-      if (mutation === "extension") {
-        html = html.replace(
-          /<(button|input|select|textarea)(?=[\s>])/g,
-          (tag) => {
-            changedControls++;
-            return tag + ' fdprocessedid="test-form-extension"';
-          },
-        );
-      } else if (mutation === "app-attribute") {
-        // An unrelated accessibility mismatch must still reach React's console.
-        html = html.replace('aria-label="Tampilkan kata sandi"', (label) => {
-          changedControls++;
-          return label.replace("Tampilkan", "Buka");
-        });
-      }
-      await route.fulfill({ response, body: html });
-    });
-    await page.goto(origin + path, { waitUntil: "domcontentloaded" });
+    await page.addInitScript((mode) => {
+      window.changedControls = 0;
+      if (mode === "clean") return;
+      const selector = mode === "extension"
+        ? "input,button,select,textarea"
+        : 'button[aria-label="Tampilkan kata sandi"]';
+      const seen = new WeakSet();
+      const mark = (control) => {
+        if (seen.has(control)) return;
+        seen.add(control);
+        if (mode === "extension") control.setAttribute("fdprocessedid", "test-form-extension");
+        else control.setAttribute("aria-label", "Buka kata sandi");
+        window.changedControls++;
+      };
+      const observer = new MutationObserver(records => {
+        for (const record of records) for (const node of record.addedNodes) {
+          if (!(node instanceof Element)) continue;
+          if (node.matches(selector)) mark(node);
+          node.querySelectorAll(selector).forEach(mark);
+        }
+      });
+      observer.observe(document, { subtree: true, childList: true });
+      window.addEventListener("load", () => observer.disconnect(), { once: true });
+    }, mutation);
+    const response = await page.goto(origin + path, { waitUntil: "domcontentloaded" });
+    assert.equal(response.status(), 200);
+    assert.doesNotMatch(await response.text(), /\sfdprocessedid=/);
     await expect(page.locator(".startup-splash")).toHaveClass(/is-ready/, {
       timeout: 60000,
     });
@@ -63,6 +66,7 @@ async function checkPage(context, path, mutation) {
       await expect(page.getByRole("dialog")).toBeVisible();
     }
     assert.deepEqual(errors, []);
+    const changedControls = await page.evaluate(() => window.changedControls);
     if (mutation !== "clean") assert.ok(changedControls > 0);
     if (mutation === "app-attribute") {
       assert.ok(

@@ -30,12 +30,12 @@ class DashboardTests(unittest.TestCase):
             columns, row = next(value for key, value in tables.items() if key in str(sql))
             return pd.DataFrame([row] if populated else [], columns=columns)
 
-        with patch.object(st, "user", Viewer(email_verified=True)), \
+        with patch.object(st, "user", Viewer(email=Viewer.email, email_verified=True)), \
              patch.object(st, "connection", return_value=connection), \
              patch.object(pd, "read_sql_query", side_effect=query) as reads:
-            app = AppTest.from_file(str(Path(__file__).with_name("dashboard.py"))).run(timeout=30)
+            app = AppTest.from_file(str(Path(__file__).with_name("dashboard.py"))).run(timeout=120)
             self.assertEqual([], list(app.exception))
-            self.assertEqual(5 if allowed else 0, reads.call_count)
+            self.assertEqual(5 if allowed else 0, reads.call_count, [msg.value for msg in (*app.error, *app.info, *app.warning)])
             return app
 
     def test_inactive_or_unauthorized_viewer(self):

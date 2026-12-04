@@ -4,7 +4,7 @@
   "private": true,
   "description": "YONK JAYA - Manajemen Bengkel Terus Jaya Motor, A26-CS049",
   "scripts": {
-    "dev": "next dev --webpack --hostname 127.0.0.1",
+    "dev": "next dev --hostname 127.0.0.1",
     "build": "prisma generate && next build",
     "start": "node scripts/start.mjs",
     "typecheck": "next typegen && tsc --noEmit",
@@ -20,6 +20,7 @@
     "test:integration": "node scripts/test-integration.mjs",
     "test:ui": "node scripts/check-ui.mjs",
     "test:e2e": "node scripts/test-e2e.mjs",
+    "test:hydration": "node scripts/check-hydration.mjs",
     "check": "npm run typecheck && npm run lint && npm test && npm run check:secrets",
     "check:secrets": "node scripts/check-secrets.mjs",
     "check:prisma": "node scripts/check-prisma.mjs",

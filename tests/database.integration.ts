@@ -1,6 +1,7 @@
 import { before, after, test } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { Client } from "pg";
 import { db } from "../src/lib/db";
 import * as service from "../src/lib/services";
@@ -526,12 +527,38 @@ test("laporan Streamlit membaca KPI yang sama dengan Analisis dan membatasi pera
       Math.round(live.grossProfit),
     ],
   );
-  const [access] = await db.$queryRaw<
-    Array<{ owner: boolean; mechanic: boolean }>
-  >`
-    SELECT workshop_reporting.can_view('owner@example.test') AS owner,
-           workshop_reporting.can_view('privacy@example.test') AS mechanic`;
-  assert.deepEqual(access, { owner: true, mechanic: false });
+  const client = new Client({ connectionString: process.env.DATABASE_URL });
+  await client.connect();
+  try {
+    await client.query("BEGIN");
+    await client.query(
+      `INSERT INTO "User" (id, name, email, "passwordHash", role, status)
+       VALUES ($1, 'Kasir uji', 'cashier-report@example.test', 'unusable', 'CASHIER', 'ACTIVE'),
+              ($2, 'Akun nonaktif', 'disabled-report@example.test', 'unusable', 'CASHIER', 'DISABLED')`,
+      [randomUUID(), randomUUID()],
+    );
+    await client.query(readFileSync(resolve("scripts/database-reporting-role.sql"), "utf8"));
+    await client.query("SET LOCAL ROLE yonk_reporting");
+    const { rows: [access] } = await client.query(`
+      SELECT workshop_reporting.can_view('OWNER@example.test') AS owner,
+             workshop_reporting.can_view('cashier-report@example.test') AS cashier,
+             workshop_reporting.can_view('privacy@example.test') AS mechanic,
+             workshop_reporting.can_view('disabled-report@example.test') AS disabled,
+             workshop_reporting.can_view('unknown@example.test') AS unknown,
+             has_table_privilege('public."Sale"', 'SELECT') AS raw_sales,
+             has_table_privilege('public."User"', 'SELECT') AS raw_accounts,
+             has_table_privilege('workshop_reporting.sales_hourly', 'UPDATE') AS can_edit`);
+    assert.deepEqual(access, { owner: true, cashier: true, mechanic: false, disabled: false,
+      unknown: false, raw_sales: false, raw_accounts: false, can_edit: false });
+    const restrictedTotals = await client.query(
+      "SELECT sum(receipts)::int AS receipts FROM workshop_reporting.sales_hourly WHERE day = $1",
+      [today],
+    );
+    assert.equal(restrictedTotals.rows[0].receipts, live.transactions);
+  } finally {
+    await client.query("ROLLBACK");
+    await client.end();
+  }
 });
 test("tutup kas mengunci mutasi hari ini dan transaksi mundur tanggal", async () => {
   const close = await service.closeCash(

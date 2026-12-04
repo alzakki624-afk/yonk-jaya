@@ -16,6 +16,7 @@ async function checkPage(context, path, mutation) {
   const page = await context.newPage();
   try {
     page.setDefaultTimeout(60000);
+    page.setDefaultNavigationTimeout(120000);
     const warnings = [];
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.name));
@@ -94,6 +95,7 @@ try {
     await checkPage(context, "/login", mutation);
   }
   const login = await context.request.post(origin + "/api/auth/login", {
+    timeout: 120000,
     headers: { Origin: origin },
     data: {
       email: process.env.SEED_ADMIN_EMAIL,

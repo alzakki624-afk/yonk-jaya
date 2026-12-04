@@ -72,7 +72,9 @@ try {
     await new Promise((resolve) => setTimeout(resolve, 500));
   }
   if (!ready) throw new Error("UI test server unavailable");
-  if (process.argv.includes("--accounts-only")) {
+  if (process.argv.includes("--operation-previews")) {
+    run(["scripts/check-operation-previews.mjs"]);
+  } else if (process.argv.includes("--accounts-only")) {
     run(["scripts/check-account-privacy.mjs"]);
     process.exitCode = 0;
   } else {
@@ -92,6 +94,7 @@ try {
       run(["scripts/check-account-privacy.mjs"]);
     if (process.argv.includes("--full-ui")) {
       for (const script of [
+        "check-operation-previews",
         "check-ui",
         "check-auth-ui",
         "check-theme-ui",

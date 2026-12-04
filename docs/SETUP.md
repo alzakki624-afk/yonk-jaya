@@ -79,7 +79,7 @@ npm run build
 npm run start
 ```
 
-Skrip start menyiapkan aset standalone dan menjalankan server pada loopback. Mode pengembangan memakai Webpack; build produksi memakai perintah build Next.js. Hentikan server yang memakai output build sebelum membangun ulang.
+Skrip start menyiapkan aset standalone dan menjalankan server pada loopback. Pengembangan dan build produksi menggunakan bundler bawaan Next.js. Untuk memeriksa hidrasi pada server pengembangan yang sedang berjalan, jalankan `npm run test:hydration` dari terminal kedua.
 
 ## Email dan layanan eksternal
 

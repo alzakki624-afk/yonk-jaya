@@ -6,11 +6,16 @@ import pandas as pd
 import streamlit as st
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
+from streamlit.errors import StreamlitAPIException, StreamlitSecretNotFoundError
 
 
 st.set_page_config(page_title="Kinerja Bengkel Terus Jaya", layout="wide")
 st.title("Kinerja Bengkel Terus Jaya")
-if not st.user.is_logged_in:
+login_status = getattr(st.user, "is_logged_in", None)
+if login_status is None:
+    st.error("Konfigurasi masuk Google belum tersedia. Hubungi pengelola dashboard.")
+    st.stop()
+if not login_status:
     st.write("Masuk dengan akun Google yang terdaftar di bengkel.")
     if st.button("Masuk dengan Google"):
         st.login()
@@ -20,7 +25,6 @@ if not st.user.get("email") or st.user.get("email_verified") is not True:
     st.error("Alamat email akun harus terverifikasi.")
     st.stop()
 
-conn = st.connection("workshop", type="sql")
 today = datetime.now(ZoneInfo("Asia/Jakarta")).date()
 period = st.date_input("Periode penjualan (WIB)", (today.replace(day=1), today),
                        min_value=date(2000, 1, 1), max_value=today)
@@ -40,6 +44,11 @@ def rupiah(amount):
 def dashboard():
     params = {"start": period[0], "end": period[1]}
     where = " WHERE day BETWEEN :start AND :end"
+    try:
+        conn = st.connection("workshop", type="sql")
+    except (StreamlitAPIException, StreamlitSecretNotFoundError, SQLAlchemyError):
+        st.error("Koneksi laporan belum tersedia. Hubungi pengelola dashboard.")
+        return
     try:
         with conn.engine.connect().execution_options(isolation_level="REPEATABLE READ") as db:
             with db.begin():

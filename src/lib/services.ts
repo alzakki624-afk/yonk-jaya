@@ -698,7 +698,7 @@ export async function snapshot(role: string, userId?: string) {
     settings: {
       ...settingsDefaults,
       ...(settings ?? {}),
-      streamlitUrl: canReadFinance ? (settings?.streamlitUrl ?? "") : "",
+      streamlitUrl: canReadFinance ? (settings?.streamlitUrl ?? settingsDefaults.streamlitUrl) : "",
     },
     cashSummary: {
       balance: cashTotals.reduce(

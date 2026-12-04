@@ -14,6 +14,18 @@ class Viewer(dict):
 
 
 class DashboardTests(unittest.TestCase):
+    def test_identity_required_before_connecting_to_database(self):
+        guests = [
+            ({}, "Konfigurasi masuk Google belum tersedia."),
+            (Viewer(email=Viewer.email, email_verified=False), "Alamat email akun harus terverifikasi."),
+        ]
+        for guest, message in guests:
+            with self.subTest(message=message), patch.object(st, "user", guest), patch.object(st, "connection") as connect:
+                app = AppTest.from_file(str(Path(__file__).with_name("dashboard.py"))).run(timeout=120)
+                self.assertFalse(list(app.exception))
+                self.assertTrue(app.error[0].value.startswith(message))
+                connect.assert_not_called()
+
     def render(self, allowed, populated=False):
         connection = MagicMock()
         db = connection.engine.connect.return_value.execution_options.return_value.__enter__.return_value

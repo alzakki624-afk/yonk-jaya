@@ -1,6 +1,6 @@
 """Build a clean source ZIP and a private complete archive. Never include credentials/runtime state."""
 from pathlib import Path
-import hashlib, json, zipfile
+import hashlib, json, os, zipfile
 
 root = Path(__file__).resolve().parents[1]
 output = root / 'artifacts'
@@ -9,15 +9,18 @@ folders = {'src', 'public', 'data', 'prisma', 'scripts', 'tests', 'docs', '.gith
 files = {'README.md', 'package.json', 'package-lock.json', 'tsconfig.json',
          'next.config.ts', 'postcss.config.mjs', 'eslint.config.mjs', 'prisma.config.ts',
          '.gitignore', '.gitattributes', '.dockerignore', '.env.example', '.prettierignore', 'Dockerfile', 'compose.yml', 'compose.production.yml'}
-ignored_parts = {'node_modules', 'generated', '__pycache__', 'private', '.work', '.next', '.git', 'backups', 'dist', 'build'}
+ignored_parts = {'node_modules', 'generated', '__pycache__', 'private', '.work', '.next', '.git', 'backups', 'dist', 'build', '.venv'}
 local_only = {
     'docs/SOURCE-STATES.md', 'docs/UI-REVISION.md', 'docs/CAPSTONE-CHECKLIST.md',
     'docs/AI-AND-TIMELINE.md', 'scripts/audit_sources.py', 'scripts/document-audit.py',
+    'desktop/ui/hero-dashboard.png',
 }
 sources = []
 candidate_files = [root/name for name in files if (root/name).is_file()]
 for folder in folders:
-    candidate_files.extend(p for p in (root/folder).rglob('*') if p.is_file())
+    for directory, subdirs, names in os.walk(root / folder):
+        subdirs[:] = [name for name in subdirs if name not in ignored_parts]
+        candidate_files.extend(Path(directory) / name for name in names)
 for p in candidate_files:
     if not p.is_file(): continue
     rel = p.relative_to(root)

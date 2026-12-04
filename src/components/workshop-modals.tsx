@@ -705,7 +705,7 @@ function StockHistory({ product }: { product: Product }) {
             </div>
             <p>{m.note}</p>
             <small>
-              {dateLabel(m.createdAt)} ? {timeLabel(m.createdAt)} ? Saldo{" "}
+              {dateLabel(m.createdAt)} · {timeLabel(m.createdAt)} · Saldo{" "}
               {m.stockAfter}
             </small>
           </div>

@@ -72,20 +72,23 @@ try {
       })),
     );
   assert.ok(radii.length > 6 && radii.every((r) => r.radius >= r.height / 2));
-  const panel = page.locator(".workspace-panel .detail-panel").first();
-  const geometry = await panel.evaluate((el) => {
-    const parent = el.closest(".workspace-panel"),
-      s = getComputedStyle(parent);
-    return {
-      inner: parseFloat(getComputedStyle(el).borderBottomRightRadius),
-      outer: parseFloat(s.borderBottomRightRadius),
-      inset: parseFloat(s.paddingRight) + parseFloat(s.borderRightWidth),
-    };
-  });
-  assert.equal(
-    geometry.inner,
-    Math.max(geometry.outer / 2, geometry.outer - geometry.inset),
-  );
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const el = document.querySelector(".workspace-panel .detail-panel");
+        const parent = el?.closest(".workspace-panel");
+        if (!parent) return false;
+        const style = getComputedStyle(parent);
+        const outer = parseFloat(style.borderBottomRightRadius);
+        const inset =
+          parseFloat(style.paddingRight) + parseFloat(style.borderRightWidth);
+        return (
+          parseFloat(getComputedStyle(el).borderBottomRightRadius) ===
+          Math.max(outer / 2, outer - inset)
+        );
+      }),
+    )
+    .toBe(true);
   pass(
     "Hero asli termuat; navbar/tombol kapsul dan radius panel mengikuti inset border",
   );

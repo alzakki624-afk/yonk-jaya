@@ -133,7 +133,7 @@ export function Mechanics() {
       </div>
       <section className="ink-panel workspace-panel">
         <div className="panel-topline">
-          <h2>Tim bengkel ? {mechanics.length} montir</h2>
+          <h2>Tim bengkel · {mechanics.length} montir</h2>
           <span className="small text-white/70">Profil & pekerjaan</span>
         </div>
         {mechanic ? (
@@ -198,7 +198,7 @@ export function Mechanics() {
                       <div key={l.id} className="timeline-entry">
                         <strong>{l.name}</strong>
                         <p>
-                          {l.sale.number} ? {l.difficulty}
+                          {l.sale.number} · {l.difficulty}
                         </p>
                       </div>
                     ))}
@@ -263,7 +263,7 @@ function PayrollDetail({ mechanic }: { mechanic: Mechanic }) {
       {quote && (
         <>
           <p className="small mt-3">
-            {cycleLabels[quote.cycle]} ? {dateLabel(quote.period.from)} -{" "}
+            {cycleLabels[quote.cycle]} · {dateLabel(quote.period.from)} -{" "}
             {dateLabel(quote.period.to)}
           </p>
           <div className="detail-cards">

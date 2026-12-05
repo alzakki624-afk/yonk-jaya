@@ -26,7 +26,7 @@ Antarmuka mendukung desktop, tablet, dan ponsel, dengan tema **Clear** dan **Tin
 
 Installer Windows, macOS dan Linux menggunakan server HTTPS bengkel dan database PostgreSQL yang sama. [Panduan desktop](docs/DESKTOP.md) | [Unduhan rilis](https://github.com/alzakki624-afk/yonk-jaya/releases)
 
-Pemilik mengelola identitas bengkel, konten dashboard, nota, akses tim dan URL Streamlit melalui Pengaturan. Pemberitahuan operasional tersimpan di lonceng setiap penerima. Tim AI dapat menambahkan temuan model melalui [kontrak worker lokal](docs/INTEGRATIONS.md). Dashboard Streamlit membaca ringkasan PostgreSQL melalui [koneksi baca khusus](docs/STREAMLIT.md).
+Pemilik mengelola identitas bengkel, konten dashboard, nota, akses tim dan URL Streamlit melalui Pengaturan. Panel **Pesan bengkel** dan lonceng menampilkan stok habis atau menipis serta pemberitahuan sesuai peran. Pilih **Tanya asisten** untuk meminta rincian restok atau ringkasan pekerjaan. Tim AI dapat menambahkan temuan model melalui [kontrak worker lokal](docs/INTEGRATIONS.md). Dashboard Streamlit membaca ringkasan PostgreSQL melalui [koneksi baca khusus](docs/STREAMLIT.md).
 
 ## Analisis dan data
 

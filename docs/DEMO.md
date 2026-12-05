@@ -44,6 +44,8 @@ Sediakan tabel: tanggal/peserta, tugas, waktu penyelesaian, berhasil/tidak, kesa
 
 ## Sidebar pesan dan privasi montir
 
-Klik ikon pesan di kanan navbar. Sidebar muncul dari kanan desktop dan memenuhi layar ponsel. Pemilik atau kasir dapat mencoba “Barang apa yang perlu direstok?”. Montir dapat menanyakan pekerjaan dan ongkosnya sendiri. Label jawaban menunjukkan sumbernya. Pada instalasi dengan worker model aktif, temuan yang ditujukan kepada akun juga masuk ke lonceng dan dapat ditandai sudah dibaca. Escape mengembalikan fokus ke tombol pemicu.
+Buka **Pesan bengkel** dari ikon pesan di navbar. Pilih **Habis** atau **Menipis** untuk memeriksa sisa stok, batas minimum dan rak barang. Lonceng menampilkan daftar stok yang sama beserta pemberitahuan sesuai peran.
+
+Pilih **Tanya asisten**. Coba “Barang apa yang perlu direstok?” untuk melihat daftar stok di dalam jawaban. Montir dapat menanyakan pekerjaan dan ongkosnya sendiri. Label pada jawaban menunjukkan sumbernya. Escape menutup panel dan mengembalikan fokus ke ikon pesan.
 
 Di Pengaturan pemilik, pilih profil montir pada akun staf lalu setujui/simpan hubungan. Masuk dengan akun montir tersebut: hanya pekerjaan dan ongkos profilnya yang tampil; akun yang belum dihubungkan mendapatkan daftar kosong. Kasir tetap mengelola nota bengkel bersama sesuai hak tugasnya.

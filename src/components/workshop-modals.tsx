@@ -421,17 +421,6 @@ export function BusinessModals({ request }: { request: ModalRequest }) {
         </div>
       </Modal>
     );
-  if (kind === "assistant")
-    return (
-      <Modal
-        title="Asisten bengkel"
-        description="Bantu membaca kondisi stok dan operasional. Keputusan tetap di tangan Anda."
-        side
-        onClose={close}
-      >
-        <Assistant />
-      </Modal>
-    );
   return null;
 }
 function ProductForm({ product }: { product?: Product }) {
@@ -1310,7 +1299,7 @@ function Receipt({ sale }: { sale: Sale }) {
     </div>
   );
 }
-function Assistant() {
+export function Assistant() {
   const { user } = useWorkshop();
   const mounted = useRef(true);
   useEffect(() => {
@@ -1320,7 +1309,7 @@ function Assistant() {
     };
   }, []);
   const [messages, setMessages] = useState<
-    Array<{ role: string; text: string; mode?: string }>
+    Array<{ role: string; text: string; mode?: string; showStock?: boolean }>
   >([]);
   const [prompt, setPrompt] = useState("");
   const [busy, setBusy] = useState(false);
@@ -1341,11 +1330,12 @@ function Assistant() {
     setPrompt("");
     setMessages((m) => [...m, { role: "user", text: text.trim() }]);
     try {
-      let result = await api<{ answer: string; mode: string; jobId?: string }>(
-        "assistant",
-        "POST",
-        { prompt: text },
-      );
+      let result = await api<{
+        answer: string;
+        mode: string;
+        jobId?: string;
+        showStock?: boolean;
+      }>("assistant", "POST", { prompt: text });
       if (result.jobId) {
         const jobId = result.jobId;
         let finished = false;
@@ -1360,7 +1350,7 @@ function Assistant() {
               "Model belum berhasil memproses pesan. Coba kembali setelah pengelola memeriksa adapter.",
             );
           if (job.status === "SUCCEEDED" && job.output) {
-            result = { mode: "ai", answer: job.output.answer };
+            result = { ...result, mode: "ai", answer: job.output.answer };
             finished = true;
             break;
           }
@@ -1373,7 +1363,12 @@ function Assistant() {
       }
       setMessages((m) => [
         ...m,
-        { role: "assistant", text: result.answer, mode: result.mode },
+        {
+          role: "assistant",
+          text: result.answer,
+          mode: result.mode,
+          showStock: result.showStock,
+        },
       ]);
     } catch (e) {
       setError((e as Error).message);
@@ -1398,10 +1393,9 @@ function Assistant() {
         ref={log}
         className="chat-log"
         role="region"
-        aria-label="Stok dan percakapan bengkel"
+        aria-label="Riwayat percakapan"
         tabIndex={0}
       >
-        <StockAttention />
         <div
           role="log"
           aria-label="Percakapan dengan asisten bengkel"
@@ -1439,6 +1433,7 @@ function Assistant() {
                 </Badge>
               )}
               <p className={m.mode ? "mt-2" : ""}>{m.text}</p>
+              {m.showStock && <StockAttention />}
             </div>
           ))}
           {busy && (

@@ -481,6 +481,7 @@ test("pertanyaan manual membatasi antrean bersamaan dan mengembalikan hasil sesu
     for (const result of questions) {
       if (result.status === "fulfilled") {
         assert.equal(result.value.mode, "queued");
+        assert.equal(result.value.showStock, false);
         assert.ok(result.value.jobId);
         ids.push(result.value.jobId);
       } else {
@@ -503,6 +504,12 @@ test("pertanyaan manual membatasi antrean bersamaan dan mengembalikan hasil sesu
       ["stok"],
     );
     await assert.rejects(assistantResult(owner, completed.id), { status: 404 });
+    const restock = await assistantRequest(
+      user,
+      "Apa saja barang yang perlu direstok?",
+    );
+    assert.equal(restock.mode, "queued");
+    assert.equal(restock.showStock, true);
   } finally {
     if (previous.executable === undefined) delete process.env.MODEL_EXECUTABLE;
     else process.env.MODEL_EXECUTABLE = previous.executable;

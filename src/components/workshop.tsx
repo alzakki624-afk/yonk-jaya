@@ -43,7 +43,7 @@ import type {
 import { api } from "@/lib/client";
 import { initials, dateLabel } from "@/lib/format";
 import { Button, Modal, Badge } from "./ui";
-import { BusinessModals } from "./workshop-modals";
+import { Assistant, BusinessModals } from "./workshop-modals";
 import { Overview } from "./overview";
 import { Inventory } from "./inventory";
 import { Cashier } from "./cashier";
@@ -385,11 +385,11 @@ export function Workshop({
             {
               <button
                 className="icon-button message-trigger"
-                onClick={() => setModal({ kind: "assistant" })}
-                aria-label="Buka pesan asisten bengkel"
+                onClick={() => setModal({ kind: "messages" })}
+                aria-label="Buka pesan bengkel"
                 aria-haspopup="dialog"
-                aria-expanded={modal?.kind === "assistant"}
-                title="Pesan asisten bengkel"
+                aria-expanded={modal?.kind === "messages"}
+                title="Pesan bengkel"
               >
                 <MessageCircle size={19} />
               </button>
@@ -521,22 +521,45 @@ export function Workshop({
             />
           </Modal>
         )}
-      {modal?.kind === "notifications" && (
+      {(modal?.kind === "notifications" ||
+        modal?.kind === "messages" ||
+        modal?.kind === "assistant") && (
         <Modal
-          title="Pemberitahuan"
-          description="Pembaruan operasional dan temuan model sesuai akses akun Anda."
+          title={
+            {
+              notifications: "Pemberitahuan",
+              messages: "Pesan bengkel",
+              assistant: "Asisten bengkel",
+            }[modal.kind]
+          }
+          description={
+            modal.kind === "assistant"
+              ? "Tanyakan tentang pekerjaan atau kondisi bengkel."
+              : "Pembaruan operasional dan temuan model sesuai akses akun Anda."
+          }
           side
           onClose={() => setModal(null)}
         >
-          <NotificationInbox
-            data={inbox.data}
-            error={inbox.error}
-            onClose={() => setModal(null)}
-            onRead={async (id) => {
-              await api("notifications/read", "POST", id ? { id } : {});
-              inbox.setData(await api<InboxData>("notifications"));
-            }}
-          />
+          {modal.kind === "assistant" ? (
+            <Assistant />
+          ) : (
+            <div className="stack">
+              {modal.kind === "messages" && (
+                <Button onClick={() => setModal({ kind: "assistant" })}>
+                  <Sparkles size={16} /> Tanya asisten
+                </Button>
+              )}
+              <NotificationInbox
+                data={inbox.data}
+                error={inbox.error}
+                onClose={() => setModal(null)}
+                onRead={async (id) => {
+                  await api("notifications/read", "POST", id ? { id } : {});
+                  inbox.setData(await api<InboxData>("notifications"));
+                }}
+              />
+            </div>
+          )}
         </Modal>
       )}
       {modal?.kind === "profile-menu" && (

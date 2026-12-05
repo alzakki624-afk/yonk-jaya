@@ -12,10 +12,22 @@ import {
   ArrowUpRight,
 } from "lucide-react";
 import { useWorkshop } from "./workshop";
-import { Kpi, Button, Badge, Empty, Modal, Field } from "./ui";
+import {
+  Kpi,
+  Button,
+  Badge,
+  Empty,
+  Modal,
+  Field,
+  FormError,
+  Pagination,
+} from "./ui";
 import { money, dateLabel } from "@/lib/format";
+import { useQuery } from "./use-query";
+import type { Serialized } from "@/lib/types";
+import type { financeHistory } from "@/lib/history";
 export function Finance() {
-  const { data, user, open } = useWorkshop();
+  const { data, user, open, revision } = useWorkshop();
   const [view, setView] = useState("summary");
   const [from, setFrom] = useState(data.today.slice(0, 7) + "-01");
   const [to, setTo] = useState(data.today);
@@ -26,70 +38,75 @@ export function Finance() {
   const [period, setPeriod] = useState("daily");
   const [dates, setDates] = useState(false);
   const [page, setPage] = useState(1);
-  const filtered = data.cash.filter(
-    (e) =>
-      e.date >= from &&
-      e.date <= to &&
-      (kind === "all" || e.kind === kind) &&
-      `${e.description} ${e.category}`
-        .toLowerCase()
-        .includes(query.toLowerCase()),
-  );
-  const income = filtered
-    .filter((e) => e.kind === "INCOME")
-    .reduce((n, e) => n + e.amount, 0);
-  const expense = filtered
-    .filter((e) => e.kind === "EXPENSE")
-    .reduce((n, e) => n + e.amount, 0);
-  const groups = Object.entries(
-    filtered.reduce<
-      Record<string, { income: number; expense: number; count: number }>
-    >((acc, e) => {
-      const date =
-        period === "daily"
-          ? e.date
-          : period === "monthly"
-            ? e.date.slice(0, 7)
-            : e.date.slice(0, 4);
-      acc[date] ??= { income: 0, expense: 0, count: 0 };
-      acc[date][e.kind === "INCOME" ? "income" : "expense"] += e.amount;
-      acc[date].count++;
-      return acc;
-    }, {}),
-  ).sort(([a], [b]) => b.localeCompare(a));
+  const [method, setMethod] = useState("all");
+  const [draftFrom, setDraftFrom] = useState(from);
+  const [draftTo, setDraftTo] = useState(to);
+  const params = new URLSearchParams({
+    from,
+    to,
+    query,
+    kind,
+    method,
+    period,
+    page: String(page),
+    group: view === "summary" ? selected || "auto" : "",
+  });
+  const result = useQuery<
+    Serialized<Awaited<ReturnType<typeof financeHistory>>>
+  >(`finance/history?${params}`, revision);
+  const filtered = result.data?.items ?? [];
+  const income = result.data?.income ?? 0;
+  const expense = result.data?.expense ?? 0;
+  const groups = result.data?.groups ?? [];
   const group = groups.find(([d]) => d === selected) ?? groups[0];
   const rows = group ? filtered.filter((e) => e.date.startsWith(group[0])) : [];
   const closed = data.closes.some((c) => c.date === data.today);
-  const totalPages = Math.max(1, Math.ceil(filtered.length / 12));
-  const currentPage = Math.min(page, totalPages);
+  const totalPages = result.data?.pages ?? 1;
+  const currentPage = result.data?.page ?? 1;
+  function resetFilters() {
+    setFrom(data.today.slice(0, 7) + "-01");
+    setTo(data.today);
+    setQuery("");
+    setKind("all");
+    setMethod("all");
+    setSelected("");
+    setPage(1);
+  }
   return (
     <>
+      <FormError error={result.error ?? ""} />
+      {result.loading && (
+        <p role="status" className="small muted">
+          Memuat laporan...
+        </p>
+      )}
       <div
         className="kpi-grid"
+        aria-busy={result.loading}
         tabIndex={0}
         aria-label="Ringkasan indikator, geser untuk melihat semua"
       >
         <Kpi
           label="Total pemasukan"
-          value={money(income)}
+          value={result.data ? money(income) : "..."}
           caption="Sesuai periode & filter aktif"
           icon={<TrendingUp size={16} />}
         />
         <Kpi
           label="Total pengeluaran"
-          value={money(expense)}
+          value={result.data ? money(expense) : "..."}
           caption="Termasuk pembelian stok & ongkos"
           icon={<TrendingDown size={16} />}
         />
         <Kpi
           label="Arus kas bersih"
-          value={money(income - expense)}
+          value={result.data ? money(income - expense) : "..."}
           caption="Pemasukan dikurangi pengeluaran"
           icon={<ChartNoAxesCombined size={16} />}
         />
         <Kpi
           label="Transaksi tercatat"
-          value={filtered.length}
+          value={result.data?.total ?? "..."}
           caption={
             closed ? "Kas hari ini telah ditutup" : "Kas hari ini masih terbuka"
           }
@@ -117,6 +134,7 @@ export function Finance() {
             max={to}
             onChange={(e) => {
               setFrom(e.target.value);
+              setSelected("");
               setPage(1);
             }}
           />
@@ -129,6 +147,7 @@ export function Finance() {
             min={from}
             onChange={(e) => {
               setTo(e.target.value);
+              setSelected("");
               setPage(1);
             }}
           />
@@ -141,11 +160,47 @@ export function Finance() {
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);
+              setSelected("");
               setPage(1);
             }}
           />
         </div>
-        <Button onClick={() => setDates(true)}>Pilih rentang</Button>
+        <Button
+          onClick={() => {
+            setDraftFrom(from);
+            setDraftTo(to);
+            setDates(true);
+          }}
+        >
+          Pilih rentang
+        </Button>
+        <div className="finance-method-actions">
+          <select
+            aria-label="Metode pembayaran laporan"
+            value={method}
+            onChange={(e) => {
+              setMethod(e.target.value);
+              setSelected("");
+              setPage(1);
+            }}
+          >
+            <option value="all">Semua metode</option>
+            <option value="CASH">Tunai</option>
+            <option value="TRANSFER">Transfer</option>
+            <option value="QRIS">QRIS</option>
+          </select>
+          <Button onClick={resetFilters}>Atur ulang</Button>
+          <Button
+            onClick={() =>
+              open({
+                kind: "export",
+                filters: { from, to, query, kind, method },
+              })
+            }
+          >
+            Unduh laporan
+          </Button>
+        </div>
       </div>
       <div className="row space-between mb-5 flex-wrap">
         <div className="tabs">
@@ -170,6 +225,7 @@ export function Finance() {
           value={kind}
           onChange={(e) => {
             setKind(e.target.value);
+            setSelected("");
             setPage(1);
           }}
         >
@@ -191,7 +247,11 @@ export function Finance() {
                 <button
                   className={period === id ? "active" : ""}
                   key={id}
-                  onClick={() => setPeriod(id)}
+                  onClick={() => {
+                    setPeriod(id);
+                    setSelected("");
+                    setPage(1);
+                  }}
                 >
                   {label}
                 </button>
@@ -207,6 +267,7 @@ export function Finance() {
                     key={date}
                     onClick={() => {
                       setSelected(date);
+                      setPage(1);
                       setMobile(true);
                     }}
                   >
@@ -271,7 +332,7 @@ export function Finance() {
                       </tr>
                     </thead>
                     <tbody>
-                      {rows.slice(0, 6).map((e) => (
+                      {rows.map((e) => (
                         <tr key={e.id}>
                           <td>{e.description}</td>
                           <td>{e.kind === "INCOME" ? "Masuk" : "Keluar"}</td>
@@ -294,7 +355,7 @@ export function Finance() {
                 </div>
               </article>
             </div>
-          ) : (
+          ) : result.data ? (
             <Empty
               title="Buku kas masih kosong"
               text="Belum ada transaksi sesuai periode ini. Ubah tanggal atau catat transaksi baru."
@@ -307,14 +368,14 @@ export function Finance() {
                 </Button>
               }
             />
-          )}
+          ) : null}
         </section>
       ) : (
         <section className="glass table-card">
           <div className="panel-topline">
             <h2>Buku kas</h2>
             <span className="small muted">
-              {dateLabel(from)} – {dateLabel(to)}
+              {dateLabel(from)} - {dateLabel(to)}
             </span>
           </div>
           <div
@@ -334,53 +395,38 @@ export function Finance() {
                 </tr>
               </thead>
               <tbody>
-                {filtered
-                  .slice((currentPage - 1) * 12, currentPage * 12)
-                  .map((e) => (
-                    <tr key={e.id}>
-                      <td className="whitespace-nowrap">{dateLabel(e.date)}</td>
-                      <td>{e.description}</td>
-                      <td>{e.category}</td>
-                      <td>{e.method === "CASH" ? "Tunai" : e.method}</td>
-                      <td className="numeric amount-positive">
-                        {e.kind === "INCOME" ? money(e.amount) : "—"}
-                      </td>
-                      <td className="numeric amount-negative">
-                        {e.kind === "EXPENSE" ? money(e.amount) : "—"}
-                      </td>
-                    </tr>
-                  ))}
+                {filtered.map((e) => (
+                  <tr key={e.id}>
+                    <td className="whitespace-nowrap">{dateLabel(e.date)}</td>
+                    <td>{e.description}</td>
+                    <td>{e.category}</td>
+                    <td>{e.method === "CASH" ? "Tunai" : e.method}</td>
+                    <td className="numeric amount-positive">
+                      {e.kind === "INCOME" ? money(e.amount) : "-"}
+                    </td>
+                    <td className="numeric amount-negative">
+                      {e.kind === "EXPENSE" ? money(e.amount) : "-"}
+                    </td>
+                  </tr>
+                ))}
               </tbody>
             </table>
-            {!filtered.length && (
+            {result.data && !filtered.length && (
               <Empty
                 title="Belum ada transaksi"
                 text="Ubah filter atau tanggal untuk melihat transaksi lain."
               />
             )}
           </div>
-          <div className="pagination">
-            <span>
-              Halaman {currentPage} dari {totalPages} · {filtered.length}{" "}
-              transaksi
-            </span>
-            <div className="button-row">
-              <Button
-                disabled={currentPage <= 1}
-                onClick={() => setPage(currentPage - 1)}
-              >
-                Sebelumnya
-              </Button>
-              <Button
-                disabled={currentPage >= totalPages}
-                onClick={() => setPage(currentPage + 1)}
-              >
-                Berikutnya
-              </Button>
-            </div>
-          </div>
         </section>
       )}
+      <Pagination
+        page={currentPage}
+        pages={totalPages}
+        count={result.data?.count ?? 0}
+        onChange={setPage}
+        disabled={result.loading}
+      />
       {data.closes.length > 0 && (
         <details className="data-note glass p-4">
           <summary>Riwayat penutupan kas</summary>
@@ -417,24 +463,24 @@ export function Finance() {
           <div className="button-row mb-5">
             <Button
               onClick={() => {
-                setFrom(data.today);
-                setTo(data.today);
+                setDraftFrom(data.today);
+                setDraftTo(data.today);
               }}
             >
               Hari ini
             </Button>
             <Button
               onClick={() => {
-                setFrom(data.today.slice(0, 7) + "-01");
-                setTo(data.today);
+                setDraftFrom(data.today.slice(0, 7) + "-01");
+                setDraftTo(data.today);
               }}
             >
               Bulan ini
             </Button>
             <Button
               onClick={() => {
-                setFrom(data.today.slice(0, 4) + "-01-01");
-                setTo(data.today);
+                setDraftFrom(data.today.slice(0, 4) + "-01-01");
+                setDraftTo(data.today);
               }}
             >
               Tahun ini
@@ -444,25 +490,31 @@ export function Finance() {
             <Field label="Dari tanggal">
               <input
                 type="date"
-                max={to}
-                value={from}
-                onChange={(e) => setFrom(e.target.value)}
+                max={draftTo}
+                value={draftFrom}
+                onChange={(e) => setDraftFrom(e.target.value)}
               />
             </Field>
             <Field label="Sampai tanggal">
               <input
                 type="date"
-                min={from}
-                value={to}
-                onChange={(e) => setTo(e.target.value)}
+                min={draftFrom}
+                value={draftTo}
+                onChange={(e) => setDraftTo(e.target.value)}
               />
             </Field>
           </div>
           <div className="modal-footer">
             <Button
               variant="primary"
-              disabled={from > to || !from || !to}
-              onClick={() => setDates(false)}
+              disabled={draftFrom > draftTo || !draftFrom || !draftTo}
+              onClick={() => {
+                setFrom(draftFrom);
+                setTo(draftTo);
+                setSelected("");
+                setPage(1);
+                setDates(false);
+              }}
             >
               Terapkan tanggal
             </Button>

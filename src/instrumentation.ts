@@ -19,5 +19,7 @@ export async function register() {
           "Gunakan role PostgreSQL runtime dengan hak minimum untuk deployment publik.",
         );
     }
+    const { startMaintenance } = await import("./lib/maintenance");
+    startMaintenance();
   }
 }

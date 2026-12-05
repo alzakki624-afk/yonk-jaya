@@ -104,8 +104,15 @@ try {
     const users = (await api("users")).body;
     const user = users.find((u) => u.email === email);
     assert.equal(
-      (await api("users/" + user.id, "PATCH", { role, status: "ACTIVE" }))
-        .status,
+      (
+        await api("users/" + user.id, "PATCH", {
+          role,
+          status: "ACTIVE",
+          ...(role === "MECHANIC"
+            ? { mechanicId: (await api("snapshot")).body.mechanics.at(-1).id }
+            : {}),
+        })
+      ).status,
       200,
     );
     assert.equal(
@@ -257,12 +264,12 @@ try {
     .getByLabel("Pertanyaan untuk asisten")
     .fill("Apa stok barang yang perlu dibeli?");
   await dialog.getByRole("button", { name: "Kirim pertanyaan" }).click();
-  await expect(dialog).toContainText("Ringkasan berbasis aturan");
+  await expect(dialog).toContainText("Ringkasan aturan");
   await dialog
     .getByLabel("Pertanyaan untuk asisten")
     .fill("Siapa presiden Mars?");
   await dialog.getByRole("button", { name: "Kirim pertanyaan" }).click();
-  await expect(dialog).toContainText("Saya membantu urusan stok");
+  await expect(dialog).toContainText("Saya membantu pekerjaan bengkel");
   await closeModal();
   pass("asisten fallback dan di luar topik");
 

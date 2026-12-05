@@ -38,6 +38,44 @@ export function Button({
     </button>
   );
 }
+
+export function Pagination({
+  page,
+  pages,
+  count,
+  onChange,
+  disabled = false,
+}: {
+  page: number;
+  pages: number;
+  count: number;
+  onChange: (page: number) => void;
+  disabled?: boolean;
+}) {
+  return (
+    <nav className="pagination" aria-label="Navigasi halaman data">
+      <span aria-live="polite">
+        Halaman {page} dari {pages} · {count} data
+      </span>
+      <div className="button-row">
+        <Button
+          type="button"
+          disabled={disabled || page <= 1}
+          onClick={() => onChange(page - 1)}
+        >
+          Sebelumnya
+        </Button>
+        <Button
+          type="button"
+          disabled={disabled || page >= pages}
+          onClick={() => onChange(page + 1)}
+        >
+          Berikutnya
+        </Button>
+      </div>
+    </nav>
+  );
+}
 export function Field({
   label,
   children,

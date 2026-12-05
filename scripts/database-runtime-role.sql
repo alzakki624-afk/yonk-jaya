@@ -9,7 +9,8 @@ END $$;
 GRANT USAGE ON SCHEMA public TO yonk_runtime;
 GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE
   "User", "Session", "PasswordReset", "LoginAttempt", "Product", "StockMovement",
-  "Sale", "SaleLine", "Mechanic", "WagePayment", "CashEntry", "CashClose", "AuditLog"
+  "Sale", "SaleLine", "Mechanic", "WagePayment", "CashEntry", "CashClose", "AuditLog",
+  "WageDay", "WorkshopSettings", "Notification", "ModelJob"
 TO yonk_runtime;
 ALTER ROLE yonk_runtime LOGIN;
 -- No schema ownership, CREATE, TRUNCATE, migration or BYPASSRLS privileges.

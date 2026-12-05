@@ -72,3 +72,9 @@ Implementasi ini **memfilter akses baris di server berdasarkan sesi dan relasi a
 Jika aplikasi dikembangkan menjadi SaaS banyak bengkel, tambahkan tenant/workshopId pada seluruh entitas terkait, foreign key gabungan, transaksi dengan konteks tenant lokal, lalu policy USING/WITH CHECK dan FORCE ROW LEVEL SECURITY. Uji memakai role non-owner/non-superuser; superuser dan BYPASSRLS melewati policy, sedangkan pemilik tabel biasanya juga melewatinya. Jangan sekadar mengaktifkan RLS tanpa konteks sesi dan pengujian kebocoran connection pool. [Dokumentasi PostgreSQL 17](https://www.postgresql.org/docs/17/ddl-rowsecurity.html).
 
 Kebijakan panjang/passphrase merujuk [OWASP Authentication Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html). Ini bukan audit penetrasi eksternal; MFA, proteksi DDoS edge dan observabilitas produksi masih harus disediakan sesuai lingkungan deployment.
+
+## Data per penerima
+
+Pengguna memilih foto melalui Pengaturan. Browser membuat pratinjau persegi 192 piksel dari berkas hingga 5 MB. Server memeriksa format dan batas piksel, kemudian mengodekan ulang gambar ke WebP. SVG asli dan metadata berkas tidak disimpan. Rute foto profil menggunakan identitas sesi. Foto bengkel dapat dilihat tim dan hanya pemilik yang dapat mengubahnya. Respons gambar menggunakan `private, no-store`.
+
+PostgreSQL menerapkan FORCE ROW LEVEL SECURITY pada Notification dan ModelJob. Server mengikat identitas akun ke transaksi melalui set_config lokal. Pengiriman dan pemeliharaan memakai konteks sistem di dalam transaksi server. Perubahan peran atau hubungan profil mencabut sesi dan membersihkan hasil lama. Pada modul bengkel bersama, pemeriksaan peran dan hubungan profil tetap dilakukan oleh server.

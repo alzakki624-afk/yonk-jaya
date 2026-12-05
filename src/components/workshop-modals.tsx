@@ -15,11 +15,16 @@ import {
   Info,
 } from "lucide-react";
 import { useWorkshop, type ModalRequest } from "./workshop";
-import { Modal, Button, Field, FormError, Badge } from "./ui";
+import { StockAttention } from "./stock-attention";
+import { Modal, Button, Field, FormError, Badge, Pagination } from "./ui";
+import { assistantPrompts, type ModelOutput } from "@/lib/model-contract";
 import { api } from "@/lib/client";
 import { money, dateLabel, timeLabel } from "@/lib/format";
-import { dailyWage } from "@/lib/business";
-import type { Product, Sale } from "@/lib/types";
+import { useQuery } from "./use-query";
+import { cycleLabels, type PayCycle } from "@/lib/payroll";
+import type { payrollQuote } from "@/lib/payroll-query";
+import type { stockHistory } from "@/lib/history";
+import type { Product, Sale, Mechanic, Serialized } from "@/lib/types";
 
 function ActionForm({
   children,
@@ -27,12 +32,14 @@ function ActionForm({
   label = "Simpan",
   danger = false,
   stay = false,
+  disabled = false,
 }: {
   children: ReactNode;
   action: (form: FormData) => Promise<unknown>;
   label?: string;
   danger?: boolean;
   stay?: boolean;
+  disabled?: boolean;
 }) {
   const { close, refresh, notify } = useWorkshop();
   const [busy, setBusy] = useState(false);
@@ -65,6 +72,7 @@ function ActionForm({
         <Button
           type="submit"
           busy={busy}
+          disabled={disabled}
           variant={danger ? "danger" : "primary"}
         >
           {label}
@@ -193,75 +201,26 @@ export function BusinessModals({ request }: { request: ModalRequest }) {
         <RackMap initial={product?.location} />
       </Modal>
     );
-  if (kind === "mechanic")
+  if (kind === "mechanic" && user.role === "OWNER")
     return (
       <Modal
-        title="Tambah montir"
-        description="Ongkos dihitung dari pekerjaan pada nota lunas, dengan minimum harian."
+        title={mechanic ? "Ubah profil montir" : "Tambah montir"}
+        description="Atur identitas, siklus pembayaran, dan minimum ongkos yang disepakati."
         onClose={close}
       >
-        <ActionForm
-          label="Simpan montir"
-          action={(f) => api("mechanics", "POST", values(f))}
-        >
-          <div className="stack">
-            <Field label="Nama montir">
-              <input
-                name="name"
-                required
-                placeholder="Nama lengkap"
-                maxLength={80}
-              />
-            </Field>
-            <Field label="Keahlian utama">
-              <input
-                name="specialty"
-                required
-                placeholder="Contoh: Mesin & servis umum"
-                maxLength={80}
-              />
-            </Field>
-            <Field label="Nomor telepon (opsional)">
-              <input
-                name="phone"
-                type="tel"
-                placeholder="08xxxxxxxxxx"
-                maxLength={20}
-              />
-            </Field>
-            <Field
-              label="Minimum ongkos harian (Rp)"
-              hint="Kebijakan dari use case: Rp35.000 pada hari sepi."
-            >
-              <input
-                name="dailyMinimum"
-                type="number"
-                min="0"
-                max="100000000"
-                defaultValue="35000"
-                required
-              />
-            </Field>
-          </div>
-        </ActionForm>
+        <MechanicForm mechanic={mechanic} />
       </Modal>
     );
-  if (kind === "wage" && mechanic) {
-    const earned = mechanic.lines.reduce((n, l) => n + l.wage, 0);
+  if (kind === "wage" && mechanic && user.role === "OWNER")
     return (
       <Modal
         title="Bayar ongkos montir"
-        description={`${mechanic.name} · ${dateLabel(data.today)}`}
+        description={mechanic.name}
         onClose={close}
       >
-        <WageForm
-          mechanicId={mechanic.id}
-          earned={earned}
-          minimum={mechanic.dailyMinimum}
-        />
+        <WageForm mechanic={mechanic} initialDate={request.date} />
       </Modal>
     );
-  }
   if (kind === "cash")
     return (
       <Modal
@@ -336,9 +295,7 @@ export function BusinessModals({ request }: { request: ModalRequest }) {
       </Modal>
     );
   if (kind === "close-cash") {
-    const expected = data.cash
-      .filter((e) => e.method === "CASH" && e.date <= data.today)
-      .reduce((n, e) => n + (e.kind === "INCOME" ? e.amount : -e.amount), 0);
+    const expected = data.cashSummary.cashBalance;
     return (
       <Modal
         title="Tutup kas hari ini"
@@ -389,43 +346,11 @@ export function BusinessModals({ request }: { request: ModalRequest }) {
   if (kind === "export")
     return (
       <Modal
-        title="Ekspor laporan kas"
-        description="Unduh CSV UTF-8 yang dapat dibuka di Microsoft Excel dan Google Sheets."
+        title="Unduh laporan kas"
+        description="PDF siap cetak, spreadsheet Excel, atau CSV sesuai filter laporan."
         onClose={close}
       >
-        <form action="/api/export" method="get" target="_blank">
-          <div className="form-grid">
-            <Field label="Tanggal mulai">
-              <input
-                name="from"
-                type="date"
-                required
-                defaultValue={data.today.slice(0, 7) + "-01"}
-              />
-            </Field>
-            <Field label="Tanggal akhir">
-              <input name="to" type="date" required defaultValue={data.today} />
-            </Field>
-            <div className="field-full">
-              <Field label="Isi laporan">
-                <select name="kind">
-                  <option value="all">Seluruh pemasukan & pengeluaran</option>
-                  <option value="INCOME">Pemasukan</option>
-                  <option value="EXPENSE">Pengeluaran</option>
-                </select>
-              </Field>
-            </div>
-          </div>
-          <div className="modal-footer">
-            <Button type="button" onClick={close}>
-              Tutup
-            </Button>
-            <Button type="submit" variant="primary">
-              <Download size={16} />
-              Unduh laporan CSV
-            </Button>
-          </div>
-        </form>
+        <ExportForm filters={request.filters} />
       </Modal>
     );
   if (kind === "complete" && sale)
@@ -496,7 +421,7 @@ export function BusinessModals({ request }: { request: ModalRequest }) {
         </div>
       </Modal>
     );
-  if (kind === "assistant" && user.role !== "MECHANIC")
+  if (kind === "assistant")
     return (
       <Modal
         title="Asisten bengkel"
@@ -723,28 +648,44 @@ function ReceiveForm({ product }: { product: Product }) {
   );
 }
 function StockHistory({ product }: { product: Product }) {
+  const { revision } = useWorkshop();
   const [filter, setFilter] = useState("all");
-  const movements = product.movements.filter(
-    (m) =>
-      filter === "all" || (filter === "in" ? m.quantity > 0 : m.quantity < 0),
+  const [page, setPage] = useState(1);
+  const result = useQuery<Serialized<Awaited<ReturnType<typeof stockHistory>>>>(
+    `products/${product.id}/history?kind=${filter}&page=${page}`,
+    revision,
   );
+  const movements = result.data?.items ?? [];
   return (
     <>
       <div className="tabs mb-6">
         {[
           ["all", "Semua"],
-          ["in", "Masuk"],
-          ["out", "Keluar"],
+          ["IN", "Masuk"],
+          ["OUT", "Keluar"],
+          ["MOVE", "Pindah"],
+          ["INITIAL", "Awal"],
         ].map(([id, label]) => (
           <button
+            type="button"
+            aria-pressed={filter === id}
             className={filter === id ? "active" : ""}
             key={id}
-            onClick={() => setFilter(id)}
+            onClick={() => {
+              setFilter(id);
+              setPage(1);
+            }}
           >
             {label}
           </button>
         ))}
       </div>
+      <FormError error={result.error ?? ""} />
+      {result.loading && (
+        <p role="status" className="small muted">
+          Memuat riwayat stok...
+        </p>
+      )}
       <div className="timeline-list">
         {movements.map((m) => (
           <div className="timeline-entry" key={m.id}>
@@ -770,10 +711,17 @@ function StockHistory({ product }: { product: Product }) {
             </small>
           </div>
         ))}
-        {!movements.length && (
-          <p className="muted small">Belum ada pergerakan pada filter ini.</p>
+        {!result.loading && !result.error && !movements.length && (
+          <p className="small muted">Belum ada pergerakan pada filter ini.</p>
         )}
       </div>
+      <Pagination
+        page={result.data?.page ?? 1}
+        pages={result.data?.pages ?? 1}
+        count={result.data?.count ?? 0}
+        onChange={setPage}
+        disabled={result.loading}
+      />
     </>
   );
 }
@@ -862,57 +810,276 @@ function RackMap({ initial }: { initial?: string }) {
 function BoxesIcon() {
   return <Package size={23} />;
 }
+function MechanicForm({ mechanic }: { mechanic?: Mechanic }) {
+  const [cycle, setCycle] = useState<PayCycle>(mechanic?.payCycle ?? "DAILY");
+  return (
+    <ActionForm
+      label="Simpan montir"
+      action={(f) =>
+        api(
+          mechanic ? `mechanics/${mechanic.id}` : "mechanics",
+          mechanic ? "PATCH" : "POST",
+          {
+            ...values(f),
+            ...(mechanic ? { active: f.get("active") === "true" } : {}),
+          },
+        )
+      }
+    >
+      <div className="form-grid">
+        <Field label="Nama montir">
+          <input
+            name="name"
+            required
+            maxLength={80}
+            defaultValue={mechanic?.name}
+          />
+        </Field>
+        <Field label="Keahlian utama">
+          <input
+            name="specialty"
+            required
+            maxLength={80}
+            defaultValue={mechanic?.specialty}
+          />
+        </Field>
+        <Field label="Nomor telepon (opsional)">
+          <input
+            name="phone"
+            type="tel"
+            maxLength={20}
+            defaultValue={mechanic?.phone ?? ""}
+          />
+        </Field>
+        <Field label="Siklus pembayaran">
+          <select
+            name="payCycle"
+            value={cycle}
+            onChange={(e) => setCycle(e.target.value as PayCycle)}
+          >
+            {Object.entries(cycleLabels).map(([id, label]) => (
+              <option key={id} value={id}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </Field>
+        {[
+          ["dailyMinimum", "Minimum harian", mechanic?.dailyMinimum ?? 35000],
+          ["weeklyMinimum", "Minimum mingguan", mechanic?.weeklyMinimum ?? 0],
+          ["monthlyMinimum", "Minimum bulanan", mechanic?.monthlyMinimum ?? 0],
+        ].map(([name, label, value]) => (
+          <Field key={String(name)} label={`${label} (Rp)`}>
+            <input
+              name={String(name)}
+              type="number"
+              min={0}
+              max={1000000000}
+              required
+              defaultValue={value}
+            />
+          </Field>
+        ))}
+        {mechanic && (
+          <Field label="Status profil">
+            <select name="active" defaultValue={String(mechanic.active)}>
+              <option value="true">Aktif</option>
+              <option value="false">Nonaktif</option>
+            </select>
+          </Field>
+        )}
+      </div>
+      <div className="info-box mt-5">
+        <Info size={18} />
+        <p>
+          Ongkos periode = nilai terbesar antara total ongkos nota lunas dan
+          minimum {cycleLabels[cycle].toLowerCase()}, ditambah bonus. Mingguan
+          mengikuti Senin-Minggu, bulanan mengikuti bulan kalender. Periode yang
+          telah dibayar tidak dapat dibayar ulang.
+        </p>
+      </div>
+    </ActionForm>
+  );
+}
 function WageForm({
-  mechanicId,
-  earned,
-  minimum,
+  mechanic,
+  initialDate,
 }: {
-  mechanicId: string;
-  earned: number;
-  minimum: number;
+  mechanic: Mechanic;
+  initialDate?: string;
 }) {
-  const { data } = useWorkshop();
+  const { data, revision } = useWorkshop();
+  const [date, setDate] = useState(initialDate ?? data.today);
   const [bonus, setBonus] = useState(0);
-  const wage = dailyWage(earned, minimum, bonus);
+  const result = useQuery<Serialized<Awaited<ReturnType<typeof payrollQuote>>>>(
+    `mechanics/${mechanic.id}/quote?${new URLSearchParams({ date, bonus: String(bonus) })}`,
+    revision,
+  );
+  const quote = result.data;
   return (
     <ActionForm
       label="Konfirmasi bayar ongkos"
+      disabled={!quote?.payable || result.loading}
       action={() =>
-        api(`mechanics/${mechanicId}/pay`, "POST", { date: data.today, bonus })
+        api(`mechanics/${mechanic.id}/pay`, "POST", {
+          date,
+          bonus,
+          cycle: mechanic.payCycle,
+        })
       }
     >
       <div className="stack">
-        <div className="row space-between small">
-          <span>Ongkos pekerjaan selesai</span>
-          <strong>{money(earned)}</strong>
-        </div>
-        <div className="row space-between small">
-          <span>Penyesuaian minimum harian</span>
-          <strong>{money(Math.max(0, minimum - earned))}</strong>
-        </div>
+        <Badge tone="info">
+          Pembayaran {cycleLabels[mechanic.payCycle].toLowerCase()}
+        </Badge>
+        <Field
+          label="Tanggal dalam periode"
+          hint="Pilih tanggal yang termasuk dalam periode kerja yang ingin dibayar."
+        >
+          <input
+            type="date"
+            required
+            value={date}
+            max={data.today}
+            onChange={(e) => setDate(e.target.value)}
+          />
+        </Field>
         <Field label="Tambahan / bonus (Rp)">
           <input
             type="number"
             required
-            min="0"
-            max="10000000"
+            min={0}
+            max={10000000}
             value={bonus}
             onChange={(e) => setBonus(Number(e.target.value))}
           />
         </Field>
-        <div className="info-box">
-          <Info size={17} />
-          <p>
-            Bayarkan setelah seluruh pekerjaan hari ini selesai. Pembayaran akan
-            tercatat otomatis sebagai pengeluaran kas.
+        <FormError error={result.error ?? ""} />
+        {result.loading && (
+          <p role="status" className="small muted">
+            Menghitung ongkos periode...
           </p>
-        </div>
-      </div>
-      <div className="form-summary">
-        <span>Total ongkos</span>
-        <strong>{money(wage.total)}</strong>
+        )}
+        {quote && (
+          <>
+            <div className="row space-between small">
+              <span>Periode kerja</span>
+              <strong>
+                {dateLabel(quote.period.from)} - {dateLabel(quote.period.to)}
+              </strong>
+            </div>
+            <div className="row space-between small">
+              <span>Ongkos {quote.workCount} pekerjaan pada nota lunas</span>
+              <strong>{money(quote.earned)}</strong>
+            </div>
+            <div className="row space-between small">
+              <span>Penyesuaian minimum</span>
+              <strong>{money(quote.adjustment)}</strong>
+            </div>
+            {quote.reason && (
+              <div role="status" className="info-box warning">
+                <Info size={18} />
+                <p>{quote.reason}</p>
+              </div>
+            )}
+            {quote.pending > 0 && (
+              <div className="info-box warning">
+                <Info size={18} />
+                <p>
+                  Masih ada {quote.pending} baris pekerjaan pada nota belum
+                  lunas. Periksa pekerjaannya sebelum melanjutkan pembayaran.
+                </p>
+              </div>
+            )}
+            <div className="form-summary">
+              <span>Total pembayaran</span>
+              <strong>{money(quote.total)}</strong>
+            </div>
+          </>
+        )}
+        <p className="small muted">
+          Nilai akhir dihitung kembali di server saat konfirmasi. Pembayaran
+          otomatis dicatat sebagai pengeluaran kas hari ini.
+        </p>
       </div>
     </ActionForm>
+  );
+}
+function ExportForm({ filters }: { filters?: Record<string, string> }) {
+  const { data } = useWorkshop();
+  const [from, setFrom] = useState(
+    filters?.from ?? data.today.slice(0, 7) + "-01",
+  );
+  const [to, setTo] = useState(filters?.to ?? data.today);
+  return (
+    <form action="/api/export" method="get" target="_blank" rel="noopener">
+      <div className="form-grid">
+        <Field label="Tanggal mulai">
+          <input
+            name="from"
+            type="date"
+            required
+            max={to}
+            value={from}
+            onChange={(e) => setFrom(e.target.value)}
+          />
+        </Field>
+        <Field label="Tanggal akhir">
+          <input
+            name="to"
+            type="date"
+            required
+            min={from}
+            value={to}
+            onChange={(e) => setTo(e.target.value)}
+          />
+        </Field>
+        <Field label="Isi laporan">
+          <select name="kind" defaultValue={filters?.kind ?? "all"}>
+            <option value="all">Semua arus kas</option>
+            <option value="INCOME">Pemasukan</option>
+            <option value="EXPENSE">Pengeluaran</option>
+          </select>
+        </Field>
+        <Field label="Metode pembayaran">
+          <select name="method" defaultValue={filters?.method ?? "all"}>
+            <option value="all">Semua metode</option>
+            <option value="CASH">Tunai</option>
+            <option value="TRANSFER">Transfer</option>
+            <option value="QRIS">QRIS</option>
+          </select>
+        </Field>
+        <Field label="Keterangan atau kategori">
+          <input
+            name="query"
+            maxLength={120}
+            defaultValue={filters?.query ?? ""}
+            placeholder="Opsional"
+          />
+        </Field>
+        <Field label="Format file">
+          <select name="format" defaultValue="pdf">
+            <option value="pdf">PDF - siap cetak</option>
+            <option value="xlsx">Excel (.xlsx) - olah data</option>
+            <option value="csv">CSV - pertukaran data</option>
+          </select>
+        </Field>
+      </div>
+      <p className="small muted mt-5">
+        Maksimal 10.000 transaksi per unduhan. Nilai laporan mengikuti filter di
+        atas. Arus kas bukan laba bersih.
+      </p>
+      <div className="modal-footer">
+        <Button
+          type="submit"
+          variant="primary"
+          disabled={!from || !to || from > to}
+        >
+          <Download size={16} />
+          Unduh laporan
+        </Button>
+      </div>
+    </form>
   );
 }
 export function PaymentFields({
@@ -1048,6 +1215,7 @@ function ExistingPayment({ sale }: { sale: Sale }) {
   );
 }
 function Receipt({ sale }: { sale: Sale }) {
+  const { data } = useWorkshop();
   return (
     <div className="receipt">
       <div className="align-right">
@@ -1060,7 +1228,21 @@ function Receipt({ sale }: { sale: Sale }) {
         </Badge>
       </div>
       <h2>YONK JAYA</h2>
-      <p className="small">Bengkel Terus Jaya Motor · Bandung</p>
+      <p className="small">
+        {data.settings.name}
+        {data.settings.address && (
+          <>
+            <br />
+            {data.settings.address}
+          </>
+        )}
+        {data.settings.phone && (
+          <>
+            <br />
+            {data.settings.phone}
+          </>
+        )}
+      </p>
       <div className="divider" />
       <p>
         <strong>{sale.number}</strong>
@@ -1121,10 +1303,7 @@ function Receipt({ sale }: { sale: Sale }) {
         </>
       )}
       <div className="divider" />
-      <p className="small">
-        {sale.notes ||
-          "Terima kasih telah mempercayakan kendaraan Anda kepada kami."}
-      </p>
+      <p className="small">{sale.notes || data.settings.invoiceFooter}</p>
       <p className="small muted mt-3">
         Simpan nota ini sebagai bukti transaksi.
       </p>
@@ -1132,6 +1311,14 @@ function Receipt({ sale }: { sale: Sale }) {
   );
 }
 function Assistant() {
+  const { user } = useWorkshop();
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
   const [messages, setMessages] = useState<
     Array<{ role: string; text: string; mode?: string }>
   >([]);
@@ -1141,6 +1328,7 @@ function Assistant() {
   const log = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
   useEffect(() => {
+    if (!messages.length && !busy) return;
     log.current?.scrollTo({
       top: log.current.scrollHeight,
       behavior: "instant",
@@ -1153,11 +1341,36 @@ function Assistant() {
     setPrompt("");
     setMessages((m) => [...m, { role: "user", text: text.trim() }]);
     try {
-      const result = await api<{ answer: string; mode: string }>(
+      let result = await api<{ answer: string; mode: string; jobId?: string }>(
         "assistant",
         "POST",
         { prompt: text },
       );
+      if (result.jobId) {
+        const jobId = result.jobId;
+        let finished = false;
+        for (let attempt = 0; attempt < 90 && mounted.current; attempt++) {
+          await new Promise((resolve) => setTimeout(resolve, 1500));
+          if (!mounted.current) return;
+          const job = await api<{ status: string; output: ModelOutput | null }>(
+            `assistant/${jobId}`,
+          );
+          if (job.status === "FAILED")
+            throw new Error(
+              "Model belum berhasil memproses pesan. Coba kembali setelah pengelola memeriksa adapter.",
+            );
+          if (job.status === "SUCCEEDED" && job.output) {
+            result = { mode: "ai", answer: job.output.answer };
+            finished = true;
+            break;
+          }
+        }
+        if (!mounted.current) return;
+        if (!finished)
+          throw new Error(
+            "Model belum merespons. Hubungi pengelola untuk memeriksa worker lokal.",
+          );
+      }
       setMessages((m) => [
         ...m,
         { role: "assistant", text: result.answer, mode: result.mode },
@@ -1184,56 +1397,59 @@ function Assistant() {
       <div
         ref={log}
         className="chat-log"
-        role="log"
-        aria-label="Percakapan dengan asisten bengkel"
-        aria-live="polite"
+        role="region"
+        aria-label="Stok dan percakapan bengkel"
         tabIndex={0}
       >
-        {!messages.length && (
-          <div className="chat-welcome">
-            <h3>Ada yang ingin Anda cek?</h3>
-            <p>
-              Mulai dari barang yang menipis, lokasi sparepart, atau ringkasan
-              kondisi bengkel hari ini.
+        <StockAttention />
+        <div
+          role="log"
+          aria-label="Percakapan dengan asisten bengkel"
+          aria-live="polite"
+          className="flex flex-col gap-4"
+        >
+          {!messages.length && (
+            <div className="chat-welcome">
+              <h3>Ada yang ingin Anda cek?</h3>
+              <p>
+                Mulai dari barang yang menipis, lokasi sparepart, atau ringkasan
+                kondisi bengkel hari ini.
+              </p>
+              <small>
+                Jawaban otomatis memakai data yang dapat diakses akun Anda.
+                Sumber jawaban ditandai pada setiap pesan.
+              </small>
+            </div>
+          )}
+          {messages.map((m, i) => (
+            <div
+              className={`chat-bubble ${m.role === "user" ? "user" : ""}`}
+              key={i}
+            >
+              <strong className="chat-sender">
+                {m.role === "user" ? "Anda" : "Asisten bengkel"}
+              </strong>
+              {m.mode && (
+                <Badge tone="info">
+                  {m.mode === "ai"
+                    ? "Hasil model lokal"
+                    : m.mode === "fallback"
+                      ? "Ringkasan aturan"
+                      : "Di luar konteks"}
+                </Badge>
+              )}
+              <p className={m.mode ? "mt-2" : ""}>{m.text}</p>
+            </div>
+          ))}
+          {busy && (
+            <p className="chat-pending" role="status">
+              <span /> Sedang menyiapkan ringkasan…
             </p>
-            <small>
-              Jawaban otomatis memakai data yang dapat diakses akun Anda. Sumber
-              jawaban ditandai pada setiap pesan.
-            </small>
-          </div>
-        )}
-        {messages.map((m, i) => (
-          <div
-            className={`chat-bubble ${m.role === "user" ? "user" : ""}`}
-            key={i}
-          >
-            <strong className="chat-sender">
-              {m.role === "user" ? "Anda" : "Asisten bengkel"}
-            </strong>
-            {m.mode && (
-              <Badge tone="info">
-                {m.mode === "ai"
-                  ? "Respons layanan AI"
-                  : m.mode === "fallback"
-                    ? "Ringkasan aturan"
-                    : "Di luar konteks"}
-              </Badge>
-            )}
-            <p className={m.mode ? "mt-2" : ""}>{m.text}</p>
-          </div>
-        ))}
-        {busy && (
-          <p className="chat-pending" role="status">
-            <span /> Sedang menyiapkan ringkasan…
-          </p>
-        )}
+          )}
+        </div>
       </div>
       <div className="quick-prompts">
-        {[
-          "Barang apa yang perlu direstok?",
-          "Bantu cek lokasi sparepart",
-          "Ringkas kondisi bengkel",
-        ].map((p) => (
+        {assistantPrompts[user.role].map((p) => (
           <button disabled={busy} key={p} onClick={() => send(p)}>
             {p}
           </button>

@@ -92,7 +92,7 @@ try {
     .getByRole("button", { name: "Setujui akun", exact: true })
     .click();
   await expect(
-    accountCard.getByRole("button", { name: "Simpan hubungan profil" }),
+    accountCard.getByRole("button", { name: "Simpan akses akun" }),
   ).toBeVisible();
   const linked = (await (await api(owner, "users")).json()).find(
     (u) => u.id === createdId,
@@ -108,39 +108,70 @@ try {
   await staffPage.goto(base + "/montir");
   await expect(staffPage.locator(".master-row")).toHaveCount(1);
   await expect(staffPage.locator(".master-row")).toContainText(mechanic.name);
-  await page
-    .getByLabel("Profil montir untuk Montir Demo", { exact: true })
-    .selectOption("");
-  await accountCard
-    .getByRole("button", { name: "Simpan hubungan profil" })
-    .click();
-  await expect
-    .poll(
-      async () =>
-        (await (await api(owner, "users")).json()).find(
-          (u) => u.id === createdId,
-        ).mechanicId,
-    )
-    .toBe(null);
+  // Active mechanics cannot be detached from their own profile.
+  assert.equal(
+    (
+      await api(owner, `users/${createdId}`, "PATCH", {
+        role: "MECHANIC",
+        status: "ACTIVE",
+        mechanicId: null,
+      })
+    ).status(),
+    400,
+  );
+  assert.equal(
+    (await api(staff, "settings", "PATCH", { name: "Not allowed" })).status(),
+    403,
+  );
+  const other = snapshot.mechanics.find((m) => m.id !== mechanic.id);
+  assert.equal(
+    (await api(staff, "photos/workshop", "PATCH", { image: null })).status(),
+    403,
+  );
+  assert.equal(
+    (await api(staff, "photos/profile", "PATCH", { image: null })).status(),
+    200,
+  );
+  if (other)
+    assert.equal(
+      (await api(staff, `mechanics/${other.id}/quote`)).status(),
+      404,
+    );
+  // Deactivation revokes all sessions and blocks further login.
+  assert.equal(
+    (
+      await api(owner, `users/${createdId}`, "PATCH", {
+        role: "MECHANIC",
+        status: "DISABLED",
+        mechanicId: mechanic.id,
+      })
+    ).status(),
+    200,
+  );
   assert.equal((await api(staff, "snapshot")).status(), 401);
   assert.equal(
     (await api(staff, "auth/login", "POST", { email, password })).status(),
-    200,
+    403,
   );
-  await staffPage.goto(base + "/montir");
-  await expect(
-    staffPage.getByText("Profil montir belum dihubungkan", { exact: true }),
-  ).toBeVisible();
   assert.deepEqual(errors, []);
   console.log(
-    "PASS owner linking UI at 4 widths, mechanic SSR isolation, unlink/session revocation and empty state",
+    "PASS owner linking UI at 4 widths, mechanic SSR isolation, active profile guard, role endpoints and session revocation",
   );
 } finally {
   await browser.close();
-  if (createdId) await db.query('DELETE FROM "User" WHERE id=$1', [createdId]);
-  await db.end();
-  await fs.writeFile(
-    ".work/qa/account-privacy-report.json",
-    JSON.stringify({ report, errors }, null, 2),
-  );
+  try {
+    if (createdId) {
+      await db.query("BEGIN");
+      await db.query('DELETE FROM "AuditLog" WHERE "userId"=$1', [createdId]);
+      await db.query('DELETE FROM "User" WHERE id=$1', [createdId]);
+      await db.query("COMMIT");
+    }
+  } finally {
+    // Closing the fixture connection rolls back an unfinished transaction.
+    await db.end();
+    await fs.writeFile(
+      ".work/qa/account-privacy-report.json",
+      JSON.stringify({ report, errors }, null, 2),
+    );
+  }
 }

@@ -8,6 +8,8 @@
 
 ## Rekonsiliasi populasi historis
 
+Kedelapan CSV dalam `dataset_bengkel_clean (2).zip` identik per berkas dengan edisi (1). Edisi (2) memuat 7.770 header dan 30.520 baris detail. Keduanya mewakili satu populasi historis. Transaksi baru masuk melalui PostgreSQL, dan halaman Analisis serta dashboard Streamlit dapat membaca populasi operasional yang sama.
+
 | Pemeriksaan                                         |               Hasil |
 | --------------------------------------------------- | ------------------: |
 | Barang                                              |                 211 |
@@ -54,7 +56,7 @@ Nilai arsip HPP menggunakan harga beli master yang tersedia, bukan rekonstruksi 
 7. **Matriks keterkaitan:** maksimal 12 item dari pasangan bundling terkuat, diurutkan menurut nama; bila pasangan sedikit, dilengkapi item terlaris. Isi sel adalah banyak nota yang memuat kedua item; diagonal nol ditampilkan sebagai garis kosong, mengikuti notebook sumber. Item berulang pada satu nota dihitung satu kali untuk asosiasi. Batas 12 menjaga tabel tetap dapat dibaca; tabel dapat digeser tanpa melebarkan halaman.
 8. **Key Insight / Insight utama:** kategori terbesar, item terlaris, margin, dan catatan interpretasi yang dihitung dari hasil filter, dengan keterangan batas interpretasi.
 
-Semua grafik mengikuti sumber/rentang/kategori yang dipilih dengan pengecualian snapshot stok dan cakupan pengeluaran yang diberi label. Sumber historis menyediakan filter status. Sumber live hanya lunas. Tidak ada sinkronisasi otomatis dari Looker Studio; tombol membuka dashboard eksternal yang dikonfigurasi, dan aksesnya bergantung pada izin Google.
+Semua grafik mengikuti sumber/rentang/kategori yang dipilih dengan pengecualian snapshot stok dan cakupan pengeluaran yang diberi label. Sumber historis menyediakan filter status. Sumber live hanya lunas. Pemilik dapat memasang URL HTTPS Streamlit di Pengaturan. Izin akses dan sumber data laporan eksternal dikonfigurasi pada deployment Streamlit.
 
 ## Realtime dan konsistensi
 
@@ -77,6 +79,6 @@ Setiap pembacaan snapshot dan analisis memakai transaksi `RepeatableRead`, sehin
 | CashClose                      | Satu tanggal penutupan; uang fisik vs saldo tunai kumulatif              |
 | AuditLog                       | Aksi bisnis, pelaku dan referensi, tanpa password/token                  |
 
-Pembayaran montir = `max(ongkos jasa pada nota lunas hari tersebut, minimum harian) + bonus`. Setelah dibayar, backend menolak pekerjaan baru untuk montir dan hari tersebut supaya pembayaran tidak tertinggal. Lakukan pembayaran ongkos setelah seluruh nota servis hari itu selesai dilunasi.
+Pembayaran montir memakai nilai terbesar antara ongkos dari nota lunas selama periode dan minimum periode yang dipilih, kemudian menambahkan bonus sekali. Periode harian, minggu Senin-Minggu, dan bulan kalender memakai zona waktu bengkel. Satu baris WageDay per montir per tanggal mencegah pembayaran yang bertumpang tindih saat siklus berubah. Satu pembayaran menghasilkan satu pengeluaran kas.
 
-Dashboard daftar nota dibatasi 500 terbaru, riwayat stok ringkas 20 per barang, pembayaran montir 60 per montir, audit 100 terbaru. KPI 7 hari, analisis dan kas dihitung dari seluruh populasi yang relevan, tidak dari batas tampilan daftar. Pagination arsip server untuk histori besar merupakan pengembangan berikutnya.
+Histori nota, pergerakan stok dan pembayaran menampilkan 20 baris per halaman. Buku kas menampilkan 12 baris per halaman. KPI dan total laporan menggunakan seluruh populasi yang cocok dengan filter. Laporan PDF, XLSX dan CSV mencakup hingga 10.000 baris per unduhan.

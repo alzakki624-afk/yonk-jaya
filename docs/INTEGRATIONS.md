@@ -1,38 +1,45 @@
-# Integrasi layanan eksternal
+# Integrasi bengkel
 
-## Layanan asisten
+## Model lokal
 
-Server Next.js dapat terhubung ke layanan asisten melalui `AI_API_URL` dan `AI_API_KEY`. Kredensial hanya digunakan server. Kontrak permintaan:
+AI Engineer menyediakan artefak, versi, runtime dan hasil evaluasi model. Adapter menerima satu objek JSON UTF-8 melalui stdin dan menulis satu objek JSON ke stdout. Kontrak versi 1 mendukung pertanyaan interaktif dan kejadian operasional. Model dapat dikembangkan dalam bahasa apa pun yang mendukung aliran tersebut.
 
-```http
-POST /generate-insight
-Authorization: Bearer <server-secret>
-Content-Type: application/json
-```
+Contoh input kejadian:
 
 ```json
 {
-  "prompt": "Barang apa yang perlu diperiksa?",
-  "context": {
-    "totalProducts": 211,
-    "lowStock": [
-      { "name": "Contoh oli", "stock": 2, "minStock": 5, "location": "Rak A-2" }
-    ]
+  "version": "1",
+  "actor": { "role": "MECHANIC", "mechanicId": "contoh" },
+  "event": {
+    "category": "stok",
+    "severity": "warning",
+    "title": "Stok menipis",
+    "body": "Sisa dua unit di rak A."
   }
 }
 ```
 
-Respons:
+Pertanyaan interaktif mengirim `prompt` dan `context` dengan data yang diizinkan untuk akun peminta. Output memuat versi model, jawaban teks, dan paling banyak lima temuan.
 
 ```json
-{ "answer": "Periksa stok fisik Contoh oli di Rak A-2 sebelum membeli." }
+{
+  "version": "1",
+  "modelVersion": "contoh-v1",
+  "answer": "Periksa stok fisik di rak A.",
+  "findings": [
+    {
+      "category": "stok",
+      "severity": "warning",
+      "title": "Periksa rak A",
+      "body": "Cocokkan stok tercatat dengan stok fisik."
+    }
+  ]
+}
 ```
 
-Timeout permintaan adalah 8 detik; jawaban dibatasi 6.000 karakter. Respons invalid, timeout, atau layanan tidak tersedia menghasilkan ringkasan aturan stok yang diberi label. Asisten memberikan informasi dan tidak melakukan mutasi transaksi.
+Atur `MODEL_EXECUTABLE` ke path absolut adapter milik operator dan `MODEL_ARGS` ke array JSON argumen. Jalankan `npm run model:worker` bersama server. Pada Compose, gunakan profil `model` dan image worker yang menyertakan runtime model. Folder models pada host terpasang hanya-baca di /models. Server memilih penerima dan menyaring modul sesuai peran. Worker membatasi waktu proses 30 detik, total output 128 KiB, dan percobaan tiga kali. Gunakan adapter tepercaya serta akun sistem dengan akses minimum.
 
-Layanan eksternal harus membatasi akses data/tool, memvalidasi output, dan menguji prompt adversarial. Filter konteks pada aplikasi tidak menggantikan kontrol keamanan layanan tersebut.
-
-Rekomendasi restock memakai batas stok minimum; bundling memakai frekuensi kemunculan bersama. Integrasi model prediktif harus menentukan versi model, timestamp, satuan, cakupan data, evaluasi, dan skema error sebelum mengganti metode perhitungan.
+Saat model belum terpasang, aplikasi menggunakan ringkasan aturan stok dan konteks pekerjaan sesuai peran. Pemberitahuan operasional tetap tersedia melalui lonceng. Setelah adapter dipasang, worker memproses pekerjaan tertunda dan menyampaikan temuan ke penerima yang berhak. Tim AI Engineer menentukan artefak, versi dan hasil evaluasi model. Tim Data Science mengelola dashboard Streamlit.
 
 ## Email
 
@@ -40,7 +47,7 @@ SMTP mengirim tautan pemulihan kata sandi. Konfigurasi dan perbedaan mode pengem
 
 ## Dashboard eksternal
 
-Tombol Looker Studio membuka dashboard eksternal. Hak akses mengikuti akun Google dan konfigurasi laporan. Data aplikasi tidak disinkronkan otomatis ke Looker Studio.
+Pada halaman Analisis, tombol Dashboard Streamlit membuka dashboard tim di dalam dialog. Tautan tab baru tersedia untuk login terpisah atau browser yang membatasi cookie lintas situs. Pemilik dapat mengganti tujuan melalui Pengaturan sistem. Domain eksternal lain dibuka di tab baru. Koneksi PostgreSQL, izin pembaca dan konfigurasi OIDC ada pada [panduan Streamlit](STREAMLIT.md).
 
 ## Pembayaran
 

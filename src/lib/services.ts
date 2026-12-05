@@ -12,6 +12,9 @@ import {
   dateSchema,
 } from "./schemas";
 import { z } from "zod";
+import { payrollPeriod } from "./payroll";
+import { publishOperationalEvent } from "./notifications";
+import { settingsDefaults } from "./settings-contract";
 type Tx = Prisma.TransactionClient;
 
 export async function transaction<T>(work: (tx: Tx) => Promise<T>): Promise<T> {
@@ -48,7 +51,10 @@ async function audit(
   entity: string,
   detail: string,
 ) {
-  await tx.auditLog.create({ data: { userId, action, entity, detail } });
+  const event = await tx.auditLog.create({
+    data: { userId, action, entity, detail },
+  });
+  await publishOperationalEvent(tx, event);
 }
 export async function createProduct(input: unknown, userId: string) {
   const data = productSchema.parse(input);
@@ -138,7 +144,7 @@ export async function receiveStock(id: string, input: unknown, userId: string) {
         data: {
           kind: "EXPENSE",
           category: "Pembelian stok",
-          description: `${data.quantity} ${product.unit} ${product.name} — ${data.supplier}`,
+          description: `${data.quantity} ${product.unit} ${product.name} - ${data.supplier}`,
           amount,
           date,
         },
@@ -246,7 +252,7 @@ export async function createSale(input: unknown, userId: string) {
           productId: product.id,
           name: product.name,
           category: product.category,
-          kind: "product",
+          kind: "product" as const,
           quantity: line.quantity,
           price: product.sellPrice,
           cost: product.buyPrice,
@@ -269,7 +275,7 @@ export async function createSale(input: unknown, userId: string) {
           productId: null,
           name: line.name,
           category: "Jasa Servis",
-          kind: "service",
+          kind: "service" as const,
           quantity: line.quantity,
           price: line.price,
           cost: 0,
@@ -314,7 +320,7 @@ export async function createSale(input: unknown, userId: string) {
       for (const line of sale.lines)
         if (
           line.mechanicId &&
-          (await tx.wagePayment.findUnique({
+          (await tx.wageDay.findUnique({
             where: { mechanicId_date: { mechanicId: line.mechanicId, date } },
           }))
         )
@@ -360,7 +366,7 @@ export async function paySale(id: string, input: unknown, userId: string) {
     for (const line of sale.lines)
       if (
         line.mechanicId &&
-        (await tx.wagePayment.findUnique({
+        (await tx.wageDay.findUnique({
           where: { mechanicId_date: { mechanicId: line.mechanicId, date } },
         }))
       )
@@ -447,13 +453,15 @@ export async function createMechanic(input: unknown, userId: string) {
   });
 }
 export async function payWage(id: string, input: unknown, userId: string) {
-  const { date, bonus } = z
+  const { date, bonus, cycle } = z
     .object({
       date: dateSchema,
+      cycle: z.enum(["DAILY", "WEEKLY", "MONTHLY"]).default("DAILY"),
       bonus: z.coerce.number().int().min(0).max(10000000),
     })
     .parse(input);
-  if (date > localDate())
+  const period = payrollPeriod(date, cycle);
+  if (period.to > localDate())
     throw new AppError("Ongkos tidak dapat dibayar untuk tanggal mendatang.");
   return transaction(async (tx) => {
     await openCashDay(tx, localDate());
@@ -461,9 +469,14 @@ export async function payWage(id: string, input: unknown, userId: string) {
       where: { id, active: true },
     });
     if (!mechanic) throw new AppError("Montir tidak ditemukan.", 404);
+    if (mechanic.payCycle !== cycle)
+      throw new AppError(
+        "Pilih siklus pembayaran sesuai pengaturan montir.",
+        409,
+      );
     if (
-      await tx.wagePayment.findUnique({
-        where: { mechanicId_date: { mechanicId: id, date } },
+      await tx.wageDay.findFirst({
+        where: { mechanicId: id, date: { gte: period.from, lte: period.to } },
       })
     )
       throw new AppError("Ongkos tanggal ini sudah dibayar.", 409);
@@ -471,21 +484,38 @@ export async function payWage(id: string, input: unknown, userId: string) {
       _sum: { wage: true },
       where: {
         mechanicId: id,
-        sale: { status: "PAID", paidAt: dayBounds(date) },
+        sale: {
+          status: "PAID",
+          paidAt: {
+            gte: dayBounds(period.from).gte,
+            lt: dayBounds(period.to).lt,
+          },
+        },
       },
     });
     const payment = await tx.wagePayment.create({
       data: {
         mechanicId: id,
-        date,
-        ...dailyWage(earned._sum.wage ?? 0, mechanic.dailyMinimum, bonus),
+        date: period.to,
+        periodStart: period.from,
+        cycle,
+        ...dailyWage(
+          earned._sum.wage ?? 0,
+          cycle === "DAILY"
+            ? mechanic.dailyMinimum
+            : cycle === "WEEKLY"
+              ? mechanic.weeklyMinimum
+              : mechanic.monthlyMinimum,
+          bonus,
+        ),
+        days: { create: period.days.map((date) => ({ mechanicId: id, date })) },
       },
     });
     await tx.cashEntry.create({
       data: {
         kind: "EXPENSE",
         category: "Ongkos montir",
-        description: `Ongkos ${mechanic.name} (${date})`,
+        description: `Ongkos ${mechanic.name} (${period.from} - ${period.to})`,
         amount: payment.total,
         date: localDate(),
         wageId: payment.id,
@@ -493,6 +523,47 @@ export async function payWage(id: string, input: unknown, userId: string) {
     });
     await audit(tx, userId, "PAY_WAGE", payment.id, mechanic.name);
     return payment;
+  });
+}
+
+export async function updateMechanic(
+  id: string,
+  input: unknown,
+  userId: string,
+) {
+  const data = mechanicSchema
+    .extend({ active: z.boolean().default(true) })
+    .strict()
+    .parse(input);
+  return transaction(async (tx) => {
+    const mechanic = await tx.mechanic.findUnique({ where: { id } });
+    if (!mechanic) throw new AppError("Montir tidak ditemukan.", 404);
+    if (
+      !data.active &&
+      (await tx.saleLine.count({
+        where: {
+          mechanicId: id,
+          sale: { status: { in: ["DRAFT", "COMPLETED"] } },
+        },
+      }))
+    )
+      throw new AppError(
+        "Selesaikan atau batalkan nota aktif montir sebelum menonaktifkan profil.",
+        409,
+      );
+    const result = await tx.mechanic.update({ where: { id }, data });
+    if (!data.active) {
+      const account = await tx.user.findUnique({ where: { mechanicId: id } });
+      if (account) {
+        await tx.user.update({
+          where: { id: account.id },
+          data: { status: "DISABLED" },
+        });
+        await tx.session.deleteMany({ where: { userId: account.id } });
+      }
+    }
+    await audit(tx, userId, "UPDATE_MECHANIC", id, data.name);
+    return result;
   });
 }
 export async function createCash(input: unknown, userId: string) {
@@ -553,50 +624,59 @@ export async function snapshot(role: string, userId?: string) {
   });
   // A batch shares one MVCC snapshot without an interactive transaction timer.
   // Aggregate all sales in one indexed query; the 500-row list is only for display.
-  const [products, sales, mechanics, cash, closes, dailyTotals] =
-    await db.$transaction(
-      [
-        db.product.findMany({
-          where: { active: true },
-          orderBy: { sku: "asc" },
-          include: {
-            movements: { take: 20, orderBy: { createdAt: "desc" } },
-          },
-        }),
-        db.sale.findMany({
-          take: canReadFinance ? 500 : 0,
-          orderBy: { createdAt: "desc" },
-          include: { lines: true },
-        }),
-        db.mechanic.findMany({
-          where: {
-            active: true,
-            ...(!canReadFinance ? { id: account?.mechanicId ?? "" } : {}),
-          },
-          orderBy: { name: "asc" },
-          include: {
-            wages: { take: 60, orderBy: { date: "desc" } },
-            lines: {
-              where: {
-                sale: { status: "PAID", paidAt: dayBounds(today) },
-              },
-              include: {
-                sale: {
-                  select: { number: true, customer: true, paidAt: true },
-                },
+  const [
+    products,
+    sales,
+    mechanics,
+    cash,
+    closes,
+    dailyTotals,
+    settings,
+    cashTotals,
+  ] = await db.$transaction(
+    [
+      db.product.findMany({
+        where: { active: true },
+        orderBy: { sku: "asc" },
+        include: {
+          movements: { take: 20, orderBy: { createdAt: "desc" } },
+        },
+      }),
+      db.sale.findMany({
+        take: canReadFinance ? 20 : 0,
+        orderBy: { createdAt: "desc" },
+        include: { lines: true },
+      }),
+      db.mechanic.findMany({
+        where: {
+          ...(role === "OWNER" ? {} : { active: true }),
+          ...(!canReadFinance ? { id: account?.mechanicId ?? "" } : {}),
+        },
+        orderBy: { name: "asc" },
+        include: {
+          wages: { take: 60, orderBy: { date: "desc" } },
+          lines: {
+            where: {
+              sale: { status: "PAID", paidAt: dayBounds(today) },
+            },
+            include: {
+              sale: {
+                select: { number: true, customer: true, paidAt: true },
               },
             },
           },
-        }),
-        db.cashEntry.findMany({
-          where: canReadFinance ? undefined : { id: "" },
-          orderBy: [{ date: "desc" }, { createdAt: "desc" }],
-        }),
-        db.cashClose.findMany({
-          orderBy: { date: "desc" },
-          take: canReadFinance ? 30 : 0,
-        }),
-        db.$queryRaw<Array<{ date: string; revenue: number; count: number }>>`
+        },
+      }),
+      db.cashEntry.findMany({
+        where: canReadFinance ? undefined : { id: "" },
+        take: 200,
+        orderBy: [{ date: "desc" }, { createdAt: "desc" }],
+      }),
+      db.cashClose.findMany({
+        orderBy: { date: "desc" },
+        take: canReadFinance ? 30 : 0,
+      }),
+      db.$queryRaw<Array<{ date: string; revenue: number; count: number }>>`
             SELECT to_char(("paidAt" AT TIME ZONE 'UTC') AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD') AS date,
                    SUM("total")::double precision AS revenue, COUNT(*)::integer AS count
             FROM "Sale"
@@ -605,26 +685,67 @@ export async function snapshot(role: string, userId?: string) {
               AND "paidAt" < (${dayBounds(today).lt.toISOString()}::timestamptz AT TIME ZONE 'UTC')
             GROUP BY 1 ORDER BY 1
           `,
-      ],
-      { isolationLevel: "RepeatableRead" },
-    );
+      db.workshopSettings.findUnique({
+        where: { id: "workshop" },
+        omit: { photoData: true },
+      }),
+      db.cashEntry.groupBy({
+        by: ["kind", "method"],
+        where: canReadFinance ? undefined : { id: "" },
+        _sum: { amount: true },
+      }),
+    ],
+    { isolationLevel: "RepeatableRead" },
+  );
   return {
+    settings: {
+      photoVersion: 0,
+      ...settingsDefaults,
+      ...(settings ?? {}),
+      streamlitUrl: canReadFinance
+        ? (settings?.streamlitUrl ?? settingsDefaults.streamlitUrl)
+        : "",
+    },
+    cashSummary: {
+      balance: cashTotals.reduce(
+        (n, row) =>
+          n + (row.kind === "INCOME" ? 1 : -1) * (row._sum.amount ?? 0),
+        0,
+      ),
+      cashBalance: cashTotals
+        .filter((row) => row.method === "CASH")
+        .reduce(
+          (n, row) =>
+            n + (row.kind === "INCOME" ? 1 : -1) * (row._sum.amount ?? 0),
+          0,
+        ),
+    },
     products: products.map((p) =>
       role === "MECHANIC" ? { ...p, buyPrice: 0, movements: [] } : p,
     ),
     sales,
-    mechanics: canReadFinance
-      ? mechanics
-      : mechanics.map((m) => ({
-          ...m,
-          lines: m.lines.map((line) => ({
-            ...line,
-            price: 0,
-            cost: 0,
-            subtotal: 0,
-            sale: { ...line.sale, customer: "Pelanggan bengkel" },
-          })),
-        })),
+    mechanics:
+      role === "CASHIER"
+        ? mechanics.map((m) => ({
+            ...m,
+            wages: [],
+            dailyMinimum: 0,
+            weeklyMinimum: 0,
+            monthlyMinimum: 0,
+            lines: m.lines.map((line) => ({ ...line, wage: 0 })),
+          }))
+        : canReadFinance
+          ? mechanics
+          : mechanics.map((m) => ({
+              ...m,
+              lines: m.lines.map((line) => ({
+                ...line,
+                price: 0,
+                cost: 0,
+                subtotal: 0,
+                sale: { ...line.sale, customer: "Pelanggan bengkel" },
+              })),
+            })),
     cash,
     closes,
     dailySales: canReadFinance

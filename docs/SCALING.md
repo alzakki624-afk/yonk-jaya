@@ -7,7 +7,7 @@ YONK JAYA ditujukan untuk operasional satu bengkel. Kapasitas ditentukan oleh uk
 - Pool PostgreSQL maksimum 10 koneksi per proses Node; satu koneksi tambahan untuk LISTEN bersama. Heartbeat SSE melakukan satu kueri batch, bukan satu kueri per tab. Setiap replika mendengar NOTIFY dari database yang sama.
 - Maksimal 128 request API aktif per proses. Request berlebih mendapat 503/Retry-After; batas frekuensi per akun tersimpan atomik di PostgreSQL dan menghasilkan 429/Retry-After. Ini mengurangi beban internal, tetapi serangan volumetrik harus ditangani sebelum aplikasi.
 - SSE maksimal 1.000 stream per proses dan lima tab per akun. Antrean tiap stream terbatas; sesi dicabut terdeteksi pada heartbeat berikutnya (maksimal sekitar 20 detik). API biasa selalu memeriksa sesi saat request.
-- Akuisisi transaksi dibatasi 10 detik, eksekusi transaksi dan statement timeout 15 detik; stok/pembayaran memakai transaksi dan constraint. Snapshot menghitung KPI seluruh populasi, meskipun daftar nota dibatasi 500. Pemberitahuan frontend digabung selama 180ms dan tidak memuat ulang tab tersembunyi.
+- Akuisisi transaksi dibatasi 10 detik, eksekusi transaksi dan statement timeout 15 detik; stok/pembayaran memakai transaksi dan constraint. Snapshot menghitung KPI seluruh populasi, meskipun halaman nota menampilkan 20 baris. Pemberitahuan frontend digabung selama 180ms dan tidak memuat ulang tab tersembunyi.
 
 Dengan N replika, anggarkan paling sedikit `N × (10 pool + 1 LISTEN)` ditambah koneksi migrasi, backup, pemantauan dan cadangan administrator. Jangan menaikkan replika tanpa meninjau max_connections. [Panduan node-postgres](https://node-postgres.com/guides/pool-sizing).
 
@@ -21,7 +21,9 @@ Dengan N replika, anggarkan paling sedikit `N × (10 pool + 1 LISTEN)` ditambah 
 | Stok, pembayaran, kas, otorisasi                 | Query database otoritatif; tidak memakai cache yang dapat membuat keputusan berdasarkan stok/sesi lama |
 | Analisis historis                                | Dataset tetap server-side; jangan mencampurkannya dengan analisis operasional live                     |
 
-Redis belum diperlukan untuk MVP. Bila hasil profiling menunjukkan kueri analisis mahal, cache hanya agregat dengan key bengkel/peran/filter/versi data dan invalidasi setelah commit. Jangan menambahkan cache data pengguna tanpa membuktikan isolasinya. CDN bukan load balancer database dan tidak menambah kapasitas transaksi.
+PostgreSQL menangani pembatasan permintaan pada konfigurasi dasar. Untuk memakai penghitung Redis bersama antar-replika, nyalakan layanan internal dengan `docker compose --env-file .env.production -f compose.production.yml --profile redis up -d redis`, lalu atur `RATE_LIMIT_REDIS_URL=redis://redis:6379/0` di environment aplikasi dan buat ulang kontainer aplikasi. Setiap kunci menyimpan hash identitas dan kedaluwarsa setelah 15 menit. Saat Redis yang dipilih gagal, permintaan terkait menerima 503. Layanan Redis hanya terhubung ke jaringan backend. Gunakan autentikasi dan TLS untuk Redis terkelola di luar jaringan privat.
+
+Worker model dapat memakai BullMQ dengan `MODEL_QUEUE_REDIS_URL=redis://redis:6379/1` di environment worker dan profil Compose `model`. Aktifkan profil ini setelah adapter model tersedia. Scheduler mengirim sinyal untuk mengambil pekerjaan yang telah tercatat di PostgreSQL. Klaim baris, penerima dan hasil tetap tersimpan dalam transaksi database. CI menguji penghitung paralel dan pengiriman pekerjaan terjadwal.
 
 ## Reverse proxy dan rate limit edge
 

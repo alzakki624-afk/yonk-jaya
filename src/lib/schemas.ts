@@ -86,6 +86,9 @@ export const mechanicSchema = z.object({
     .max(20)
     .regex(/^[+0-9\s-]*$/),
   dailyMinimum: amount.default(35000),
+  payCycle: z.enum(["DAILY", "WEEKLY", "MONTHLY"]).default("DAILY"),
+  weeklyMinimum: amount.default(0),
+  monthlyMinimum: amount.default(0),
 });
 export const cashSchema = z.object({
   kind: z.enum(["INCOME", "EXPENSE"]),

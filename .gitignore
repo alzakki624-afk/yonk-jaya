@@ -18,6 +18,8 @@ next-env.d.ts
 **/__pycache__/
 
 # Local reference material and generated working reports.
+/.vscode/
+/PERINTAH PERBAIKAN.txt
 /.agents/
 /AGENTS.md
 /docs/audit/
@@ -27,3 +29,8 @@ next-env.d.ts
 /docs/AI-AND-TIMELINE.md
 /scripts/audit_sources.py
 /scripts/document-audit.py
+
+/desktop/dist/
+/desktop/build/
+**/.streamlit/secrets.toml
+**/.venv/

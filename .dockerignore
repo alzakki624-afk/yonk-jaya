@@ -5,6 +5,7 @@ node_modules
 !.env.example
 .work
 Dokumen Capstone
+PERINTAH PERBAIKAN.txt
 artifacts
 docs/previews
 *.log
@@ -20,3 +21,7 @@ docs/CAPSTONE-CHECKLIST.md
 docs/AI-AND-TIMELINE.md
 scripts/audit_sources.py
 scripts/document-audit.py
+
+desktop
+streamlit
+.vscode

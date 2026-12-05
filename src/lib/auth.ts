@@ -9,7 +9,18 @@ export async function currentUser() {
   if (!raw || !/^[a-f0-9]{64}$/.test(raw)) return null;
   const session = await db.session.findUnique({
     where: { id: hashToken(raw) },
-    include: { user: true },
+    include: {
+      user: {
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          role: true,
+          status: true,
+          photoVersion: true,
+        },
+      },
+    },
   });
   if (
     !session ||
@@ -17,8 +28,7 @@ export async function currentUser() {
     session.user.status !== "ACTIVE"
   )
     return null;
-  const { id, name, email, role, status } = session.user;
-  return { id, name, email, role, status };
+  return session.user;
 }
 export async function requireUser(
   roles: Role[] = ["OWNER", "CASHIER", "MECHANIC"],
@@ -58,6 +68,15 @@ export async function destroySession() {
 }
 export async function rateLimit(scope: string, identifier: string, limit = 10) {
   const key = hashToken(scope + ":" + identifier.toLowerCase());
+  if (process.env.RATE_LIMIT_REDIS_URL) {
+    const { redisRateCount } = await import("./redis-limit");
+    if ((await redisRateCount(process.env.RATE_LIMIT_REDIS_URL, key)) > limit)
+      throw new AppError(
+        "Terlalu banyak percobaan. Coba kembali dalam 15 menit.",
+        429,
+      );
+    return;
+  }
   // PostgreSQL atomic increment keeps limits consistent across application instances.
   const results = await db.$queryRaw<Array<{ count: number }>>`
     INSERT INTO "LoginAttempt" ("key", "count", "expiresAt")

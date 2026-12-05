@@ -1,8 +1,8 @@
 import type { snapshot } from "./services";
-type Serialized<T> = T extends Date
+export type Serialized<T> = T extends Date
   ? string
-  : T extends Array<infer U>
-    ? Serialized<U>[]
+  : T extends readonly unknown[]
+    ? { [K in keyof T]: Serialized<T[K]> }
     : T extends object
       ? { [K in keyof T]: Serialized<T[K]> }
       : T;
@@ -18,6 +18,7 @@ export type User = {
   role: "OWNER" | "CASHIER" | "MECHANIC";
   status: string;
   mechanicId?: string | null;
+  photoVersion?: number;
 };
 export type Module =
   | "dashboard"

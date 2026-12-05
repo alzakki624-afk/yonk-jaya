@@ -50,6 +50,11 @@ import { Cashier } from "./cashier";
 import { Mechanics } from "./mechanics";
 import { Finance } from "./finance";
 import { Analysis } from "./analysis";
+import {
+  NotificationInbox,
+  useInbox,
+  type InboxData,
+} from "./notification-inbox";
 import { Settings, Guide } from "./settings";
 
 export type ModalRequest = {
@@ -58,6 +63,7 @@ export type ModalRequest = {
   sale?: Sale;
   mechanic?: Mechanic;
   date?: string;
+  filters?: Record<string, string>;
 };
 type WorkshopContext = {
   data: Snapshot;
@@ -154,6 +160,7 @@ export function Workshop({
     (message: string, error = false) => setToast({ message, error }),
     [],
   );
+  const inbox = useInbox(user.id, revision, notify);
   const refresh = useCallback(async () => {
     setRefreshing(true);
     try {
@@ -243,8 +250,10 @@ export function Workshop({
   const allowedNav = navigation.filter(
     (n) => user.role !== "MECHANIC" || ["stok", "montir"].includes(n.id),
   );
-  const [title, subtitle] = headings[module];
-  const low = data.products.filter((p) => p.stock <= p.minStock);
+  const [title, subtitle] =
+    module === "dashboard"
+      ? [data.settings.heroTitle, data.settings.heroSubtitle]
+      : headings[module];
   let action: ReactNode = null;
   if (["dashboard", "kasir"].includes(module))
     action = (
@@ -275,17 +284,30 @@ export function Workshop({
       </Button>
     );
   else if (module === "analisis")
-    action = (
-      <a
-        className="button primary"
-        href="https://datastudio.google.com/reporting/01a82dad-99c6-4b72-aca9-2a963e13cfab"
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        Dashboard Looker Studio
-        <ArrowUpRight size={16} />
-      </a>
-    );
+    action =
+      data.settings.streamlitUrl &&
+      new URL(data.settings.streamlitUrl).origin ===
+        "https://dashboard-bengkel-terus-jaya.streamlit.app" ? (
+        <Button
+          variant="primary"
+          onClick={() => setModal({ kind: "streamlit" })}
+        >
+          Dashboard Streamlit <ChartNoAxesCombined size={16} />
+        </Button>
+      ) : data.settings.streamlitUrl ? (
+        <a
+          className="button primary"
+          href={data.settings.streamlitUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Dashboard Streamlit <ArrowUpRight size={16} />
+        </a>
+      ) : (
+        <Button disabled title="URL dashboard belum diatur oleh pemilik">
+          Dashboard Streamlit belum tersedia
+        </Button>
+      );
   return (
     <Context.Provider
       value={{
@@ -305,7 +327,15 @@ export function Workshop({
             href={user.role === "MECHANIC" ? "/stok" : "/dashboard"}
             className="brand"
           >
-            <img className="brand-mark" src="/icon.svg" alt="" />
+            <img
+              className="brand-mark"
+              src={
+                data.settings.photoVersion
+                  ? `/api/photos/workshop?v=${data.settings.photoVersion}`
+                  : "/icon.svg"
+              }
+              alt=""
+            />
             <span>
               <strong>YONK JAYA</strong>
               <small>Stok Rapi, Bengkel Lancar</small>
@@ -345,14 +375,14 @@ export function Workshop({
             <button
               className="icon-button relative"
               onClick={() => setModal({ kind: "notifications" })}
-              aria-label={`Notifikasi: ${low.length} barang perlu perhatian`}
+              aria-label={`Notifikasi: ${inbox.data.unread} belum dibaca`}
             >
               <Bell size={16} />
-              {low.length > 0 && (
+              {inbox.data.unread > 0 && (
                 <span className="absolute right-2 top-1.5 h-1.5 w-1.5 rounded-full bg-rose-500" />
               )}
             </button>
-            {user.role !== "MECHANIC" && (
+            {
               <button
                 className="icon-button message-trigger"
                 onClick={() => setModal({ kind: "assistant" })}
@@ -363,7 +393,7 @@ export function Workshop({
               >
                 <MessageCircle size={19} />
               </button>
-            )}
+            }
             <Link
               className="icon-button hide-mobile"
               href="/pengaturan"
@@ -376,7 +406,16 @@ export function Workshop({
               onClick={() => setModal({ kind: "profile-menu" })}
               aria-label={`Akun ${user.name}`}
             >
-              <span className="avatar">{initials(user.name)}</span>
+              <span className="avatar">
+                {user.photoVersion ? (
+                  <img
+                    src={`/api/photos/profile?v=${user.photoVersion}`}
+                    alt=""
+                  />
+                ) : (
+                  initials(user.name)
+                )}
+              </span>
             </button>
           </div>
         </header>
@@ -385,7 +424,7 @@ export function Workshop({
             <div className="heading-left">
               <div>
                 <div className="breadcrumb">
-                  Ruang kerja <span>/</span> Terus Jaya Motor
+                  Ruang kerja <span>/</span> {data.settings.name}
                 </div>
                 <h1>{title}</h1>
                 <p>{subtitle}</p>
@@ -400,11 +439,8 @@ export function Workshop({
               {action}
             </div>
           </section>
-          {data.demo && (
-            <p className="demo-notice">
-              <span className="demo-dot" />
-              Mode demo · data operasional simulasi, bukan transaksi nyata UMKM
-            </p>
+          {data.settings.announcement && (
+            <p className="info-box">{data.settings.announcement}</p>
           )}
           {module === "dashboard" && <Overview />}
           {module === "stok" && <Inventory />}
@@ -457,39 +493,50 @@ export function Workshop({
         </button>
       </nav>
       {modal && <BusinessModals request={modal} />}
+      {modal?.kind === "streamlit" &&
+        module === "analisis" &&
+        user.role !== "MECHANIC" && (
+          <Modal
+            title="Dashboard Streamlit"
+            wide
+            onClose={() => setModal(null)}
+          >
+            <a
+              href={data.settings.streamlitUrl}
+              className="button mb-3"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Buka di tab baru <ArrowUpRight size={16} />
+            </a>
+            <iframe
+              className="streamlit-frame"
+              title="Dashboard kinerja Bengkel Terus Jaya Motor"
+              referrerPolicy="no-referrer"
+              src={(() => {
+                const url = new URL(data.settings.streamlitUrl);
+                url.searchParams.set("embed", "true");
+                return url.href;
+              })()}
+            />
+          </Modal>
+        )}
       {modal?.kind === "notifications" && (
         <Modal
-          title="Perlu perhatian Anda"
-          description="Peringatan berdasarkan stok operasional saat ini."
+          title="Pemberitahuan"
+          description="Pembaruan operasional dan temuan model sesuai akses akun Anda."
           side
           onClose={() => setModal(null)}
         >
-          <div className="stack">
-            {low.length ? (
-              low.slice(0, 12).map((p) => (
-                <Link
-                  key={p.id}
-                  className="row space-between glass p-3"
-                  href={`/stok?q=${encodeURIComponent(p.name)}`}
-                  onClick={() => setModal(null)}
-                >
-                  <span>
-                    <strong className="small">{p.name}</strong>
-                    <small className="block muted">
-                      {p.location} · minimum {p.minStock}
-                    </small>
-                  </span>
-                  <Badge tone={p.stock === 0 ? "danger" : "warning"}>
-                    Sisa {p.stock}
-                  </Badge>
-                </Link>
-              ))
-            ) : (
-              <p className="muted small">
-                Semua stok berada di atas batas minimum.
-              </p>
-            )}
-          </div>
+          <NotificationInbox
+            data={inbox.data}
+            error={inbox.error}
+            onClose={() => setModal(null)}
+            onRead={async (id) => {
+              await api("notifications/read", "POST", id ? { id } : {});
+              inbox.setData(await api<InboxData>("notifications"));
+            }}
+          />
         </Modal>
       )}
       {modal?.kind === "profile-menu" && (
@@ -508,7 +555,7 @@ export function Workshop({
             </Badge>
             <Link href="/pengaturan" className="button secondary">
               <Settings2 size={16} />
-              Kelola akun & tim
+              {user.role === "OWNER" ? "Kelola sistem & tim" : "Profil saya"}
             </Link>
             <Link href="/panduan" className="button secondary">
               <CircleHelp size={16} />
@@ -541,7 +588,7 @@ export function Workshop({
           </div>
         </Modal>
       )}
-      {user.role !== "MECHANIC" && (
+      {
         <button
           className="sr-only focus:not-sr-only"
           onClick={() => setModal({ kind: "assistant" })}
@@ -549,7 +596,7 @@ export function Workshop({
           <Sparkles />
           Buka asisten bengkel
         </button>
-      )}
+      }
       {toast && (
         <div
           className={`toast ${toast.error ? "error" : ""}`}

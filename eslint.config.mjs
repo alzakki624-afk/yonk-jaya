@@ -7,6 +7,8 @@ export default defineConfig([
   { rules: { "@next/next/no-img-element": "off" } },
   globalIgnores([
     ".next/**",
+    "desktop/**",
+    "tests/fixtures/**",
     ".work/**",
     "src/generated/**",
     "Dokumen Capstone/**",

@@ -30,7 +30,15 @@ try {
   await page
     .locator('input[type="password"]')
     .fill(process.env.SEED_ADMIN_PASSWORD);
-  await page.getByRole("button", { name: "Masuk ke bengkel" }).click();
+  const [login] = await Promise.all([
+    page.waitForResponse(
+      (response) =>
+        new URL(response.url()).pathname === "/api/auth/login" &&
+        response.request().method() === "POST",
+    ),
+    page.getByRole("button", { name: "Masuk ke bengkel" }).click(),
+  ]);
+  assert.equal(login.status(), 200, "Login fixture harus berhasil");
   await page.waitForURL("**/dashboard");
   await page.goto(base + "/analisis");
   await expect(page.locator(".analytics-kpi")).toHaveCount(6);

@@ -21,6 +21,7 @@ npm run test:e2e -- --full-ui
 | PostgreSQL    | Atomicity, konflik stok, pembayaran ganda, idempotency, tutup kas, constraint, snapshot, dan notifikasi     |
 | Alur UI       | Stok, nota barang/jasa, pembayaran, kas, ongkos, analisis realtime, dan pemulihan error                     |
 | Hidrasi       | Login dan keuangan saat HTML dimodifikasi ekstensi formulir, serta deteksi perubahan label aksesibilitas    |
+| Pengaturan    | Unggah, konversi dan hapus foto profil/bengkel, pembatasan peran, posisi filter keuangan, splash sekali per tab |
 | Responsivitas | Halaman Clear/Tinted dan autentikasi pada 320/390/834/1440px; cekungan status pada sepuluh lebar 320-1920px |
 | Aksesibilitas | Label, fokus, dialog, keyboard, overflow, dan pemindaian Axe pada cakupan skrip                             |
 | Otorisasi     | Akun montir terhubung/tidak terhubung, isolasi profil, modul terlarang, dan pencabutan sesi                 |
@@ -51,6 +52,7 @@ Laporan disimpan di `.work/qa`. GitHub Actions mengunggah artifact `qa-results`,
 Galeri hanya memakai identitas sintetis. Untuk memperbaruinya:
 
 ```bash
+npm run test:e2e -- --operation-previews
 npm run test:e2e -- --full-ui
 python scripts/gallery.py
 ```

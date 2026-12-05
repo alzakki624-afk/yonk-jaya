@@ -1,4 +1,5 @@
 import { exportCash } from "@/lib/reports";
+import { readPhoto, savePhoto } from "@/lib/photos";
 import { payrollQuote, payrollHistory } from "@/lib/payroll-query";
 import { assistantRequest, assistantResult } from "@/lib/model-jobs";
 import { setSystemActor } from "@/lib/row-access";
@@ -197,6 +198,16 @@ async function handle(req: NextRequest, context: Context) {
       method === "GET" ? 900 : 180,
     );
     if (method === "GET" && route === "session") return json(user);
+    if (route === "photos/profile" || route === "photos/workshop") {
+      const scope = route === "photos/profile" ? "profile" : "workshop";
+      if (method === "GET") return await readPhoto(scope, user.id);
+      if (method === "PATCH") {
+        if (scope === "workshop" && user.role !== "OWNER")
+          throw new AppError("Foto bengkel hanya dapat diubah pemilik.", 403);
+        await rateLimit("photo", user.id, 12);
+        return json(await savePhoto(scope, user.id, body));
+      }
+    }
     if (route === "notifications" && method === "GET")
       return json(await inbox(user.id));
     if (route === "notifications/read" && method === "POST") {

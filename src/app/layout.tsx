@@ -25,6 +25,20 @@ export default function RootLayout({
 }) {
   return (
     <html lang="id">
+      <head>
+        <style id="startup-session-style" />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try {
+          if (sessionStorage.getItem("yonk-started")) {
+            document.getElementById("startup-session-style").sheet.insertRule(".startup-splash {display:none!important}");
+          } else {
+            sessionStorage.setItem("yonk-started","1");
+          }
+        } catch {}`,
+          }}
+        />
+      </head>
       <body>
         <a href="#main-content" className="skip-link">
           Lewati ke konten

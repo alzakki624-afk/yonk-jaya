@@ -685,7 +685,10 @@ export async function snapshot(role: string, userId?: string) {
               AND "paidAt" < (${dayBounds(today).lt.toISOString()}::timestamptz AT TIME ZONE 'UTC')
             GROUP BY 1 ORDER BY 1
           `,
-      db.workshopSettings.findUnique({ where: { id: "workshop" } }),
+      db.workshopSettings.findUnique({
+        where: { id: "workshop" },
+        omit: { photoData: true },
+      }),
       db.cashEntry.groupBy({
         by: ["kind", "method"],
         where: canReadFinance ? undefined : { id: "" },
@@ -696,9 +699,12 @@ export async function snapshot(role: string, userId?: string) {
   );
   return {
     settings: {
+      photoVersion: 0,
       ...settingsDefaults,
       ...(settings ?? {}),
-      streamlitUrl: canReadFinance ? (settings?.streamlitUrl ?? settingsDefaults.streamlitUrl) : "",
+      streamlitUrl: canReadFinance
+        ? (settings?.streamlitUrl ?? settingsDefaults.streamlitUrl)
+        : "",
     },
     cashSummary: {
       balance: cashTotals.reduce(

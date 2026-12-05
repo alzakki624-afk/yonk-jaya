@@ -10,6 +10,7 @@ import {
 export async function getSettings(): Promise<SettingsData> {
   const stored = await db.workshopSettings.findUnique({
     where: { id: "workshop" },
+    omit: { photoData: true },
   });
   return stored
     ? settingsSchema.parse(
@@ -30,6 +31,7 @@ export async function saveSettings(input: unknown, userId: string) {
       where: { id: "workshop" },
       create: { id: "workshop", ...data },
       update: data,
+      omit: { photoData: true },
     });
     await tx.auditLog.create({
       data: {

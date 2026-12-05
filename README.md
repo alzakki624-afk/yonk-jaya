@@ -20,7 +20,7 @@ Proyek capstone **Asah 2026**, tim **AbanXku**, ID **A26-CS049**.
 | Montir        | Pembagian pekerjaan, ongkos harian, mingguan dan bulanan, bonus, pembayaran, dan riwayat            |
 | Keuangan      | Buku kas, pemasukan dan pengeluaran, rekap periode, ekspor PDF, XLSX dan CSV, serta tutup kas       |
 | Analisis      | Enam KPI, delapan visualisasi, filter periode/kategori, rekomendasi stok, dan keterkaitan pembelian |
-| Akun          | Login, pendaftaran dengan persetujuan pemilik, pemulihan kata sandi, profil, dan pembatasan akses   |
+| Akun          | Login, persetujuan pendaftar, pemulihan kata sandi, unggah foto profil, dan pembatasan akses   |
 
 Antarmuka mendukung desktop, tablet, dan ponsel, dengan tema **Clear** dan **Tinted**. Peran Pemilik, Kasir, dan Montir mempunyai hak akses berbeda; akun montir hanya dapat melihat pekerjaan dan ongkos profil yang dihubungkan kepadanya.
 

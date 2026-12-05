@@ -18,6 +18,7 @@ export type User = {
   role: "OWNER" | "CASHIER" | "MECHANIC";
   status: string;
   mechanicId?: string | null;
+  photoVersion?: number;
 };
 export type Module =
   | "dashboard"

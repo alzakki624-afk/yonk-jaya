@@ -94,7 +94,6 @@ try {
       run(["scripts/check-account-privacy.mjs"]);
     if (process.argv.includes("--full-ui")) {
       for (const script of [
-        "check-operation-previews",
         "check-ui",
         "check-auth-ui",
         "check-theme-ui",

@@ -327,7 +327,15 @@ export function Workshop({
             href={user.role === "MECHANIC" ? "/stok" : "/dashboard"}
             className="brand"
           >
-            <img className="brand-mark" src="/icon.svg" alt="" />
+            <img
+              className="brand-mark"
+              src={
+                data.settings.photoVersion
+                  ? `/api/photos/workshop?v=${data.settings.photoVersion}`
+                  : "/icon.svg"
+              }
+              alt=""
+            />
             <span>
               <strong>YONK JAYA</strong>
               <small>Stok Rapi, Bengkel Lancar</small>
@@ -398,7 +406,16 @@ export function Workshop({
               onClick={() => setModal({ kind: "profile-menu" })}
               aria-label={`Akun ${user.name}`}
             >
-              <span className="avatar">{initials(user.name)}</span>
+              <span className="avatar">
+                {user.photoVersion ? (
+                  <img
+                    src={`/api/photos/profile?v=${user.photoVersion}`}
+                    alt=""
+                  />
+                ) : (
+                  initials(user.name)
+                )}
+              </span>
             </button>
           </div>
         </header>

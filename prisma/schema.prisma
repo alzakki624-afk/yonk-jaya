@@ -72,6 +72,8 @@ model User {
   name          String
   email         String          @unique
   passwordHash  String
+  photoData     Bytes?
+  photoVersion  Int             @default(0)
   role          Role            @default(CASHIER)
   status        UserStatus      @default(PENDING)
   mechanicId    String?         @unique
@@ -241,6 +243,8 @@ model WageDay {
 
 model WorkshopSettings {
   id            String   @id @default("workshop")
+  photoData     Bytes?
+  photoVersion  Int      @default(0)
   name          String   @default("Terus Jaya Motor")
   address       String   @default("")
   phone         String   @default("")

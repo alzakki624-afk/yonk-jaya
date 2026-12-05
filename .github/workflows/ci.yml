@@ -13,6 +13,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     services:
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+        options: --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 3s --health-retries 10
       postgres:
         image: postgres:17-alpine
         env:
@@ -45,6 +49,10 @@ jobs:
           "$RUNNER_TEMP/streamlit/bin/pip" install -r streamlit/requirements.txt
           "$RUNNER_TEMP/streamlit/bin/python" -m unittest discover -s streamlit -p 'test_*.py'
       - run: npm run check:prisma
+      - name: Verify optional Redis limit and BullMQ worker
+        run: npx tsx scripts/check-redis.ts
+        env:
+          TEST_REDIS_URL: redis://127.0.0.1:6379/14
       - run: npm run check:secrets
       - run: npm run typecheck
       - run: npm run lint
@@ -53,6 +61,8 @@ jobs:
       - run: npm audit --audit-level=high
       - run: npm run build
       - run: npx playwright install --with-deps chromium
+      - name: Capture operational screens with a fresh fixture
+        run: npm run test:e2e -- --operation-previews
       - run: npm run test:e2e -- --full-ui
       - name: Verify development hydration on login and finance
         shell: bash

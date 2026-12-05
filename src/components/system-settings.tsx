@@ -9,6 +9,7 @@ import {
 import { api } from "@/lib/client";
 import { useWorkshop } from "./workshop";
 import { Button, Field, FormError } from "./ui";
+import { PhotoEditor } from "./photo-editor";
 
 function settingsValue(value: SettingsData): SettingsData {
   return settingsSchema.parse(
@@ -80,6 +81,7 @@ export function SystemSettings() {
         </div>
         {dirty && <span className="badge warning">Belum disimpan</span>}
       </div>
+      <PhotoEditor scope="workshop" version={data.settings.photoVersion} />
       <form className="stack" onSubmit={save} aria-busy={busy}>
         <fieldset className="settings-fieldset" disabled={busy}>
           <legend>

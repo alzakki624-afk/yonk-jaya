@@ -124,6 +124,14 @@ try {
     403,
   );
   const other = snapshot.mechanics.find((m) => m.id !== mechanic.id);
+  assert.equal(
+    (await api(staff, "photos/workshop", "PATCH", { image: null })).status(),
+    403,
+  );
+  assert.equal(
+    (await api(staff, "photos/profile", "PATCH", { image: null })).status(),
+    200,
+  );
   if (other)
     assert.equal(
       (await api(staff, `mechanics/${other.id}/quote`)).status(),

@@ -3845,6 +3845,36 @@ label {
   opacity: 0;
   visibility: hidden;
 }
+.avatar img {
+  height: 100%;
+  object-fit: cover;
+  width: 100%;
+  border-radius: inherit;
+}
+.brand-mark[src^="/api/photos/"] { object-fit: cover; border-radius: 50%; }
+.route-loading { margin: 32px auto; width: fit-content; color: var(--muted); font-size: 14px; }
+.photo-editor {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+  margin: 16px 0;
+}
+.photo-editor input { width: 100%; max-width: 100%; }
+.photo-editor small { display: block; margin: 4px 0 8px; color: var(--muted); }
+.finance-method-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+}
+.finance-method-actions select { min-width: 0; width: 100%; }
+.finance-method-actions .button { white-space: nowrap; }
+@media (max-width: 600px) {
+  .finance-method-actions { width: 100%; gap: 4px; }
+  .finance-method-actions :is(select, .button) { padding-inline: 6px; min-height: 44px; font-size: 11px; }
+}
 @keyframes splash-progress {
   from {
     transform: translateX(0);

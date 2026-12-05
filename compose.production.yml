@@ -1,4 +1,16 @@
 services:
+  redis:
+    image: redis:7-alpine
+    profiles: [redis]
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction"]
+    restart: unless-stopped
+    networks: [backend]
+    volumes: [redisdata:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
   db:
     image: postgres:17-alpine
     restart: unless-stopped
@@ -91,4 +103,5 @@ networks:
     external: true
     name: ${PROXY_NETWORK:-nginx-proxy-manager_default}
 volumes:
+  redisdata:
   pgdata:

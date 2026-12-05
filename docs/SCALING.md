@@ -21,7 +21,9 @@ Dengan N replika, anggarkan paling sedikit `N × (10 pool + 1 LISTEN)` ditambah 
 | Stok, pembayaran, kas, otorisasi                 | Query database otoritatif; tidak memakai cache yang dapat membuat keputusan berdasarkan stok/sesi lama |
 | Analisis historis                                | Dataset tetap server-side; jangan mencampurkannya dengan analisis operasional live                     |
 
-Redis belum diperlukan untuk MVP. Bila hasil profiling menunjukkan kueri analisis mahal, cache hanya agregat dengan key bengkel/peran/filter/versi data dan invalidasi setelah commit. Jangan menambahkan cache data pengguna tanpa membuktikan isolasinya. CDN bukan load balancer database dan tidak menambah kapasitas transaksi.
+PostgreSQL menangani pembatasan permintaan pada konfigurasi dasar. Untuk memakai penghitung Redis bersama antar-replika, nyalakan layanan internal dengan `docker compose --env-file .env.production -f compose.production.yml --profile redis up -d redis`, lalu atur `RATE_LIMIT_REDIS_URL=redis://redis:6379/0` di environment aplikasi dan buat ulang kontainer aplikasi. Setiap kunci menyimpan hash identitas dan kedaluwarsa setelah 15 menit. Saat Redis yang dipilih gagal, permintaan terkait menerima 503. Layanan Redis hanya terhubung ke jaringan backend. Gunakan autentikasi dan TLS untuk Redis terkelola di luar jaringan privat.
+
+Worker model dapat memakai BullMQ dengan `MODEL_QUEUE_REDIS_URL=redis://redis:6379/1` di environment worker dan profil Compose `model`. Aktifkan profil ini setelah adapter model tersedia. Scheduler mengirim sinyal untuk mengambil pekerjaan yang telah tercatat di PostgreSQL. Klaim baris, penerima dan hasil tetap tersimpan dalam transaksi database. CI menguji penghitung paralel dan pengiriman pekerjaan terjadwal.
 
 ## Reverse proxy dan rate limit edge
 

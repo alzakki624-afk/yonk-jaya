@@ -173,28 +173,33 @@ export function Finance() {
         >
           Pilih rentang
         </Button>
-        <select
-          aria-label="Metode pembayaran laporan"
-          value={method}
-          onChange={(e) => {
-            setMethod(e.target.value);
-            setSelected("");
-            setPage(1);
-          }}
-        >
-          <option value="all">Semua metode</option>
-          <option value="CASH">Tunai</option>
-          <option value="TRANSFER">Transfer</option>
-          <option value="QRIS">QRIS</option>
-        </select>
-        <Button onClick={resetFilters}>Atur ulang</Button>
-        <Button
-          onClick={() =>
-            open({ kind: "export", filters: { from, to, query, kind, method } })
-          }
-        >
-          Unduh laporan
-        </Button>
+        <div className="finance-method-actions">
+          <select
+            aria-label="Metode pembayaran laporan"
+            value={method}
+            onChange={(e) => {
+              setMethod(e.target.value);
+              setSelected("");
+              setPage(1);
+            }}
+          >
+            <option value="all">Semua metode</option>
+            <option value="CASH">Tunai</option>
+            <option value="TRANSFER">Transfer</option>
+            <option value="QRIS">QRIS</option>
+          </select>
+          <Button onClick={resetFilters}>Atur ulang</Button>
+          <Button
+            onClick={() =>
+              open({
+                kind: "export",
+                filters: { from, to, query, kind, method },
+              })
+            }
+          >
+            Unduh laporan
+          </Button>
+        </div>
       </div>
       <div className="row space-between mb-5 flex-wrap">
         <div className="tabs">

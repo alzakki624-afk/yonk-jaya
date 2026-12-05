@@ -23,6 +23,7 @@ export async function cleanupExpiredRecords() {
     await tx.$executeRaw`DELETE FROM "ModelJob" WHERE id IN (SELECT id FROM "ModelJob" WHERE status IN ('SUCCEEDED','FAILED') AND "finishedAt" < NOW() - INTERVAL '7 days' LIMIT 1000 FOR UPDATE SKIP LOCKED)`;
     const settings = await tx.workshopSettings.findUnique({
       where: { id: "workshop" },
+      select: { closingTime: true },
     });
     const time = new Intl.DateTimeFormat("en-GB", {
       timeZone: "Asia/Jakarta",

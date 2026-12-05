@@ -15,6 +15,7 @@ import { api } from "@/lib/client";
 import { dateLabel, timeLabel } from "@/lib/format";
 import type { User } from "@/lib/types";
 import { SystemSettings } from "./system-settings";
+import { PhotoEditor } from "./photo-editor";
 export function Settings() {
   const router = useRouter();
   const { user, data, notify } = useWorkshop();
@@ -104,6 +105,7 @@ export function Settings() {
             <UserRound size={19} />
             Profil & keamanan
           </h2>
+          <PhotoEditor scope="profile" version={user.photoVersion} />
           <form
             className="stack"
             onSubmit={async (e) => {

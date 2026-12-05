@@ -1,6 +1,12 @@
 import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   output: "standalone",
+  outputFileTracingIncludes: {
+    "/*": [
+      "node_modules/@img/sharp-*/lib/**/*",
+      "node_modules/@img/sharp-libvips-*/lib/**/*",
+    ],
+  },
   poweredByHeader: false,
   async headers() {
     return [

@@ -52,6 +52,7 @@ services:
       SMTP_PASSWORD: ${SMTP_PASSWORD:-}
       SMTP_FROM: ${SMTP_FROM:-}
       SSE_DATABASE_URL: ${SSE_DATABASE_URL:-}
+      RATE_LIMIT_REDIS_URL: ${RATE_LIMIT_REDIS_URL:-}
       MODEL_EXECUTABLE: ${MODEL_EXECUTABLE:-}
     networks:
       backend: {}
@@ -83,6 +84,7 @@ services:
       DATABASE_URL: ${DATABASE_URL:?Required restricted runtime connection}
       MODEL_EXECUTABLE: ${MODEL_EXECUTABLE:-}
       MODEL_ARGS: ${MODEL_ARGS:-[]}
+      MODEL_QUEUE_REDIS_URL: ${MODEL_QUEUE_REDIS_URL:-}
     volumes:
       - ./models:/models:ro
     networks: [backend]

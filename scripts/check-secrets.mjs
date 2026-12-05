@@ -25,12 +25,14 @@ const privateValues = [
   );
 const findings = [];
 for (const path of new Set(paths)) {
-  if (path.endsWith("/.streamlit/secrets.toml"))
+  if (/^(?:PERINTAH PERBAIKAN\.txt$|(?:Dokumen Capstone|\.vscode|\.work|artifacts)\/)/i.test(path))
+    findings.push(`${path}: local project material`);
+  if (/(^|\/)\.streamlit\/secrets\.toml$/.test(path))
     findings.push(`${path}: Streamlit secrets`);
   if (/(^|\/)\.env(\.|$)/.test(path) && !path.endsWith(".env.example"))
     findings.push(`${path}: environment file`);
   if (
-    !/\.(?:[cm]?[jt]sx?|json|md|ya?ml|sql|sh|ps1|py|html|example)$/.test(path)
+    !/\.(?:[cm]?[jt]sx?|json|md|txt|ya?ml|sql|sh|ps1|py|html|example)$/.test(path)
   )
     continue;
   let value;

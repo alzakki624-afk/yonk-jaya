@@ -18,6 +18,8 @@ next-env.d.ts
 **/__pycache__/
 
 # Local reference material and generated working reports.
+/.vscode/
+/PERINTAH PERBAIKAN.txt
 /.agents/
 /AGENTS.md
 /docs/audit/

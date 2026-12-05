@@ -75,4 +75,6 @@ Kebijakan panjang/passphrase merujuk [OWASP Authentication Cheat Sheet](https://
 
 ## Data per penerima
 
+Pengguna memilih foto melalui Pengaturan. Browser membuat pratinjau persegi 192 piksel dari berkas hingga 5 MB. Server memeriksa format dan batas piksel, kemudian mengodekan ulang gambar ke WebP. SVG asli dan metadata berkas tidak disimpan. Rute foto profil menggunakan identitas sesi. Foto bengkel dapat dilihat tim dan hanya pemilik yang dapat mengubahnya. Respons gambar menggunakan `private, no-store`.
+
 PostgreSQL menerapkan FORCE ROW LEVEL SECURITY pada Notification dan ModelJob. Server mengikat identitas akun ke transaksi melalui set_config lokal. Pengiriman dan pemeliharaan memakai konteks sistem di dalam transaksi server. Perubahan peran atau hubungan profil mencabut sesi dan membersihkan hasil lama. Pada modul bengkel bersama, pemeriksaan peran dan hubungan profil tetap dilakukan oleh server.

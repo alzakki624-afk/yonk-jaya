@@ -159,10 +159,19 @@ try {
   );
 } finally {
   await browser.close();
-  if (createdId) await db.query('DELETE FROM "User" WHERE id=$1', [createdId]);
-  await db.end();
-  await fs.writeFile(
-    ".work/qa/account-privacy-report.json",
-    JSON.stringify({ report, errors }, null, 2),
-  );
+  try {
+    if (createdId) {
+      await db.query("BEGIN");
+      await db.query('DELETE FROM "AuditLog" WHERE "userId"=$1', [createdId]);
+      await db.query('DELETE FROM "User" WHERE id=$1', [createdId]);
+      await db.query("COMMIT");
+    }
+  } finally {
+    // Closing the fixture connection rolls back an unfinished transaction.
+    await db.end();
+    await fs.writeFile(
+      ".work/qa/account-privacy-report.json",
+      JSON.stringify({ report, errors }, null, 2),
+    );
+  }
 }

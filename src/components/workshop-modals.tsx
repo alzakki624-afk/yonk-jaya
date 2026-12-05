@@ -15,6 +15,7 @@ import {
   Info,
 } from "lucide-react";
 import { useWorkshop, type ModalRequest } from "./workshop";
+import { StockAttention } from "./stock-attention";
 import { Modal, Button, Field, FormError, Badge, Pagination } from "./ui";
 import { assistantPrompts, type ModelOutput } from "@/lib/model-contract";
 import { api } from "@/lib/client";
@@ -1327,6 +1328,7 @@ function Assistant() {
   const log = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
   useEffect(() => {
+    if (!messages.length && !busy) return;
     log.current?.scrollTo({
       top: log.current.scrollHeight,
       behavior: "instant",
@@ -1395,11 +1397,12 @@ function Assistant() {
       <div
         ref={log}
         className="chat-log"
-        role="log"
-        aria-label="Percakapan dengan asisten bengkel"
-        aria-live="polite"
+        role="region"
+        aria-label="Stok dan percakapan bengkel"
         tabIndex={0}
       >
+        <StockAttention />
+        <div role="log" aria-label="Percakapan dengan asisten bengkel" aria-live="polite" className="flex flex-col gap-4">
         {!messages.length && (
           <div className="chat-welcome">
             <h3>Ada yang ingin Anda cek?</h3>
@@ -1438,6 +1441,7 @@ function Assistant() {
             <span /> Sedang menyiapkan ringkasan…
           </p>
         )}
+        </div>
       </div>
       <div className="quick-prompts">
         {assistantPrompts[user.role].map((p) => (

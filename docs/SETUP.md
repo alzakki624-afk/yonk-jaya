@@ -102,4 +102,4 @@ Kontrak layanan asisten dijelaskan di [INTEGRATIONS.md](INTEGRATIONS.md).
 
 Untuk mengulang demonstrasi dari awal, buat database demo baru dan jalankan migrasi serta seed pada database tersebut.
 
-Jika Prisma melaporkan P2022 untuk Mechanic.payCycle, periksa target DATABASE_URL dengan `npx prisma migrate status`. Buat cadangan database, jalankan `npm run db:migrate`, lalu mulai ulang `npm run dev`. Pemeriksaan awal pengembangan menggunakan urutan berkas lingkungan Next.js. Untuk memeriksa schema dan membuat client tanpa koneksi PostgreSQL, jalankan `npm run check:prisma`.
+Untuk memeriksa schema dan membuat client tanpa koneksi PostgreSQL, jalankan `npm run check:prisma`.

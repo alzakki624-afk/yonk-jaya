@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { api } from "@/lib/client";
 import { dateLabel, timeLabel } from "@/lib/format";
 import { Button, Badge, Empty, FormError } from "./ui";
+import { StockAttention } from "./stock-attention";
 import type { Serialized } from "@/lib/types";
 import type { inbox } from "@/lib/notifications";
 export type InboxData = Serialized<Awaited<ReturnType<typeof inbox>>>;
@@ -82,6 +83,7 @@ export function NotificationInbox({
   }
   return (
     <div className="stack">
+      <StockAttention />
       <div className="button-row">
         <select
           aria-label="Filter pemberitahuan"

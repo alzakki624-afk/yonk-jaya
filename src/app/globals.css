@@ -3830,6 +3830,16 @@ label {
   background: var(--accent);
   animation: splash-progress 1.3s ease-in-out infinite alternate;
 }
+@media (max-height: 520px) and (min-width: 480px) {
+  .splash-stage { padding: 12px; }
+  .splash-card {
+    display: grid; grid-template-columns: minmax(90px, 1fr) minmax(0, 1.5fr);
+    align-items: center; gap: 8px 16px; padding: 16px; text-align: left;
+  }
+  .splash-card .splash-art { grid-area: 1 / 1 / 5 / 2; height: min(48svh, 160px); margin: 0; }
+  .splash-brand { justify-content: flex-start; }
+  .splash-card .splash-progress { width: 100%; margin: 4px 0 0; }
+}
 .startup-splash {
   position: fixed;
   inset: 0;

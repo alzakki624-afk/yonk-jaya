@@ -9,7 +9,7 @@ folders = {'src', 'public', 'data', 'prisma', 'scripts', 'tests', 'docs', '.gith
 files = {'README.md', 'package.json', 'package-lock.json', 'tsconfig.json',
          'next.config.ts', 'postcss.config.mjs', 'eslint.config.mjs', 'prisma.config.ts',
          '.gitignore', '.gitattributes', '.dockerignore', '.env.example', '.prettierignore', 'Dockerfile', 'compose.yml', 'compose.production.yml'}
-ignored_parts = {'node_modules', 'generated', '__pycache__', 'private', '.work', '.next', '.git', 'backups', 'dist', 'build', '.venv'}
+ignored_parts = {'node_modules', 'generated', '__pycache__', 'private', '.work', '.next', '.git', '.vscode', 'backups', 'dist', 'build', '.venv'}
 local_only = {
     'docs/SOURCE-STATES.md', 'docs/UI-REVISION.md', 'docs/CAPSTONE-CHECKLIST.md',
     'docs/AI-AND-TIMELINE.md', 'scripts/audit_sources.py', 'scripts/document-audit.py',
@@ -27,7 +27,7 @@ for p in candidate_files:
     if rel.as_posix() in local_only or rel.as_posix().startswith('docs/audit/'): continue
     if rel.parts[0] not in folders and str(rel) not in files: continue
     if any(x in ignored_parts for x in rel.parts): continue
-    if p.name == 'secrets.toml' or '.venv' in rel.parts: continue
+    if p.name.lower() in {'secrets.toml', 'perintah perbaikan.txt'}: continue
     if p.name.startswith('.env') and p.name != '.env.example': continue
     if p.suffix in {'.log', '.pyc', '.tsbuildinfo'}: continue
     sources.append(p)

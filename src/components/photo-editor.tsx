@@ -66,10 +66,12 @@ export function PhotoEditor({
     setError("");
     try {
       await api(`photos/${scope}`, "PATCH", { image });
-      await refresh();
       router.refresh();
       setPreview("");
       notify(image ? "Foto berhasil disimpan." : "Foto berhasil dihapus.");
+      try { await refresh(); } catch {
+        setError("Perubahan foto sudah tersimpan. Muat ulang halaman untuk memperbarui tampilan.");
+      }
     } catch (err) {
       setError((err as Error).message);
     } finally {

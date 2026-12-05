@@ -39,7 +39,7 @@ Pertanyaan interaktif mengirim `prompt` dan `context` dengan data yang diizinkan
 
 Atur `MODEL_EXECUTABLE` ke path absolut adapter milik operator dan `MODEL_ARGS` ke array JSON argumen. Jalankan `npm run model:worker` bersama server. Pada Compose, gunakan profil `model` dan image worker yang menyertakan runtime model. Folder models pada host terpasang hanya-baca di /models. Server memilih penerima dan menyaring modul sesuai peran. Worker membatasi waktu proses 30 detik, total output 128 KiB, dan percobaan tiga kali. Gunakan adapter tepercaya serta akun sistem dengan akses minimum.
 
-Saat model belum terpasang, aplikasi menggunakan ringkasan aturan stok. Pemberitahuan sistem dan hasil model memiliki label sumber berbeda. Pekerjaan model, skor evaluasi, dan URL Streamlit disediakan oleh tim terkait.
+Saat model belum terpasang, aplikasi menggunakan ringkasan aturan stok dan konteks pekerjaan sesuai peran. Pemberitahuan operasional tetap tersedia melalui lonceng. Setelah adapter dipasang, worker memproses pekerjaan tertunda dan menyampaikan temuan ke penerima yang berhak. Tim AI Engineer menentukan artefak, versi dan hasil evaluasi model. Tim Data Science mengelola dashboard Streamlit.
 
 ## Email
 

@@ -11,8 +11,8 @@ Gunakan database demo. Beri tahu peserta bahwa nama pelanggan, montir dan transa
 5. **Simpan draf (1 menit).** Simpan tanpa pembayaran. Detail nota terlihat, kas dan stok belum berubah. Tandai pekerjaan selesai. Status selesai tetap belum dianggap lunas.
 6. **Pembayaran (1 menit).** Bayar nota, pilih tunai, masukkan uang diterima; tampilkan kembalian. Simpan. Buka nota dan Cetak/simpan PDF. Tautan nota memerlukan login, bukan tautan publik tanpa kontrol akses.
 7. **Verifikasi lintas modul (2 menit).** Stok berkurang sesuai jumlah, kas masuk bertambah, pekerjaan/ongkos montir muncul, grafik dan 6 KPI analisis live diperbarui otomatis. Tunjukkan tab analisis tanpa menekan refresh. Filter periode/kategori untuk memeriksa populasi.
-8. **Analisis referensi (1 menit).** Pilih Sintetis tim DS, 1 Januari 2024–31 Desember 2025, semua kategori/status. Bandingkan angka pada DATA.md. Jelaskan data negatif historis dan perbedaan profit kotor vs arus kas. Jika pemilik sudah mengatur URL Streamlit, buka dashboard dari halaman Analisis.
-9. **Ongkos (1 menit).** Buka Montir, tampilkan minimum Rp35.000 saat ongkos terkumpul lebih kecil. Masukkan bonus bila diperlukan, bayar sekali. Pengeluaran dicatat otomatis. Pembayaran ongkos menutup pekerjaan montir hari itu; lakukan setelah seluruh nota servis dibayar.
+8. **Analisis referensi (1 menit).** Pilih Sintetis tim DS, periode 1 Januari 2024 sampai 31 Desember 2025, serta semua kategori dan status. Bandingkan angka dengan [dokumentasi data](DATA.md). Buka **Dashboard Streamlit** dari halaman Analisis. Untuk demonstrasi data langsung di Streamlit, gunakan instance yang telah dikonfigurasi tim dengan akses baca ke database bengkel dan akun OIDC yang terdaftar.
+9. **Ongkos (1 menit).** Masuk sebagai pemilik dan buka Montir. Pilih montir bersiklus harian untuk demo hari ini. Tunjukkan perhitungan ongkos pekerjaan, penyesuaian minimum sesuai perjanjian dan bonus. Bayar setelah nota servis terkait lunas, lalu cocokkan pengeluaran dengan riwayat pembayaran. Untuk siklus mingguan atau bulanan, pilih periode selesai yang belum dibayar.
 10. **Keuangan (1 menit).** Filter rentang, ganti harian/bulanan/tahunan, cari transaksi, unduh laporan PDF atau XLSX. Bandingkan total ekspor dengan periode dan filter yang sama di buku kas.
 11. **Tutup kas (terakhir).** Hitung uang tunai fisik, isi nominal dan catatan selisih. Transfer/QRIS tidak termasuk uang tunai. Setelah ditutup, transaksi kas pada periode tersebut dan tanggal sebelumnya ditolak.
 
@@ -23,7 +23,9 @@ Gunakan database demo. Beri tahu peserta bahwa nama pelanggan, montir dan transa
 | Barang kosong / jumlah melebihi stok | Pesan jelas dan tidak ada transaksi setengah tersimpan                                   |
 | Klik bayar dua kali / dua kasir      | Tidak terjadi pencatatan pembayaran atau pengurangan stok ganda                          |
 | Daftar anggota                       | Akun PENDING; pemilik mengaktifkan melalui Pengaturan                                    |
-| Akun montir                          | Akses baca stok/lokasi dan ongkos, tanpa API kas/analisis atau perubahan harga           |
+| Akun montir                          | Stok dan lokasi, pekerjaan dan riwayat ongkos sendiri, foto profil, pesan dan notifikasi sesuai peran |
+| Foto profil                          | Setiap peran dapat memilih berkas, meninjau foto, menyimpan atau membatalkan. Pemilik juga dapat mengganti foto bengkel di Pengaturan sistem. |
+| Pembukaan aplikasi                   | Splash tampil ketika tab pertama dibuka. Berpindah modul dan memuat ulang tab melanjutkan sesi. |
 | Modal                                | Escape menutup, fokus tetap di dialog, tombol utama jelas                                |
 | Ponsel                               | KPI dapat digeser, navigasi bawah, ketuk item untuk rincian, kembali ke daftar           |
 | Asisten                              | Pertanyaan stok dijawab dengan konteks; fallback berlabel; topik di luar bengkel ditolak |
@@ -42,6 +44,6 @@ Sediakan tabel: tanggal/peserta, tugas, waktu penyelesaian, berhasil/tidak, kesa
 
 ## Sidebar pesan dan privasi montir
 
-Klik ikon gelembung pesan di kanan navbar (pemilik/kasir). Sidebar muncul dari kanan desktop dan memenuhi layar ponsel. Coba “Barang apa yang perlu direstok?”; label menjelaskan apakah jawaban berasal dari aturan atau layanan AI. Pertanyaan di luar urusan bengkel mendapat penjelasan batas konteks. Saat gagal jaringan, pertanyaan dipertahankan untuk dicoba lagi. Escape/tombol tutup mengembalikan fokus ke pemicu. Percakapan tidak disimpan setelah panel ditutup.
+Klik ikon pesan di kanan navbar. Sidebar muncul dari kanan desktop dan memenuhi layar ponsel. Pemilik atau kasir dapat mencoba “Barang apa yang perlu direstok?”. Montir dapat menanyakan pekerjaan dan ongkosnya sendiri. Label jawaban menunjukkan sumbernya. Pada instalasi dengan worker model aktif, temuan yang ditujukan kepada akun juga masuk ke lonceng dan dapat ditandai sudah dibaca. Escape mengembalikan fokus ke tombol pemicu.
 
 Di Pengaturan pemilik, pilih profil montir pada akun staf lalu setujui/simpan hubungan. Masuk dengan akun montir tersebut: hanya pekerjaan dan ongkos profilnya yang tampil; akun yang belum dihubungkan mendapatkan daftar kosong. Kasir tetap mengelola nota bengkel bersama sesuai hak tugasnya.

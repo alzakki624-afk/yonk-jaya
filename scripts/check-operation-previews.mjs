@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { writeFile } from "node:fs/promises";
 import { chromium, expect } from "@playwright/test";
+import sharp from "sharp";
 
 const base = process.env.APP_URL;
 if (
@@ -99,6 +100,34 @@ try {
       dialog.getByText("Operasional", { exact: true }).first(),
     ).toBeVisible();
     await capture("kotak-pemberitahuan");
+    const attention = dialog.getByRole("region", {name: "Stok perlu perhatian"});
+    await expect(attention).toBeVisible();
+    if (width === 390) {
+      const create = await context.request.post(base + "/api/products", { headers: {Origin:base}, data: {
+        sku: "000-CEK-STOK", name: "Barang uji pemulihan stok", category: "Uji", location: "Rak uji",
+        stock: 0, minStock: 1, buyPrice: 1000, sellPrice: 2000, unit: "pcs",
+      }});
+      assert.ok(create.ok());
+      const {id} = await create.json();
+      const row = attention.getByRole("listitem").filter({hasText: "Barang uji pemulihan stok"});
+      await attention.getByRole("combobox").selectOption("Habis");
+      await expect(row).toContainText("Sisa 0", {timeout:20000});
+      await page.keyboard.press("Escape");
+      await page.getByRole("button", {name:"Buka pesan asisten bengkel"}).click();
+      await expect(row).toContainText("Habis");
+      const receive = () => context.request.post(base + "/api/products/"+id+"/receive", {
+        headers:{Origin:base}, data:{quantity:1,cost:1000,supplier:"Pemasok uji"}
+      });
+      assert.ok((await receive()).ok());
+      await attention.getByRole("combobox").selectOption("Menipis");
+      await expect(row).toContainText("Sisa 1", {timeout:20000});
+      assert.ok((await receive()).ok());
+      await expect(row).toHaveCount(0, {timeout:20000});
+      await page.keyboard.press("Escape");
+      await bell.click();
+      await attention.getByRole("combobox").selectOption("Menipis");
+      await expect(row).toHaveCount(0);
+    }
 
     // Validate the real local dialog and destination without loading remote business data.
     await page.route(
@@ -124,6 +153,34 @@ try {
     });
     if (width === 390) {
       await page.goto(base + "/pengaturan");
+      const personal = page.getByRole("group", {
+        name: "Foto profil saya",
+        exact: true,
+      });
+      for (const [extension, format] of [
+        ["jpg", "jpeg"],
+        ["jpeg", "jpeg"],
+        ["png", "png"],
+        ["webp", "webp"],
+      ]) {
+        const buffer = await sharp({
+          create: { width: 24, height: 32, channels: 3, background: "#334663" },
+        })
+          .toFormat(format)
+          .toBuffer();
+        await personal
+          .getByLabel("Foto profil saya", { exact: true })
+          .setInputFiles({
+            name: "foto." + extension,
+            mimeType: "image/" + format,
+            buffer,
+          });
+        await expect(personal.locator("img")).toHaveAttribute(
+          "src",
+          /^data:image\/webp;base64,/,
+        );
+        await personal.getByRole("button", { name: "Batalkan" }).click();
+      }
       const svg = Buffer.from(
         '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><circle cx="32" cy="32" r="28" fill="navy"/></svg>',
       );
@@ -132,13 +189,11 @@ try {
         ["Foto profil bengkel", "workshop"],
       ]) {
         const group = page.getByRole("group", { name, exact: true });
-        await group
-          .getByLabel(name, { exact: true })
-          .setInputFiles({
-            name: "foto.svg",
-            mimeType: "image/svg+xml",
-            buffer: svg,
-          });
+        await group.getByLabel(name, { exact: true }).setInputFiles({
+          name: "foto.svg",
+          mimeType: "image/svg+xml",
+          buffer: svg,
+        });
         await group.getByRole("button", { name: "Simpan foto" }).click();
         await expect(
           group.getByRole("button", { name: "Hapus foto" }),

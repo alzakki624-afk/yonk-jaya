@@ -82,30 +82,31 @@ export function Finance() {
       )}
       <div
         className="kpi-grid"
+        aria-busy={result.loading}
         tabIndex={0}
         aria-label="Ringkasan indikator, geser untuk melihat semua"
       >
         <Kpi
           label="Total pemasukan"
-          value={money(income)}
+          value={result.data ? money(income) : "..."}
           caption="Sesuai periode & filter aktif"
           icon={<TrendingUp size={16} />}
         />
         <Kpi
           label="Total pengeluaran"
-          value={money(expense)}
+          value={result.data ? money(expense) : "..."}
           caption="Termasuk pembelian stok & ongkos"
           icon={<TrendingDown size={16} />}
         />
         <Kpi
           label="Arus kas bersih"
-          value={money(income - expense)}
+          value={result.data ? money(income - expense) : "..."}
           caption="Pemasukan dikurangi pengeluaran"
           icon={<ChartNoAxesCombined size={16} />}
         />
         <Kpi
           label="Transaksi tercatat"
-          value={result.data?.total ?? 0}
+          value={result.data?.total ?? "..."}
           caption={
             closed ? "Kas hari ini telah ditutup" : "Kas hari ini masih terbuka"
           }

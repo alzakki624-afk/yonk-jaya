@@ -37,6 +37,24 @@ try {
     await page
       .locator(".startup-splash img")
       .evaluate((image) => image.decode());
+    for (const [w, h] of [
+      [width, width === 1440 ? 1000 : 844],
+      [320, 568],
+      [568, 320],
+    ]) {
+      await page.setViewportSize({ width: w, height: h });
+      const art = await page.locator(".startup-splash img").boundingBox();
+      const title = await page
+        .locator(".startup-splash .splash-title")
+        .boundingBox();
+      assert.ok(
+        art &&
+          title &&
+          (art.y + art.height <= title.y + 1 ||
+            art.x + art.width <= title.x + 1),
+      );
+    }
+    await page.setViewportSize({ width, height: width === 1440 ? 1000 : 844 });
     await capture("splash");
     await page.reload();
     await expect(page.locator(".startup-splash")).toBeHidden();
@@ -51,8 +69,25 @@ try {
     });
     assert.equal(login.status(), 200);
     await page.goto(base + "/keuangan");
+    await page.locator('.kpi-grid[aria-busy="false"]').waitFor();
     for (const screen of [320, 390, 834, 1440]) {
       await page.setViewportSize({ width: screen, height: 900 });
+      if (width === 1440) {
+        await page.setViewportSize({
+          width: screen,
+          height: screen === 1440 ? 1000 : 844,
+        });
+        await page.screenshot({
+          path: `docs/previews/keuangan-${screen}.png`,
+          fullPage: true,
+        });
+        await page.getByRole("button", { name: "Gunakan tema gelap" }).click();
+        await page.screenshot({
+          path: `docs/previews/keuangan-tinted-${screen}.png`,
+          fullPage: true,
+        });
+        await page.getByRole("button", { name: "Gunakan tema terang" }).click();
+      }
       const boxes = await page
         .locator(".finance-method-actions > *")
         .evaluateAll((controls) =>
@@ -100,29 +135,56 @@ try {
       dialog.getByText("Operasional", { exact: true }).first(),
     ).toBeVisible();
     await capture("kotak-pemberitahuan");
-    const attention = dialog.getByRole("region", {name: "Stok perlu perhatian"});
+    const attention = dialog.getByRole("region", {
+      name: "Stok perlu perhatian",
+    });
     await expect(attention).toBeVisible();
+    await page.keyboard.press("Escape");
+    const messages = page.getByRole("button", {
+      name: "Buka pesan asisten bengkel",
+    });
+    await messages.click();
+    await expect(attention).toBeInViewport();
+    await capture("stok-perlu-perhatian-pesan");
+    await page.keyboard.press("Escape");
+    await bell.click();
     if (width === 390) {
-      const create = await context.request.post(base + "/api/products", { headers: {Origin:base}, data: {
-        sku: "000-CEK-STOK", name: "Barang uji pemulihan stok", category: "Uji", location: "Rak uji",
-        stock: 0, minStock: 1, buyPrice: 1000, sellPrice: 2000, unit: "pcs",
-      }});
-      assert.ok(create.ok());
-      const {id} = await create.json();
-      const row = attention.getByRole("listitem").filter({hasText: "Barang uji pemulihan stok"});
-      await attention.getByRole("combobox").selectOption("Habis");
-      await expect(row).toContainText("Sisa 0", {timeout:20000});
-      await page.keyboard.press("Escape");
-      await page.getByRole("button", {name:"Buka pesan asisten bengkel"}).click();
-      await expect(row).toContainText("Habis");
-      const receive = () => context.request.post(base + "/api/products/"+id+"/receive", {
-        headers:{Origin:base}, data:{quantity:1,cost:1000,supplier:"Pemasok uji"}
+      const create = await context.request.post(base + "/api/products", {
+        headers: { Origin: base },
+        data: {
+          sku: "000-CEK-STOK",
+          name: "Barang uji pemulihan stok",
+          category: "Uji",
+          location: "Rak uji",
+          stock: 0,
+          minStock: 1,
+          buyPrice: 1000,
+          sellPrice: 2000,
+          unit: "pcs",
+        },
       });
+      assert.ok(create.ok());
+      const { id } = await create.json();
+      const row = attention
+        .getByRole("listitem")
+        .filter({ hasText: "Barang uji pemulihan stok" });
+      await attention.getByRole("combobox").selectOption("Habis");
+      await expect(row).toContainText("Sisa 0", { timeout: 20000 });
+      await page.keyboard.press("Escape");
+      await page
+        .getByRole("button", { name: "Buka pesan asisten bengkel" })
+        .click();
+      await expect(row).toContainText("Habis");
+      const receive = () =>
+        context.request.post(base + "/api/products/" + id + "/receive", {
+          headers: { Origin: base },
+          data: { quantity: 1, cost: 1000, supplier: "Pemasok uji" },
+        });
       assert.ok((await receive()).ok());
       await attention.getByRole("combobox").selectOption("Menipis");
-      await expect(row).toContainText("Sisa 1", {timeout:20000});
+      await expect(row).toContainText("Sisa 1", { timeout: 20000 });
       assert.ok((await receive()).ok());
-      await expect(row).toHaveCount(0, {timeout:20000});
+      await expect(row).toHaveCount(0, { timeout: 20000 });
       await page.keyboard.press("Escape");
       await bell.click();
       await attention.getByRole("combobox").selectOption("Menipis");

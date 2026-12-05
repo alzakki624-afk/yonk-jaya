@@ -47,6 +47,8 @@ try {
       "panduan",
     ]) {
       await page.goto(base + "/" + route);
+      if (route === "keuangan")
+        await page.locator('.kpi-grid[aria-busy="false"]').waitFor();
       await page.locator("h1").waitFor();
       if (route === "analisis") {
         await page.locator(".analytics-kpi").first().waitFor();

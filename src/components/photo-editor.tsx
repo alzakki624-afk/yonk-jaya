@@ -69,8 +69,12 @@ export function PhotoEditor({
       router.refresh();
       setPreview("");
       notify(image ? "Foto berhasil disimpan." : "Foto berhasil dihapus.");
-      try { await refresh(); } catch {
-        setError("Perubahan foto sudah tersimpan. Muat ulang halaman untuk memperbarui tampilan.");
+      try {
+        await refresh();
+      } catch {
+        setError(
+          "Perubahan foto sudah tersimpan. Muat ulang halaman untuk memperbarui tampilan.",
+        );
       }
     } catch (err) {
       setError((err as Error).message);

@@ -1402,45 +1402,50 @@ function Assistant() {
         tabIndex={0}
       >
         <StockAttention />
-        <div role="log" aria-label="Percakapan dengan asisten bengkel" aria-live="polite" className="flex flex-col gap-4">
-        {!messages.length && (
-          <div className="chat-welcome">
-            <h3>Ada yang ingin Anda cek?</h3>
-            <p>
-              Mulai dari barang yang menipis, lokasi sparepart, atau ringkasan
-              kondisi bengkel hari ini.
+        <div
+          role="log"
+          aria-label="Percakapan dengan asisten bengkel"
+          aria-live="polite"
+          className="flex flex-col gap-4"
+        >
+          {!messages.length && (
+            <div className="chat-welcome">
+              <h3>Ada yang ingin Anda cek?</h3>
+              <p>
+                Mulai dari barang yang menipis, lokasi sparepart, atau ringkasan
+                kondisi bengkel hari ini.
+              </p>
+              <small>
+                Jawaban otomatis memakai data yang dapat diakses akun Anda.
+                Sumber jawaban ditandai pada setiap pesan.
+              </small>
+            </div>
+          )}
+          {messages.map((m, i) => (
+            <div
+              className={`chat-bubble ${m.role === "user" ? "user" : ""}`}
+              key={i}
+            >
+              <strong className="chat-sender">
+                {m.role === "user" ? "Anda" : "Asisten bengkel"}
+              </strong>
+              {m.mode && (
+                <Badge tone="info">
+                  {m.mode === "ai"
+                    ? "Hasil model lokal"
+                    : m.mode === "fallback"
+                      ? "Ringkasan aturan"
+                      : "Di luar konteks"}
+                </Badge>
+              )}
+              <p className={m.mode ? "mt-2" : ""}>{m.text}</p>
+            </div>
+          ))}
+          {busy && (
+            <p className="chat-pending" role="status">
+              <span /> Sedang menyiapkan ringkasan…
             </p>
-            <small>
-              Jawaban otomatis memakai data yang dapat diakses akun Anda. Sumber
-              jawaban ditandai pada setiap pesan.
-            </small>
-          </div>
-        )}
-        {messages.map((m, i) => (
-          <div
-            className={`chat-bubble ${m.role === "user" ? "user" : ""}`}
-            key={i}
-          >
-            <strong className="chat-sender">
-              {m.role === "user" ? "Anda" : "Asisten bengkel"}
-            </strong>
-            {m.mode && (
-              <Badge tone="info">
-                {m.mode === "ai"
-                  ? "Hasil model lokal"
-                  : m.mode === "fallback"
-                    ? "Ringkasan aturan"
-                    : "Di luar konteks"}
-              </Badge>
-            )}
-            <p className={m.mode ? "mt-2" : ""}>{m.text}</p>
-          </div>
-        ))}
-        {busy && (
-          <p className="chat-pending" role="status">
-            <span /> Sedang menyiapkan ringkasan…
-          </p>
-        )}
+          )}
         </div>
       </div>
       <div className="quick-prompts">

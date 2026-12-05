@@ -2,12 +2,21 @@ import { randomUUID } from "node:crypto";
 import { db } from "./db";
 import { withRowActor } from "./row-access";
 import { AppError } from "./errors";
-import { dayBounds, localDate } from "./format";
+import { dayBounds, localDate, money } from "./format";
 import type { User } from "./types";
 
 /** Only allowed fields enter the model context. The model never receives DB credentials. */
 export async function assistantRequest(user: User, prompt: string) {
+  const showStock =
+    /\b(?:di)?resto(?:k|ck)\b|\b(?:status|kondisi|ringkasan) stok\b/i.test(
+      prompt,
+    ) ||
+    (/stok|barang|sparepart|persediaan/i.test(prompt) &&
+      /habis|kosong|menipis|kritis|minimum|perhatian|perlu (?:dibeli|dipesan|diisi)/i.test(
+        prompt,
+      ));
   if (
+    !showStock &&
     !/stok|barang|bengkel|servis|montir|nota|jual|kas|oli|sparepart|bundling|rak|pengeluaran|pendapatan|pekerjaan|ongkos|gaji/i.test(
       prompt,
     )
@@ -33,12 +42,30 @@ export async function assistantRequest(user: User, prompt: string) {
       answer:
         "Akun montir dapat memeriksa stok, lokasi, pekerjaan, dan ongkos milik sendiri. Ringkasan keuangan bengkel dikelola oleh pemilik dan kasir.",
     };
-  const products = await db.product.findMany({
-    where: { active: true, stock: { lte: db.product.fields.minStock } },
-    select: { name: true, stock: true, minStock: true, location: true },
-    orderBy: { stock: "asc" },
-    take: 50,
-  });
+  const hasModel = Boolean(process.env.MODEL_EXECUTABLE);
+  if (!hasModel && showStock)
+    return {
+      mode: "fallback",
+      showStock,
+      answer: "Berikut kondisi stok berdasarkan pencatatan terakhir bengkel.",
+    };
+  if (
+    !hasModel &&
+    /lokasi|\brak\b|\bstok\b|\bsparepart\b|\bbarang\b/i.test(prompt)
+  )
+    return {
+      mode: "fallback",
+      answer:
+        "Buka Stok & Lokasi lalu cari nama atau SKU barang. Lokasi rak tercantum pada detail barang.",
+    };
+  const products = showStock
+    ? await db.product.findMany({
+        where: { active: true, stock: { lte: db.product.fields.minStock } },
+        select: { name: true, stock: true, minStock: true, location: true },
+        orderBy: { stock: "asc" },
+        take: 50,
+      })
+    : [];
   const work =
     actor.role === "MECHANIC" && actor.mechanicId
       ? await db.saleLine.findMany({
@@ -67,16 +94,10 @@ export async function assistantRequest(user: User, prompt: string) {
           take: 5,
         })
       : [];
-  // Unavailable models do not produce fabricated recommendations or predictions.
-  if (!process.env.MODEL_EXECUTABLE)
+  if (!hasModel && actor.role === "MECHANIC")
     return {
       mode: "fallback",
-      answer: `Ringkasan aturan: ${products.length}${products.length === 50 ? "+" : ""} barang berada di batas minimum. ${products
-        .slice(0, 3)
-        .map((p) => `${p.name}: ${p.stock} unit di ${p.location}`)
-        .join(
-          ". ",
-        )}${actor.role === "MECHANIC" ? ` Pekerjaan Anda hari ini: ${work.length}. ${ownWages[0] ? `Pembayaran terakhir periode ${ownWages[0].periodStart} sampai ${ownWages[0].date}.` : "Belum ada pembayaran ongkos tercatat."}` : ""} Model AI belum tersedia. Periksa data operasional sebelum mengambil keputusan.`,
+      answer: `Hari ini ada ${work.length}${work.length === 50 ? "+" : ""} baris pekerjaan atas nama Anda. ${ownWages[0] ? `Pembayaran ongkos terakhir sebesar ${money(ownWages[0].total)} untuk periode ${ownWages[0].periodStart} sampai ${ownWages[0].date}.` : "Belum ada pembayaran ongkos tercatat untuk Anda."}`,
     };
   const cash =
     actor.role !== "MECHANIC"
@@ -95,6 +116,15 @@ export async function assistantRequest(user: User, prompt: string) {
           _sum: { total: true },
         })
       : [];
+  if (!hasModel) {
+    const paid = sales.find((s) => s.status === "PAID");
+    const income = cash.find((c) => c.kind === "INCOME");
+    const expense = cash.find((c) => c.kind === "EXPENSE");
+    return {
+      mode: "fallback",
+      answer: `Dari nota yang dibuat hari ini, ${paid?._count ?? 0} sudah lunas senilai ${money(paid?._sum.total ?? 0)}. Kas hari ini mencatat pemasukan ${money(income?._sum.amount ?? 0)} dan pengeluaran ${money(expense?._sum.amount ?? 0)}.`,
+    };
+  }
   const job = await withRowActor(user.id, async (tx) => {
     await tx.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock(hashtextextended(${user.id}, 4821))`;
     if (
@@ -133,6 +163,7 @@ export async function assistantRequest(user: User, prompt: string) {
   });
   return {
     mode: "queued",
+    showStock,
     jobId: job.id,
     answer: "Pertanyaan sedang diproses oleh model lokal.",
   };

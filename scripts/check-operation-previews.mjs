@@ -141,7 +141,7 @@ try {
     await expect(attention).toBeVisible();
     await page.keyboard.press("Escape");
     const messages = page.getByRole("button", {
-      name: "Buka pesan asisten bengkel",
+      name: "Buka pesan bengkel",
     });
     await messages.click();
     await expect(attention).toBeInViewport();
@@ -171,9 +171,7 @@ try {
       await attention.getByRole("combobox").selectOption("Habis");
       await expect(row).toContainText("Sisa 0", { timeout: 20000 });
       await page.keyboard.press("Escape");
-      await page
-        .getByRole("button", { name: "Buka pesan asisten bengkel" })
-        .click();
+      await page.getByRole("button", { name: "Buka pesan bengkel" }).click();
       await expect(row).toContainText("Habis");
       const receive = () =>
         context.request.post(base + "/api/products/" + id + "/receive", {

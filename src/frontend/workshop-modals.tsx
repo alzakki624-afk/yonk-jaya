@@ -89,7 +89,7 @@ export function BusinessModals({ request }: { request: ModalRequest }) {
     return (
       <Modal
         title={product ? "Ubah barang" : "Tambah barang baru"}
-        description="Informasi yang jelas membantu tim menemukan suku cadang lebih cepat."
+        description="Informasi yang jelas membantu tim menemukan sparepart lebih cepat."
         onClose={close}
       >
         <ProductForm product={product} />
@@ -456,7 +456,7 @@ function ProductForm({ product }: { product?: Product }) {
               required
               maxLength={120}
               defaultValue={product?.name}
-              placeholder="Nama suku cadang"
+              placeholder="Nama sparepart"
             />
           </Field>
           <Field label="Kategori">
@@ -607,12 +607,12 @@ function ReceiveForm({ product }: { product: Product }) {
           />
         </Field>
         <div className="field-full">
-          <Field label="Pemasok">
+          <Field label="Supplier">
             <input
               name="supplier"
               required
               maxLength={120}
-              placeholder="Nama pemasok"
+              placeholder="Nama supplier"
             />
           </Field>
         </div>
@@ -1262,7 +1262,7 @@ function Receipt({ sale }: { sale: Sale }) {
         <thead>
           <tr>
             <th>Barang / jasa</th>
-            <th className="numeric">Qty</th>
+            <th className="numeric">Jumlah</th>
             <th className="numeric">Jumlah</th>
           </tr>
         </thead>
@@ -1422,7 +1422,7 @@ export function Assistant() {
             <div className="chat-welcome">
               <h3>Ada yang ingin Anda cek?</h3>
               <p>
-                Mulai dari barang yang menipis, lokasi suku cadang, atau
+                Mulai dari barang yang menipis, lokasi sparepart, atau
                 ringkasan kondisi bengkel hari ini.
               </p>
               <small>

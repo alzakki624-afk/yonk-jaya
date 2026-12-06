@@ -74,6 +74,8 @@ handoff = {
     'app.py': root / 'streamlit/app.py',
     'requirements.txt': root / 'streamlit/requirements.txt',
     'PANDUAN.md': root / 'docs/STREAMLIT.md',
+    'SERAH-TERIMA-STREAMLIT.md': root / 'docs/SERAH-TERIMA-STREAMLIT.md',
+    '.streamlit/secrets.example.toml': root / 'streamlit/.streamlit/secrets.example.toml',
     'database-reporting-role.sql': root / 'scripts/database-reporting-role.sql',
 }
 target = output / 'dashboard-bengkel-integrasi.zip'

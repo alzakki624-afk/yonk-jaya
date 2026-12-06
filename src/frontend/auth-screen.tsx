@@ -100,7 +100,7 @@ export function AuthScreen({
         </Link>
         <img
           src="/hero-dashboard.png"
-          alt="Ilustrasi bengkel ungu dengan helm, suku cadang, dan penanda lokasi rak"
+          alt="Ilustrasi bengkel ungu dengan helm, sparepart, dan penanda lokasi rak"
           width={500}
           height={500}
           className="auth-art"
@@ -113,7 +113,7 @@ export function AuthScreen({
             Bengkel lancar.
           </h2>
           <p>
-            Dari menemukan suku cadang hingga mencatat penjualan. Semua urusan
+            Dari menemukan sparepart hingga mencatat penjualan. Semua urusan
             bengkel, dalam satu tempat.
           </p>
         </div>
@@ -146,9 +146,9 @@ export function AuthScreen({
                 }
                 text={
                   mode === "register"
-                    ? "Akun Anda menunggu persetujuan pemilik bengkel. Setelah diaktifkan, Anda dapat masuk dengan surel dan kata sandi yang dibuat."
+                    ? "Akun Anda menunggu persetujuan pemilik bengkel. Setelah diaktifkan, Anda dapat masuk dengan email dan kata sandi yang dibuat."
                     : mode === "forgot"
-                      ? "Jika surel terdaftar dan aktif, instruksi pemulihan akan dikirim. Periksa kotak masuk dan folder spam. Hubungi pemilik bila surel belum diterima."
+                      ? "Jika email terdaftar dan aktif, instruksi pemulihan akan dikirim. Periksa kotak masuk dan folder spam. Hubungi pemilik bila email belum diterima."
                       : "Semua sesi lama telah diakhiri. Silakan masuk dengan kata sandi yang baru."
                 }
               />
@@ -177,7 +177,7 @@ export function AuthScreen({
                   : mode === "register"
                     ? "Buat akun tim untuk membantu operasional bengkel. Akses akan disetujui oleh pemilik."
                     : mode === "forgot"
-                      ? "Masukkan alamat surel akun Anda. Kami akan menyiapkan instruksi untuk mengatur ulang kata sandi."
+                      ? "Masukkan alamat email akun Anda. Kami akan menyiapkan instruksi untuk mengatur ulang kata sandi."
                       : "Gunakan minimal 15 karakter agar akun Anda tetap terlindungi."}
               </p>
               {mode === "register" && (
@@ -211,7 +211,7 @@ export function AuthScreen({
                 {(mode === "login" ||
                   mode === "forgot" ||
                   (mode === "register" && step === 1)) && (
-                  <Field label="Alamat surel">
+                  <Field label="Alamat email">
                     <div className="input-icon">
                       <Mail size={17} />
                       <input

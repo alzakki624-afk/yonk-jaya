@@ -155,7 +155,7 @@ async function handle(req: NextRequest, context: Context) {
       }
       return json({
         message:
-          "Jika surel terdaftar dan aktif, instruksi pemulihan akan dikirim. Jika tidak menerima email, hubungi pemilik bengkel.",
+          "Jika email terdaftar dan aktif, instruksi pemulihan akan dikirim. Jika tidak menerima email, hubungi pemilik bengkel.",
       });
     }
     if (method === "POST" && route === "auth/reset") {

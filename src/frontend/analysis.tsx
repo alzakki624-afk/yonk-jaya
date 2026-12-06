@@ -31,20 +31,16 @@ import {
 } from "lucide-react";
 import type { Analytics } from "@/backend/analytics";
 import { api } from "@/lib/client";
-import { money, compact, number, dateLabel } from "@/lib/format";
+import { money, compact, number, dateLabel, chartOpacity } from "@/lib/format";
 import { useWorkshop } from "./workshop";
 import { Kpi, Badge, Button, Field, FormError, Empty } from "./ui";
-// Keep the hue for its series and scale opacity within the visible chart.
-function density(value: number, max: number) {
-  return 0.32 + 0.68 * (max > 0 ? Math.min(1, Math.max(0, value / max)) : 0);
-}
 function magnitudeCells<T extends { name: string }>(
   rows: T[],
   measure: (row: T) => number,
 ) {
   const max = Math.max(0, ...rows.map(measure));
   return rows.map((row) => (
-    <Cell key={row.name} fillOpacity={density(measure(row), max)} />
+    <Cell key={row.name} fillOpacity={chartOpacity(measure(row), max)} />
   ));
 }
 function magnitudeDots(max: number, color: string) {
@@ -66,7 +62,7 @@ function magnitudeDots(max: number, color: string) {
         cy={cy}
         r={3.4}
         fill={color}
-        fillOpacity={density(Number(value), max)}
+        fillOpacity={chartOpacity(Number(value), max)}
         stroke={color}
         strokeWidth={0.8}
       />
@@ -248,7 +244,7 @@ export function Analysis() {
                   </option>
                   <option value="lunas">Lunas saja</option>
                   <option value="selesai">Selesai saja</option>
-                  <option value="pending">Pending saja</option>
+                  <option value="pending">Menunggu saja</option>
                 </select>
               </Field>
             )}
@@ -449,7 +445,7 @@ export function Analysis() {
                     </ChartCard>
                     <ChartCard
                       title="Proporsi status stok gudang"
-                      subtitle={`Snapshot stok ${dateLabel(analytics.stockAsOf)} · tidak mengikuti filter tanggal`}
+                      subtitle={`Posisi stok per ${dateLabel(analytics.stockAsOf)} · tidak mengikuti filter tanggal`}
                     >
                       <div className="chart stock-donut">
                         <ResponsiveContainer width="100%" height="100%">
@@ -468,7 +464,7 @@ export function Analysis() {
                               {analytics.stock.map((s, i) => (
                                 <Cell
                                   key={s.name}
-                                  fillOpacity={density(
+                                  fillOpacity={chartOpacity(
                                     s.value,
                                     Math.max(
                                       ...analytics.stock.map(
@@ -527,7 +523,7 @@ export function Analysis() {
                       )}
                     </ChartCard>
                     <ChartCard
-                      title="Tren pemasukan vs pengeluaran bulanan"
+                      title="Tren pemasukan dan pengeluaran bulanan"
                       subtitle="Pengeluaran mencakup operasional, ongkos, dan pembelian stok"
                     >
                       <div className="chart-key">
@@ -728,7 +724,7 @@ export function Analysis() {
                       </div>
                     </ChartCard>
                     <ChartCard
-                      title="Keterkaitan pembelian antar item / jasa (Bundling Matrix)"
+                      title="Matriks pembelian bersama barang dan jasa"
                       subtitle="Item dari pasangan terkuat · jumlah nota bersama · diagonal dikosongkan"
                       wide
                     >
@@ -884,7 +880,7 @@ export function Analysis() {
                     pada grafik yang sama. Angka tepat tersedia di tabel data.
                   </li>
                   <li>
-                    Stok merupakan snapshot, bukan saldo pada tanggal yang
+                    Stok menunjukkan posisi terkini, bukan saldo pada tanggal yang
                     dipilih. Filter kategori berlaku pada stok; filter tanggal
                     berlaku pada transaksi.
                   </li>
@@ -1033,7 +1029,7 @@ function Restock() {
         <Info size={18} />
         <p>
           Rekomendasi ini memakai batas minimum stok operasional, bukan model
-          prediksi. Konfirmasi stok fisik dan harga pemasok sebelum mencatat
+          prediksi. Konfirmasi stok fisik dan harga supplier sebelum mencatat
           barang masuk.
         </p>
       </div>
@@ -1103,7 +1099,7 @@ function Restock() {
               <p className="small text-white/80 leading-7">
                 Target persediaan adalah dua kali batas minimum. Jumlah dapat
                 disesuaikan saat mencatat barang yang benar-benar diterima dari
-                pemasok.
+                supplier.
               </p>
               <div className="detail-bottom">
                 <div className="detail-total">
@@ -1201,11 +1197,11 @@ function Bundling({ analytics }: { analytics: Analytics }) {
               </div>
               <div className="detail-card">
                 <strong>{pair.support.toFixed(2).replace(".", ",")}%</strong>
-                <small>Support seluruh nota</small>
+                <small>Persentase seluruh nota</small>
               </div>
             </div>
             <p className="small text-white/80 leading-7">
-              Confidence menunjukkan proporsi nota yang membeli item A dan juga
+              Peluang ini menunjukkan proporsi nota yang membeli item A dan juga
               item B. Gunakan sebagai petunjuk penawaran, bukan jaminan hasil
               penjualan.
             </p>

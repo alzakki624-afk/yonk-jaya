@@ -43,10 +43,4 @@ Repo sumber tim adalah [Maharani87/dashboard-bengkel](https://github.com/Maharan
 
 Gunakan akun pelaporan PostgreSQL dan konfigurasi OIDC yang dijelaskan di atas. Sesudah masuk sebagai pemilik atau kasir, buka periode hari ini, lunasi satu nota uji pada lingkungan pengujian dan bandingkan jumlah nota serta pendapatan sesudah satu siklus pembaruan (15 detik). Pembatalan draf tidak menambah penjualan. Peramban pengguna hanya mengakses aplikasi melalui HTTPS.
 
-
-### Memasang paket pada repositori dasbor
-
-1. Buat cabang baru dari `main` pada repositori dasbor. Simpan revisi CSV sebelumnya sebagai tag jika diperlukan.
-2. Ekstrak `dashboard-bengkel-integrasi.zip` di akar cabang. Perubahan utama adalah `app.py` dan `requirements.txt`. Instal dependensi dan uji dengan `python -m streamlit run app.py`.
-3. Pengelola PostgreSQL menerapkan migrasi aplikasi dan menjalankan `database-reporting-role.sql` dari paket. Buat akun pembaca seperti contoh di atas. Masukkan konfigurasi OIDC dan koneksi pembaca di panel Secrets Streamlit.
-4. Cocokkan perubahan KPI dengan satu pelunasan di lingkungan uji. Setelah tim menyetujui hasilnya, gabungkan cabang dan arahkan Community Cloud ke `main/app.py` (berkas `app.py` di akar cabang `main`). Pertahankan domain dasbor yang sudah ditautkan di halaman Analisis.
+Untuk mengunduh paket dari GitHub, memasang kode pada repositori DS, mengisi Secrets dan membuktikan hasil satu pembayaran, ikuti [panduan pemasangan tim DS](SERAH-TERIMA-STREAMLIT.md).

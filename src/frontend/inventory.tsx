@@ -64,7 +64,7 @@ export function Inventory() {
         aria-label="Ringkasan indikator, geser untuk melihat semua"
       >
         <Kpi
-          label="Jenis suku cadang"
+          label="Jenis sparepart"
           value={number(data.products.length)}
           caption="Barang aktif dalam katalog"
           icon={<Boxes size={16} />}
@@ -157,7 +157,7 @@ export function Inventory() {
       <NotchedPanel>
         <div className="panel-topline">
           <h2>
-            Daftar suku cadang{" "}
+            Daftar sparepart{" "}
             <span className="text-white/50 ml-2">{products.length}</span>
           </h2>
           <div className="tabs" aria-label="Kondisi stok">
@@ -349,7 +349,7 @@ export function Inventory() {
           <div className="panel-empty">
             <Empty
               title="Barang belum ditemukan"
-              text="Coba nama lain atau reset filter untuk melihat seluruh katalog."
+              text="Coba nama lain atau atur ulang filter untuk melihat seluruh katalog."
               action={
                 <Button variant="primary" onClick={reset}>
                   Atur ulang filter

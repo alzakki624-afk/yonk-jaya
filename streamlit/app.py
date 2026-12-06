@@ -22,7 +22,7 @@ if not login_status:
     st.stop()
 
 if not st.user.get("email") or st.user.get("email_verified") is not True:
-    st.error("Alamat surel akun harus terverifikasi.")
+    st.error("Alamat email akun harus terverifikasi.")
     st.stop()
 
 today = datetime.now(ZoneInfo("Asia/Jakarta")).date()
@@ -42,6 +42,50 @@ def rupiah(amount):
 
 def magnitude(field):
     return {"field": field, "type": "quantitative", "scale": {"zero": True, "range": [0.32, 1]}, "legend": None}
+
+
+def item_catalog(items):
+    """Keep one label and unit total per stable item ID, even across renames."""
+    catalog = (items.sort_values(["last_day", "name"])
+               .drop_duplicates("item_id", keep="last")
+               .set_index("item_id")[["name"]])
+    catalog["units"] = items.groupby("item_id")["units"].sum()
+    catalog["label"] = catalog["name"]
+    twins = catalog["name"].duplicated(keep=False)
+    for item_id in catalog.index[twins]:
+        catalog.at[item_id, "label"] = f"{catalog.at[item_id, 'name']} ({item_id})"
+    return catalog.sort_index().sort_values("units", ascending=False, kind="stable")
+
+
+def basket_matrix(db, params, catalog):
+    query = """
+        SELECT first_id, second_id, sum(receipts) AS receipts
+        FROM workshop_reporting.basket_pair_ids
+        WHERE day BETWEEN :start AND :end
+    """
+    strongest = pd.read_sql_query(text(query + """
+        GROUP BY first_id, second_id
+        ORDER BY receipts DESC, first_id, second_id LIMIT 12
+    """), db, params=params)
+    candidates = [item for pair in strongest[["first_id", "second_id"]].itertuples(index=False, name=None)
+                  for item in pair]
+    selected = list(dict.fromkeys(candidates + catalog.index.tolist()))[:12]
+    selected.sort(key=lambda item: (catalog.at[item, "label"].casefold(), item))
+    labels = catalog.loc[selected, "label"].tolist()
+    matrix = pd.DataFrame(0, index=labels, columns=labels, dtype="Int64")
+    for label in labels:
+        matrix.at[label, label] = pd.NA
+    if len(selected) > 1:
+        # Include weaker pairs between these items too; there are at most 66 pairs.
+        pairs = pd.read_sql_query(text(query + """
+            AND first_id = ANY(CAST(:ids AS text[]))
+            AND second_id = ANY(CAST(:ids AS text[]))
+            GROUP BY first_id, second_id
+        """), db, params={**params, "ids": selected})
+        for row in pairs.itertuples(index=False):
+            a, b = catalog.at[row.first_id, "label"], catalog.at[row.second_id, "label"]
+            matrix.at[a, b] = matrix.at[b, a] = int(row.receipts)
+    return matrix
 
 
 def bars(series, label, measure, horizontal=False, sort=None):
@@ -75,10 +119,11 @@ def dashboard():
                     return pd.read_sql_query(text(sql), db, params=params)
 
                 hourly = query("SELECT * FROM workshop_reporting.sales_hourly" + where)
-                items = query("SELECT name, category, units, revenue FROM workshop_reporting.item_daily" + where)
-                pairs = query("SELECT first_item, second_item, sum(receipts) AS receipts "
-                              "FROM workshop_reporting.basket_pairs" + where +
-                              " GROUP BY 1, 2 ORDER BY 3 DESC, 1, 2 LIMIT 24")
+                items = query("SELECT item_id, name, category, sum(units) AS units, "
+                              "sum(revenue) AS revenue, max(day) AS last_day "
+                              "FROM workshop_reporting.item_daily" + where + " GROUP BY item_id, name, category")
+                catalog = item_catalog(items)
+                matrix = basket_matrix(db, params, catalog)
                 stock = query("SELECT status, products FROM workshop_reporting.stock_status")
                 expense = query("SELECT day, expense FROM workshop_reporting.expense_daily" + where)
     except SQLAlchemyError:
@@ -91,7 +136,7 @@ def dashboard():
     metrics = [
         ("Pendapatan", rupiah(revenue)), ("Transaksi lunas", int(receipts)),
         ("Unit terjual", int(hourly.units.sum())), ("Laba kotor", rupiah(profit)),
-        ("Margin kotor", f"{100 * profit / revenue if revenue else 0:.2f}%"),
+        ("Margin kotor", f"{100 * profit / revenue if revenue else 0:.2f}%".replace(".", ",")),
         ("Rata-rata per nota", rupiah(revenue / receipts if receipts else 0)),
     ]
     for row in (metrics[:3], metrics[3:]):
@@ -108,25 +153,38 @@ def dashboard():
         st.vega_lite_chart(stock, {"mark": {"type": "arc", "innerRadius": 46},
                             "encoding": {"theta": {"field": "products", "type": "quantitative"},
                                          "opacity": magnitude("products"),
-                                         "color": {"field": "status", "type": "nominal"},
-                                         "tooltip": [{"field": "status"}, {"field": "products"}]}})
+                                         "color": {"field": "status", "type": "nominal", "title": "Status stok"},
+                                         "tooltip": [{"field": "status", "title": "Status stok"},
+                                                     {"field": "products", "title": "Jumlah barang"}]}})
         st.subheader("Transaksi per hari")
         day_names = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"]
         weekdays = hourly.groupby(pd.to_datetime(hourly.day).dt.weekday)["receipts"].sum().reindex(range(7), fill_value=0)
         weekdays.index = day_names
-        bars(weekdays, "Hari", "Nota", sort=day_names)
+        if not weekdays.iloc[-1]:
+            weekdays = weekdays.iloc[:-1]
+        bars(weekdays, "Hari", "Nota", sort=weekdays.index.tolist())
         st.subheader("Barang yang dibeli bersama")
-        if pairs.empty:
-            st.caption("Belum ada nota dengan pasangan barang pada periode ini.")
+        if matrix.empty:
+            st.caption("Belum ada barang atau jasa terjual pada periode ini.")
         else:
-            st.vega_lite_chart(pairs, {"mark": "rect", "encoding": {
-                "x": {"field": "first_item", "type": "nominal", "title": "Item pertama"},
-                "y": {"field": "second_item", "type": "nominal", "title": "Item kedua"},
-                "color": {"field": "receipts", "type": "quantitative", "title": "Nota"},
-                "tooltip": [{"field": f} for f in ("first_item", "second_item", "receipts")]}})
+            labels = matrix.index.tolist()
+            cells = pd.DataFrame(
+                [(a, b, matrix.at[a, b]) for a in labels for b in labels if a != b],
+                columns=["Barang pertama", "Barang kedua", "Nota bersama"],
+            )
+            if not cells.empty:
+                st.vega_lite_chart(cells, {"mark": "rect", "encoding": {
+                    "x": {"field": "Barang pertama", "type": "nominal", "sort": labels},
+                    "y": {"field": "Barang kedua", "type": "nominal", "sort": labels},
+                    "color": {"field": "Nota bersama", "type": "quantitative", "scale": {"scheme": "blues", "zero": True}},
+                    "tooltip": [{"field": field} for field in cells.columns]}})
+            else:
+                st.caption("Hanya satu barang atau jasa terjual pada periode ini.")
+            with st.expander("Lihat tabel keterkaitan"):
+                st.table(matrix.astype("string").fillna(""))
     with right:
-        st.subheader("10 item paling laris")
-        ranking = items.groupby("name")["units"].sum().sort_values(ascending=False).head(10)
+        st.subheader("10 barang dan jasa terlaris")
+        ranking = catalog.head(10).set_index("label")["units"]
         if ranking.empty:
             st.caption("Belum ada barang atau jasa terjual.")
         else:
@@ -148,7 +206,7 @@ def dashboard():
         if receipts:
             st.write(f"{int(receipts)} nota lunas menghasilkan laba kotor {rupiah(profit)}.")
             if not ranking.empty:
-                st.write(f"Item terlaris adalah {ranking.index[0]} dengan {int(ranking.iloc[0])} unit.")
+                st.write(f"Penjualan terbanyak adalah {ranking.index[0]} dengan {int(ranking.iloc[0])} unit.")
         else:
             st.write("Belum ada nota lunas pada periode ini.")
     st.caption("Warna yang lebih pekat menunjukkan nilai yang lebih tinggi pada grafik yang sama.")

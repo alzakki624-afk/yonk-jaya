@@ -19,7 +19,14 @@ import {
 import { useWorkshop } from "./workshop";
 import { Kpi, Badge, Button, Empty, Pagination, FormError } from "./ui";
 import { NotchedPanel } from "./notched-panel";
-import { money, compact, initials, dateLabel, timeLabel } from "@/lib/format";
+import {
+  money,
+  compact,
+  initials,
+  dateLabel,
+  timeLabel,
+  chartOpacity,
+} from "@/lib/format";
 import type { Sale, Serialized } from "@/lib/types";
 import type { saleHistory } from "@/backend/history";
 import { useQuery } from "./use-query";
@@ -32,6 +39,8 @@ export function OperatingKpis() {
   const low = data.products.filter((p) => p.stock <= p.minStock).length;
   const history = data.dailySales.map((s) => s.revenue);
   const max = Math.max(...history, 1);
+  const counts = data.dailySales.map((day) => day.count);
+  const maxCount = Math.max(...counts, 1);
   return (
     <div
       className="kpi-grid"
@@ -68,7 +77,10 @@ export function OperatingKpis() {
             <span
               className="mini-bar"
               key={i}
-              style={{ height: `${Math.max(3, (h / max) * 53)}px` }}
+              style={{
+                height: `${Math.max(3, (h / max) * 53)}px`,
+                opacity: chartOpacity(h, max),
+              }}
               title={money(h)}
             />
           ))}
@@ -88,26 +100,29 @@ export function OperatingKpis() {
           className="sparkline"
           viewBox="0 0 200 50"
           role="img"
-          aria-label="Tren penjualan 7 hari"
+          aria-label="Jumlah nota lunas tujuh hari terakhir"
         >
           <polyline
-            points={history
-              .map((h, i) => `${i * 32 + 4},${47 - (h / max) * 40}`)
+            points={counts
+              .map((h, i) => `${i * 32 + 4},${47 - (h / maxCount) * 40}`)
               .join(" ")}
             fill="none"
             stroke="#8a78e3"
             strokeWidth="2"
           />
-          {history.map((h, i) => (
+          {counts.map((h, i) => (
             <circle
               key={i}
               cx={i * 32 + 4}
-              cy={47 - (h / max) * 40}
+              cy={47 - (h / maxCount) * 40}
               r="3"
-              fill="#f8f6ff"
+              fill="#7665cf"
+              fillOpacity={chartOpacity(h, maxCount)}
               stroke="#7665cf"
               strokeWidth="1.5"
-            />
+            >
+              <title>{`${data.dailySales[i].date}: ${h} nota`}</title>
+            </circle>
           ))}
         </svg>
       </Kpi>
@@ -536,7 +551,7 @@ export function InvoiceList({ dashboard = false }: { dashboard?: boolean }) {
               title="Belum ada nota di sini"
               text={
                 query || status !== "all"
-                  ? "Coba ubah kata pencarian atau reset filter."
+                  ? "Coba ubah kata pencarian atau atur ulang filter."
                   : "Mulai dengan membuat nota pertama untuk pelanggan Anda."
               }
               action={

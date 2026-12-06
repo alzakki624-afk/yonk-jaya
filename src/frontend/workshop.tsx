@@ -96,7 +96,7 @@ const headings: Record<Module, [string, string]> = {
   ],
   stok: [
     "Stok & Lokasi",
-    "Temukan suku cadang lebih cepat. Stok dan lokasi tersusun rapi.",
+    "Temukan sparepart lebih cepat. Stok dan lokasi tersusun rapi.",
   ],
   kasir: [
     "Kasir & Nota",

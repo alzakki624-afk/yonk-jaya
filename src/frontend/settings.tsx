@@ -143,7 +143,7 @@ export function Settings() {
                 defaultValue={user.name}
               />
             </Field>
-            <Field label="Surel akun">
+            <Field label="Email akun">
               <input value={user.email} type="email" readOnly />
             </Field>
             <Field label="Kata sandi saat ini">
@@ -191,7 +191,7 @@ export function Settings() {
                       type="search"
                       maxLength={120}
                       value={teamQuery}
-                      placeholder="Nama atau surel"
+                      placeholder="Nama atau email"
                       onChange={(e) => setTeamQuery(e.target.value)}
                     />
                   </Field>
@@ -455,20 +455,20 @@ export function Guide() {
         {[
           [
             "01",
-            "Temukan suku cadang",
+            "Temukan sparepart",
             "Buka Stok & Lokasi. Cari nama atau kode barang, lalu pilih hasil untuk melihat stok dan posisi rak. Peta rak membantu mengenali label lokasi.",
             "/stok",
           ],
           [
             "02",
             "Catat barang masuk",
-            "Pilih barang lalu tekan Barang masuk. Masukkan jumlah, harga beli, dan pemasok. Stok serta biaya pembelian akan tercatat bersama.",
+            "Pilih barang lalu tekan Barang masuk. Masukkan jumlah, harga beli, dan supplier. Stok serta biaya pembelian akan tercatat bersama.",
             "/stok",
           ],
           [
             "03",
             "Buat nota pelanggan",
-            "Buka Kasir & Nota, pilih Buat nota baru. Tambahkan suku cadang dan jasa, pilih montir, lalu isi nama pelanggan. Draf belum mengurangi stok.",
+            "Buka Kasir & Nota, pilih Buat nota baru. Tambahkan sparepart dan jasa, pilih montir, lalu isi nama pelanggan. Draf belum mengurangi stok.",
             "/kasir?buat=1",
           ],
           [

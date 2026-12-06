@@ -2,7 +2,7 @@
 
 **Sistem manajemen operasional Bengkel Terus Jaya Motor.**
 
-YONK JAYA menyatukan pencatatan stok dan lokasi suku cadang, transaksi barang dan jasa, pekerjaan montir, buku kas, serta analisis penjualan dalam satu aplikasi web. Perubahan transaksi terhubung langsung dengan stok, keuangan, dan laporan kinerja bengkel.
+YONK JAYA menyatukan pencatatan stok dan lokasi sparepart, transaksi barang dan jasa, pekerjaan montir, buku kas, serta analisis penjualan dalam satu aplikasi web. Perubahan transaksi terhubung langsung dengan stok, keuangan, dan laporan kinerja bengkel.
 
 Proyek capstone **Asah 2026**, tim **AbanXku**, ID **A26-CS049**.
 
@@ -66,6 +66,10 @@ npm run dev
 
 Aplikasi tersedia di **http://localhost:3000**. Panduan konfigurasi Windows/Linux, Docker, SMTP, dan pemecahan masalah tersedia di [SETUP.md](docs/SETUP.md).
 
+## Integrasi analisis dan model stok
+
+Dasbor operasional Streamlit membaca ringkasan PostgreSQL melalui akun pelaporan khusus. Panduan pemasangan tersedia pada [integrasi Streamlit](docs/STREAMLIT.md). Worker stok dapat menggunakan layanan FastAPI internal dari tim AI Engineer. Konfigurasi, data mingguan dan operasi yang didukung tercantum dalam [kontrak integrasi](docs/INTEGRATIONS.md). Artefak model terlatih dan hasil evaluasinya masih menunggu rilis tim AI Engineer.
+
 ## Pengembangan
 
 ```bash
@@ -101,7 +105,9 @@ docs/              Dokumentasi teknis dan galeri antarmuka
 - [Alur kontribusi dan Pull Request](docs/GITHUB.md)
 - [Data dan definisi metrik](docs/DATA.md)
 - [Kamus data dan sumber isian](docs/KAMUS-DATA.md)
+- [Pemasangan paket dan Secrets untuk tim Data Science](docs/SERAH-TERIMA-STREAMLIT.md)
 - [Panduan penggunaan bengkel (PDF)](docs/Panduan-Penggunaan.pdf)
+- [Tutorial operasional bengkel (video MP4)](docs/tutorial-bengkel.mp4)
 - [Sistem desain dan aksesibilitas](docs/UI-UX.md)
 - [Arsitektur dan kontrol akses](docs/SECURITY.md)
 - [Pengujian](docs/QA.md)

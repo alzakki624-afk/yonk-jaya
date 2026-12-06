@@ -2,7 +2,7 @@
 
 **Sistem manajemen operasional Bengkel Terus Jaya Motor.**
 
-YONK JAYA menyatukan pencatatan stok dan lokasi sparepart, transaksi barang dan jasa, pekerjaan montir, buku kas, serta analisis penjualan dalam satu aplikasi web. Perubahan transaksi terhubung langsung dengan stok, keuangan, dan laporan kinerja bengkel.
+YONK JAYA menyatukan pencatatan stok dan lokasi suku cadang, transaksi barang dan jasa, pekerjaan montir, buku kas, serta analisis penjualan dalam satu aplikasi web. Perubahan transaksi terhubung langsung dengan stok, keuangan, dan laporan kinerja bengkel.
 
 Proyek capstone **Asah 2026**, tim **AbanXku**, ID **A26-CS049**.
 
@@ -20,7 +20,7 @@ Proyek capstone **Asah 2026**, tim **AbanXku**, ID **A26-CS049**.
 | Montir        | Pembagian pekerjaan, ongkos harian, mingguan dan bulanan, bonus, pembayaran, dan riwayat            |
 | Keuangan      | Buku kas, pemasukan dan pengeluaran, rekap periode, ekspor PDF, XLSX dan CSV, serta tutup kas       |
 | Analisis      | Enam KPI, delapan visualisasi, filter periode/kategori, rekomendasi stok, dan keterkaitan pembelian |
-| Akun          | Login, persetujuan pendaftar, pemulihan kata sandi, unggah foto profil, dan pembatasan akses   |
+| Akun          | Login, persetujuan pendaftar, pemulihan kata sandi, unggah foto profil, dan pembatasan akses        |
 
 Antarmuka mendukung desktop, tablet, dan ponsel, dengan tema **Clear** dan **Tinted**. Peran Pemilik, Kasir, dan Montir mempunyai hak akses berbeda; akun montir hanya dapat melihat pekerjaan dan ongkos profil yang dihubungkan kepadanya.
 
@@ -83,8 +83,9 @@ Kontribusi dilakukan melalui feature branch dan Pull Request. Lihat [alur kontri
 
 ```text
 src/app/           Halaman, layout, dan endpoint API
-src/components/    Modul antarmuka, formulir, dan dialog
-src/lib/           Autentikasi, validasi, transaksi, dan analisis
+src/frontend/      Komponen, formulir, interaksi dan navigasi
+src/backend/       Autentikasi, transaksi, kueri dan pelaporan
+src/lib/           Tipe, validasi dan format bersama
 prisma/            Schema, migrasi, dan seed
 data/              Dataset sintetis untuk demo dan analisis
 public/            Logo, ilustrasi, dan aset publik
@@ -99,6 +100,8 @@ docs/              Dokumentasi teknis dan galeri antarmuka
 - [Instalasi dan konfigurasi](docs/SETUP.md)
 - [Alur kontribusi dan Pull Request](docs/GITHUB.md)
 - [Data dan definisi metrik](docs/DATA.md)
+- [Kamus data dan sumber isian](docs/KAMUS-DATA.md)
+- [Panduan penggunaan bengkel (PDF)](docs/Panduan-Penggunaan.pdf)
 - [Sistem desain dan aksesibilitas](docs/UI-UX.md)
 - [Arsitektur dan kontrol akses](docs/SECURITY.md)
 - [Pengujian](docs/QA.md)

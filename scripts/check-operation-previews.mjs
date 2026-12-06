@@ -196,7 +196,7 @@ try {
     );
     await page.goto(base + "/analisis");
     await page
-      .getByRole("button", { name: "Dashboard Streamlit", exact: true })
+      .getByRole("button", { name: "Dasbor Streamlit", exact: true })
       .click();
     const link = dialog.getByRole("link", { name: "Buka di tab baru" });
     await expect(link).toHaveAttribute(

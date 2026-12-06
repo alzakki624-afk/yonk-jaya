@@ -17,11 +17,11 @@ class DashboardTests(unittest.TestCase):
     def test_identity_required_before_connecting_to_database(self):
         guests = [
             ({}, "Konfigurasi masuk Google belum tersedia."),
-            (Viewer(email=Viewer.email, email_verified=False), "Alamat email akun harus terverifikasi."),
+            (Viewer(email=Viewer.email, email_verified=False), "Alamat surel akun harus terverifikasi."),
         ]
         for guest, message in guests:
             with self.subTest(message=message), patch.object(st, "user", guest), patch.object(st, "connection") as connect:
-                app = AppTest.from_file(str(Path(__file__).with_name("dashboard.py"))).run(timeout=120)
+                app = AppTest.from_file(str(Path(__file__).with_name("app.py"))).run(timeout=120)
                 self.assertFalse(list(app.exception))
                 self.assertTrue(app.error[0].value.startswith(message))
                 connect.assert_not_called()
@@ -45,7 +45,7 @@ class DashboardTests(unittest.TestCase):
         with patch.object(st, "user", Viewer(email=Viewer.email, email_verified=True)), \
              patch.object(st, "connection", return_value=connection), \
              patch.object(pd, "read_sql_query", side_effect=query) as reads:
-            app = AppTest.from_file(str(Path(__file__).with_name("dashboard.py"))).run(timeout=120)
+            app = AppTest.from_file(str(Path(__file__).with_name("app.py"))).run(timeout=120)
             self.assertEqual([], list(app.exception))
             self.assertEqual(5 if allowed else 0, reads.call_count, [msg.value for msg in (*app.error, *app.info, *app.warning)])
             return app

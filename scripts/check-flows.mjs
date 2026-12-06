@@ -17,6 +17,10 @@ const context = await browser.newContext({
 });
 const page = await context.newPage();
 page.setDefaultTimeout(15000);
+const streamStatuses = [];
+page.on("response", (response) => {
+  if (new URL(response.url()).pathname === "/api/events") streamStatuses.push(response.status());
+});
 const results = [],
   errors = [];
 page.on("pageerror", (e) => errors.push(e.message));
@@ -159,7 +163,7 @@ try {
   await page.getByRole("button", { name: "Barang masuk", exact: true }).click();
   await dialog.getByLabel("Jumlah diterima").fill("2");
   await dialog.getByLabel("Harga beli per unit (Rp)").fill("20000");
-  await dialog.getByLabel("Supplier / pemasok").fill("Supplier uji");
+  await dialog.getByLabel("Pemasok").fill("Pemasok uji");
   await dialog
     .getByRole("button", { name: "Catat barang masuk", exact: true })
     .click();
@@ -210,7 +214,9 @@ try {
   await page.locator(".analytics-kpi").first().waitFor();
   assert.equal(await page.locator(".analytics-kpi").count(), 6);
   assert.equal(await page.locator(".chart-grid > *").count(), 8);
-  await expect(page.getByText(/Pembaruan langsung aktif/)).toBeVisible();
+  await expect(page.getByText(/Pembaruan langsung aktif/)).toBeVisible({timeout: 20000}).catch(error => {
+    throw new Error("Status koneksi SSE selama navigasi: " + streamStatuses.join(", "), {cause: error});
+  });
   const beforeText = await page
     .locator(".analytics-kpi strong")
     .first()

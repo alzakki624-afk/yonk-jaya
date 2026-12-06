@@ -57,7 +57,7 @@ try {
           .getByLabel("Nama lengkap", { exact: true })
           .fill("Anggota demonstrasi");
         await page
-          .getByLabel("Alamat email", { exact: true })
+          .getByLabel("Alamat surel", { exact: true })
           .fill("anggota@example.test");
         await page
           .getByRole("button", { name: "Lanjutkan", exact: true })

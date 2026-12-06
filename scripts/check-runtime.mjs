@@ -25,7 +25,7 @@ page.on("console", (message) => {
 try {
   await page.goto(base + "/login");
   await page
-    .getByLabel("Alamat email", { exact: true })
+    .getByLabel("Alamat surel", { exact: true })
     .fill(process.env.SEED_ADMIN_EMAIL);
   await page
     .locator('input[type="password"]')

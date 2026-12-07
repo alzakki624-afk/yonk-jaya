@@ -4,7 +4,7 @@
 
 YONK JAYA menyatukan pencatatan stok dan lokasi sparepart, transaksi barang dan jasa, pekerjaan montir, buku kas, serta analisis penjualan dalam satu aplikasi web. Perubahan transaksi terhubung langsung dengan stok, keuangan, dan laporan kinerja bengkel.
 
-Proyek capstone **Asah 2026**, tim **AbanXku**, ID **A26-CS049**.
+Capstone Project **Asah Led 2026 by Dicoding Supported by Goto**, tim **AbanXku**, ID **A26-CS049**.
 
 **Dashboard YONK JAYA (Clear Mode)**
 ![Dashboard YONK JAYA](docs/previews/dashboard-1440.png)

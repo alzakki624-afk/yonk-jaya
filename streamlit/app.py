@@ -204,9 +204,10 @@ def dashboard():
         bars(hourly.groupby("hour")["receipts"].sum().reindex(range(24), fill_value=0), "Jam", "Nota")
         st.subheader("Key Insight")
         if receipts:
-            st.write(f"{int(receipts)} nota lunas menghasilkan laba kotor {rupiah(profit)}.")
+            summary = f"Pada periode yang dipilih, {int(receipts)} nota lunas menghasilkan laba kotor {rupiah(profit)} sebelum dikurangi ongkos montir dan biaya operasional."
             if not ranking.empty:
-                st.write(f"Penjualan terbanyak adalah {ranking.index[0]} dengan {int(ranking.iloc[0])} unit.")
+                summary += f" Barang atau jasa yang paling banyak terjual adalah {ranking.index[0]} dengan {int(ranking.iloc[0])} unit."
+            st.write(summary)
         else:
             st.write("Belum ada nota lunas pada periode ini.")
     st.caption("Warna yang lebih pekat menunjukkan nilai yang lebih tinggi pada grafik yang sama.")

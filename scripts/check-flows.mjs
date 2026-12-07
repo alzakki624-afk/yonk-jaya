@@ -65,6 +65,16 @@ try {
   assert.ok(cookie?.httpOnly && cookie.sameSite === "Lax");
   pass("login UI dan cookie HttpOnly/SameSite");
 
+  const shortcuts = page.getByRole("region", { name: "Akses cepat" });
+  await shortcuts.getByRole("button", { name: "Peta rak stok" }).click();
+  await expect(page.getByRole("dialog", { name: "Peta lokasi penyimpanan" })).toBeVisible();
+  await closeModal();
+  await shortcuts.getByRole("button", { name: "Catat transaksi kas" }).click();
+  await expect(page.getByRole("dialog", { name: "Catat transaksi kas" })).toBeVisible();
+  await closeModal();
+  await shortcuts.getByRole("link", { name: "Cari nota pelanggan" }).click();
+  await expect(page.getByRole("textbox", { name: "Cari nota" })).toBeFocused();
+
   const anon = await browser.newContext();
   assert.equal((await api("snapshot", "GET", undefined, anon)).status, 401);
   assert.equal(
@@ -198,6 +208,12 @@ try {
   await dialog.getByLabel("Uang diterima (Rp)").fill("100000");
   await dialog.getByRole("button", { name: /Selesaikan pembayaran/ }).click();
   await expect(dialog).toContainText("Pembayaran berhasil");
+  await expect(dialog.locator(".receipt-status")).toHaveText("LUNAS");
+  await expect(dialog.locator(".receipt")).not.toContainText(/Rp\s+\d/);
+  await page.emulateMedia({ media: "print" });
+  await expect(dialog.locator(".receipt-status svg")).toBeVisible();
+  await expect(dialog.locator(".receipt-status")).toHaveCSS("color", "rgb(0, 0, 0)");
+  await page.emulateMedia({ media: "screen" });
   await page.screenshot({
     path: "docs/previews/nota-modal.png",
     fullPage: true,
@@ -215,6 +231,8 @@ try {
   await page.locator(".analytics-kpi").first().waitFor();
   assert.equal(await page.locator(".analytics-kpi").count(), 6);
   assert.equal(await page.locator(".chart-grid > *").count(), 8);
+  await expect(page.locator(".insight-card p")).toHaveCount(1);
+  await expect(page.locator(".insight-summary")).toContainText("pendapatan");
   await expect(page.getByText(/Pembaruan langsung aktif/))
     .toBeVisible({ timeout: 20000 })
     .catch((error) => {

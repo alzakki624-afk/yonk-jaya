@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
   Boxes,
+  MapPin,
   TrendingUp,
   ReceiptText,
   Wallet,
@@ -148,9 +149,22 @@ export function OperatingKpis() {
   );
 }
 export function Overview() {
+  const { open } = useWorkshop();
   return (
     <>
       <OperatingKpis />
+      <section className="dashboard-shortcuts" aria-label="Akses cepat">
+        <h2>Akses cepat</h2>
+        <Button onClick={() => open({ kind: "rack-map" })}>
+          <MapPin size={16} aria-hidden="true" /> Peta rak stok
+        </Button>
+        <a className="button secondary" href="#cari-nota">
+          <Search size={16} aria-hidden="true" /> Cari nota pelanggan
+        </a>
+        <Button onClick={() => open({ kind: "cash" })}>
+          <Wallet size={16} aria-hidden="true" /> Catat transaksi kas
+        </Button>
+      </section>
       <InvoiceList dashboard />
     </>
   );
@@ -275,6 +289,7 @@ export function InvoiceList({ dashboard = false }: { dashboard?: boolean }) {
         <div className="search-box">
           <Search size={16} />
           <input
+            id="cari-nota"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Cari nomor nota / pelanggan"

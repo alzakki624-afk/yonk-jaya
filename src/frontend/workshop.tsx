@@ -42,6 +42,7 @@ import type {
 } from "@/lib/types";
 import { api } from "@/lib/client";
 import { initials, dateLabel } from "@/lib/format";
+import { streamlitOrigin } from "@/lib/streamlit";
 import { Button, Modal, Badge } from "./ui";
 import { Assistant, BusinessModals } from "./workshop-modals";
 import { Overview } from "./overview";
@@ -286,8 +287,7 @@ export function Workshop({
   else if (module === "analisis")
     action =
       data.settings.streamlitUrl &&
-      new URL(data.settings.streamlitUrl).origin ===
-        "https://dashboard-bengkel-terus-jaya.streamlit.app" ? (
+      new URL(data.settings.streamlitUrl).origin === streamlitOrigin ? (
         <Button
           variant="primary"
           onClick={() => setModal({ kind: "streamlit" })}

@@ -191,7 +191,7 @@ try {
 
     // Validate the real local dialog and destination without loading remote business data.
     await page.route(
-      "https://dashboard-bengkel-terus-jaya.streamlit.app/**",
+      "https://dashboard-bengkel-terus-jaya-motor.streamlit.app/**",
       (route) => route.abort(),
     );
     await page.goto(base + "/analisis");
@@ -201,7 +201,7 @@ try {
     const link = dialog.getByRole("link", { name: "Buka di tab baru" });
     await expect(link).toHaveAttribute(
       "href",
-      /^https:\/\/dashboard-bengkel-terus-jaya\.streamlit\.app\//,
+      /^https:\/\/dashboard-bengkel-terus-jaya-motor\.streamlit\.app\//,
     );
     const frame = dialog.locator("iframe");
     await expect(frame).toHaveAttribute("src", /embed=true/);

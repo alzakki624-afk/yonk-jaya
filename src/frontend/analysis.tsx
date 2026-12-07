@@ -95,6 +95,31 @@ const lineDomain = ([minimum, maximum]: readonly [number, number]): [
     Math.ceil(maximum + padding),
   ];
 };
+function salesInsight(data: Analytics) {
+  if (!data.transactions)
+    return "Belum ada transaksi yang sesuai dengan filter ini. Pilih periode lain untuk melihat kategori penyumbang pendapatan dan barang atau jasa yang paling banyak terjual.";
+
+  const category = data.categoryRevenue[0];
+  const item = data.topItems[0];
+  const pair = data.topPairs[0];
+  const summary = [
+    `Pada periode yang dipilih, pendapatan dari ${number(data.transactions)} nota mencapai ${money(data.revenue)}.`,
+  ];
+  if (category && item)
+    summary.push(
+      `Kategori ${category.name} menyumbang pendapatan terbesar, yaitu ${money(category.value)}, sedangkan ${item.name} mencatat penjualan terbanyak dengan ${number(item.units)} unit.`,
+    );
+  if (data.revenue > 0)
+    summary.push(
+      `Margin kotor mencapai ${number(Number(data.margin.toFixed(2)))}% sebelum memperhitungkan ongkos montir dan biaya operasional.`,
+    );
+  if (pair)
+    summary.push(
+      `${pair.a.name} dan ${pair.b.name} muncul bersama pada ${number(pair.count)} nota, sehingga pasangan ini dapat dipertimbangkan untuk penawaran paket.`,
+    );
+  return summary.join(" ");
+}
+
 function subscribeMotion(callback: () => void) {
   const query = window.matchMedia("(prefers-reduced-motion: reduce)");
   query.addEventListener("change", callback);
@@ -735,38 +760,7 @@ export function Analysis() {
                         <Sparkles size={17} className="text-accent" />
                         Key Insight
                       </h3>
-                      <div className="insight-list">
-                        <p>
-                          <strong>
-                            {analytics.categoryRevenue[0]?.name ??
-                              "Belum ada kategori"}
-                          </strong>{" "}
-                          {analytics.categoryRevenue.length
-                            ? `menyumbang pendapatan tertinggi, ${money(analytics.categoryRevenue[0].value)}.`
-                            : "akan ditampilkan setelah ada transaksi."}
-                        </p>
-                        <p>
-                          <strong>
-                            {analytics.topItems[0]?.name ?? "Belum ada item"}
-                          </strong>{" "}
-                          {analytics.topItems.length
-                            ? `berada di urutan pertama dengan ${number(analytics.topItems[0].units)} unit.`
-                            : ""}
-                        </p>
-                        <p>
-                          Margin kotor pada periode ini{" "}
-                          <strong>
-                            {analytics.margin.toFixed(2).replace(".", ",")}%
-                          </strong>
-                          . Biaya operasional dan ongkos montir belum dikurangi
-                          dari profit kotor.
-                        </p>
-                        <p>
-                          Hubungan pembelian digunakan sebagai petunjuk
-                          penawaran. Hubungan tersebut tidak membuktikan
-                          peningkatan penjualan.
-                        </p>
-                      </div>
+                      <p className="insight-summary">{salesInsight(analytics)}</p>
                       <Button
                         className="mt-6 full"
                         onClick={() => open({ kind: "assistant" })}

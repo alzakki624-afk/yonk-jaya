@@ -10,6 +10,9 @@ import {
   Send,
   Sparkles,
   Printer,
+  Check,
+  Clock3,
+  Ban,
   Download,
   ShieldCheck,
   Info,
@@ -407,7 +410,9 @@ export function BusinessModals({ request }: { request: ModalRequest }) {
         description={
           sale.status === "PAID"
             ? "Pembayaran berhasil. Nota dapat dicetak melalui peramban."
-            : "Ini adalah draf, bukan bukti pembayaran."
+            : sale.status === "VOID"
+              ? "Nota ini telah dibatalkan."
+              : "Pembayaran untuk nota ini belum diterima."
         }
         onClose={close}
       >
@@ -1221,16 +1226,16 @@ function ExistingPayment({ sale }: { sale: Sale }) {
 }
 function Receipt({ sale }: { sale: Sale }) {
   const { data } = useWorkshop();
+  const paid = sale.status === "PAID";
+  const voided = sale.status === "VOID";
+  const StatusIcon = paid ? Check : voided ? Ban : Clock3;
   return (
     <div className="receipt">
       <div className="align-right">
-        <Badge tone={sale.status === "PAID" ? "success" : "warning"}>
-          {sale.status === "PAID"
-            ? "LUNAS"
-            : sale.status === "VOID"
-              ? "DIBATALKAN"
-              : "DRAF"}
-        </Badge>
+        <span className="receipt-status">
+          <StatusIcon size={15} aria-hidden="true" />
+          {paid ? "LUNAS" : voided ? "DIBATALKAN" : "BELUM LUNAS"}
+        </span>
       </div>
       <h2>YONK JAYA</h2>
       <p className="small">
@@ -1263,7 +1268,7 @@ function Receipt({ sale }: { sale: Sale }) {
           <tr>
             <th>Barang / jasa</th>
             <th className="numeric">Jumlah</th>
-            <th className="numeric">Jumlah</th>
+            <th className="numeric">Subtotal</th>
           </tr>
         </thead>
         <tbody>

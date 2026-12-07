@@ -1732,8 +1732,39 @@ label {
   border: 1px solid #e5e5e5;
   border-radius: 12px;
 }
+.dashboard-shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-block: 16px;
+}
+.dashboard-shortcuts h2 {
+  margin-inline-end: 4px;
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+.dashboard-shortcuts .button {
+  min-height: 44px;
+}
+#cari-nota {
+  scroll-margin-block: 6rem;
+}
+@media (max-width: 600px) {
+  .dashboard-shortcuts h2 {
+    flex-basis: 100%;
+  }
+}
 .receipt h2 {
   font-size: 20px;
+}
+.receipt-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  color: #000;
+  font-size: 0.8rem;
+  font-weight: 700;
 }
 .receipt .data-table {
   font-size: 11px;
@@ -2006,17 +2037,9 @@ label {
   align-items: center;
   margin-bottom: 20px;
 }
-.insight-list {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-.insight-list p {
-  font-size: 12px;
+.insight-summary {
+  font-size: 0.875rem;
   line-height: 1.8;
-  color: var(--muted);
-}
-.insight-list strong {
   color: var(--text);
 }
 .data-note {

@@ -10,7 +10,16 @@ import {
   Pencil,
 } from "lucide-react";
 import { useWorkshop } from "./workshop";
-import { Kpi, Badge, Button, Empty, FormError, Pagination, Field } from "./ui";
+import {
+  DateInput,
+  Kpi,
+  Badge,
+  Button,
+  Empty,
+  FormError,
+  Pagination,
+  Field,
+} from "./ui";
 import { money, initials, dateLabel } from "@/lib/format";
 import { cycleLabels } from "@/lib/payroll";
 import type { Mechanic, Serialized } from "@/lib/types";
@@ -316,8 +325,7 @@ function PayrollDetail({ mechanic }: { mechanic: Mechanic }) {
   return (
     <>
       <Field label="Tanggal dalam periode kerja">
-        <input
-          type="date"
+        <DateInput
           value={date}
           max={data.today}
           required
@@ -473,8 +481,7 @@ function PayrollLedger() {
             ))}
           </select>
         )}
-        <input
-          type="date"
+        <DateInput
           aria-label="Akhir periode kerja mulai tanggal"
           value={from}
           max={to || undefined}
@@ -483,8 +490,7 @@ function PayrollLedger() {
             setPage(1);
           }}
         />
-        <input
-          type="date"
+        <DateInput
           aria-label="Akhir periode kerja sampai tanggal"
           value={to}
           min={from || undefined}

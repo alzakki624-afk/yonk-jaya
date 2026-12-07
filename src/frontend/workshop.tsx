@@ -8,7 +8,7 @@ import {
   useCallback,
   type ReactNode,
 } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   LayoutDashboard,
   Boxes,
@@ -28,7 +28,6 @@ import {
   LogOut,
   CheckCircle2,
   X,
-  Sparkles,
   RefreshCw,
   ShieldCheck,
 } from "lucide-react";
@@ -64,6 +63,7 @@ export type ModalRequest = {
   sale?: Sale;
   mechanic?: Mechanic;
   date?: string;
+  location?: string;
   filters?: Record<string, string>;
 };
 type WorkshopContext = {
@@ -146,6 +146,8 @@ export function Workshop({
   } | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const router = useRouter();
+  const params = useSearchParams();
+  const creatingInvoice = module === "kasir" && params.get("buat") === "1";
   useEffect(() => {
     const saved = localStorage.getItem("yonk-theme") ?? "clear";
     document.documentElement.dataset.theme = saved;
@@ -254,9 +256,14 @@ export function Workshop({
   const [title, subtitle] =
     module === "dashboard"
       ? [data.settings.heroTitle, data.settings.heroSubtitle]
-      : headings[module];
+      : creatingInvoice
+        ? [
+            "Buat nota",
+            "Pilih barang atau jasa, lalu lengkapi rincian pembayaran.",
+          ]
+        : headings[module];
   let action: ReactNode = null;
-  if (["dashboard", "kasir"].includes(module))
+  if (["dashboard", "kasir"].includes(module) && !creatingInvoice)
     action = (
       <Link href="/kasir?buat=1" className="button primary">
         <Plus size={16} />
@@ -376,24 +383,25 @@ export function Workshop({
               className="icon-button relative"
               onClick={() => setModal({ kind: "notifications" })}
               aria-label={`Notifikasi: ${inbox.data.unread} belum dibaca`}
+              title="Pemberitahuan"
+              aria-haspopup="dialog"
+              aria-expanded={modal?.kind === "notifications"}
             >
               <Bell size={16} />
               {inbox.data.unread > 0 && (
                 <span className="absolute right-2 top-1.5 h-1.5 w-1.5 rounded-full bg-rose-500" />
               )}
             </button>
-            {
-              <button
-                className="icon-button message-trigger"
-                onClick={() => setModal({ kind: "messages" })}
-                aria-label="Buka pesan bengkel"
-                aria-haspopup="dialog"
-                aria-expanded={modal?.kind === "messages"}
-                title="Pesan bengkel"
-              >
-                <MessageCircle size={19} />
-              </button>
-            }
+            <button
+              className="icon-button message-trigger"
+              onClick={() => setModal({ kind: "assistant" })}
+              aria-label="Buka asisten bengkel"
+              aria-haspopup="dialog"
+              aria-expanded={modal?.kind === "assistant"}
+              title="Asisten bengkel"
+            >
+              <MessageCircle size={19} />
+            </button>
             <Link
               className="icon-button hide-mobile"
               href="/pengaturan"
@@ -517,16 +525,10 @@ export function Workshop({
             />
           </Modal>
         )}
-      {(modal?.kind === "notifications" ||
-        modal?.kind === "messages" ||
-        modal?.kind === "assistant") && (
+      {(modal?.kind === "notifications" || modal?.kind === "assistant") && (
         <Modal
           title={
-            {
-              notifications: "Pemberitahuan",
-              messages: "Pesan bengkel",
-              assistant: "Asisten bengkel",
-            }[modal.kind]
+            modal.kind === "assistant" ? "Asisten bengkel" : "Pemberitahuan"
           }
           description={
             modal.kind === "assistant"
@@ -539,22 +541,15 @@ export function Workshop({
           {modal.kind === "assistant" ? (
             <Assistant />
           ) : (
-            <div className="stack">
-              {modal.kind === "messages" && (
-                <Button onClick={() => setModal({ kind: "assistant" })}>
-                  <Sparkles size={16} /> Tanya asisten
-                </Button>
-              )}
-              <NotificationInbox
-                data={inbox.data}
-                error={inbox.error}
-                onClose={() => setModal(null)}
-                onRead={async (id) => {
-                  await api("notifications/read", "POST", id ? { id } : {});
-                  inbox.setData(await api<InboxData>("notifications"));
-                }}
-              />
-            </div>
+            <NotificationInbox
+              data={inbox.data}
+              error={inbox.error}
+              onClose={() => setModal(null)}
+              onRead={async (id) => {
+                await api("notifications/read", "POST", id ? { id } : {});
+                inbox.setData(await api<InboxData>("notifications"));
+              }}
+            />
           )}
         </Modal>
       )}
@@ -607,15 +602,6 @@ export function Workshop({
           </div>
         </Modal>
       )}
-      {
-        <button
-          className="sr-only focus:not-sr-only"
-          onClick={() => setModal({ kind: "assistant" })}
-        >
-          <Sparkles />
-          Buka asisten bengkel
-        </button>
-      }
       {toast && (
         <div
           className={`toast ${toast.error ? "error" : ""}`}

@@ -44,9 +44,9 @@ Sediakan tabel: tanggal/peserta, tugas, waktu penyelesaian, berhasil/tidak, kesa
 
 ## Sidebar pesan dan privasi montir
 
-Buka **Pesan bengkel** dari ikon pesan di navbar. Pilih **Habis** atau **Menipis** untuk memeriksa sisa stok, batas minimum dan rak barang. Lonceng menampilkan daftar stok yang sama beserta pemberitahuan sesuai peran.
+Buka **Pemberitahuan** melalui ikon lonceng. Pilih **Habis** atau **Menipis** untuk memeriksa sisa stok, batas minimum dan rak barang. Pemberitahuan mengikuti peran pengguna.
 
-Pilih **Tanya asisten**. Coba “Barang apa yang perlu dipesan kembali?” untuk melihat daftar stok di dalam jawaban. Montir dapat menanyakan pekerjaan dan ongkosnya sendiri. Label pada jawaban menunjukkan sumbernya. Escape menutup panel dan mengembalikan fokus ke ikon pesan.
+Tutup panel, lalu pilih ikon percakapan **Asisten bengkel**. Coba “Barang apa yang perlu dipesan kembali?” untuk melihat daftar stok di dalam jawaban. Montir dapat menanyakan pekerjaan dan ongkosnya sendiri. Label pada jawaban menunjukkan sumbernya. Escape menutup panel dan mengembalikan fokus ke ikon pesan.
 
 Di Pengaturan pemilik, pilih profil montir pada akun staf lalu setujui/simpan hubungan. Masuk dengan akun montir tersebut: hanya pekerjaan dan ongkos profilnya yang tampil; akun yang belum dihubungkan mendapatkan daftar kosong. Kasir tetap mengelola nota bengkel bersama sesuai hak tugasnya.
 

@@ -30,7 +30,7 @@ Antarmuka mendukung desktop, tablet, dan ponsel dengan tema **Clear** dan **Tint
 
 Aplikasi desktop untuk Windows, macOS, dan Linux mengakses server bengkel melalui HTTPS. Transaksi dari semua perangkat tersimpan di basis data PostgreSQL yang sama. [Panduan desktop](docs/DESKTOP.md) · [Unduh aplikasi desktop](https://github.com/alzakki624-afk/yonk-jaya/releases/tag/desktop-v1.0.0)
 
-Melalui Pengaturan, pemilik mengelola identitas bengkel, konten dasbor, nota, akses tim, dan URL Streamlit. Panel **Pesan bengkel** dan lonceng menampilkan pemberitahuan sesuai peran, termasuk stok yang menipis atau habis. Pilih **Tanya asisten** untuk meminta rincian restok atau ringkasan pekerjaan.
+Melalui Pengaturan, pemilik mengelola identitas bengkel, konten dasbor, nota, akses tim, dan URL Streamlit. Lonceng menampilkan pemberitahuan sesuai peran, termasuk stok yang menipis atau habis. Ikon percakapan membuka **Asisten bengkel** untuk pertanyaan tentang restok atau pekerjaan.
 
 ## Analisis dan data
 

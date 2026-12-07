@@ -66,14 +66,26 @@ try {
   pass("login UI dan cookie HttpOnly/SameSite");
 
   const shortcuts = page.getByRole("region", { name: "Akses cepat" });
-  await shortcuts.getByRole("button", { name: "Peta rak stok" }).click();
-  await expect(page.getByRole("dialog", { name: "Peta lokasi penyimpanan" })).toBeVisible();
+  await shortcuts.getByRole("button", { name: "Buka peta rak stok" }).click();
+  await expect(
+    page.getByRole("dialog", { name: "Peta lokasi penyimpanan" }),
+  ).toBeVisible();
   await closeModal();
   await shortcuts.getByRole("button", { name: "Catat transaksi kas" }).click();
-  await expect(page.getByRole("dialog", { name: "Catat transaksi kas" })).toBeVisible();
+  await expect(
+    page.getByRole("dialog", { name: "Catat transaksi kas" }),
+  ).toBeVisible();
   await closeModal();
-  await shortcuts.getByRole("link", { name: "Cari nota pelanggan" }).click();
-  await expect(page.getByRole("textbox", { name: "Cari nota" })).toBeFocused();
+  const rack = shortcuts.locator(".rack-preview button").first();
+  const location = await rack.locator("strong").innerText();
+  await rack.click();
+  await expect(
+    page.getByRole("dialog").getByRole("button", { pressed: true }),
+  ).toContainText(location);
+  await closeModal();
+  await expect(
+    shortcuts.getByRole("link", { name: "Cari nota pelanggan" }),
+  ).toHaveCount(0);
 
   const anon = await browser.newContext();
   assert.equal((await api("snapshot", "GET", undefined, anon)).status, 401);
@@ -212,7 +224,10 @@ try {
   await expect(dialog.locator(".receipt")).not.toContainText(/Rp\s+\d/);
   await page.emulateMedia({ media: "print" });
   await expect(dialog.locator(".receipt-status svg")).toBeVisible();
-  await expect(dialog.locator(".receipt-status")).toHaveCSS("color", "rgb(0, 0, 0)");
+  await expect(dialog.locator(".receipt-status")).toHaveCSS(
+    "color",
+    "rgb(0, 0, 0)",
+  );
   await page.emulateMedia({ media: "screen" });
   await page.screenshot({
     path: "docs/previews/nota-modal.png",

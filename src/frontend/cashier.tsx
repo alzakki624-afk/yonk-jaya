@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import {
   Plus,
@@ -55,6 +55,10 @@ export function Cashier() {
   });
   const [pay, setPay] = useState(false);
   const [mobileCart, setMobileCart] = useState(false);
+  const cartHeading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (mobileCart) cartHeading.current?.focus();
+  }, [mobileCart]);
   const [discard, setDiscard] = useState(false);
   const [destination, setDestination] = useState("/kasir");
   const [method, setMethod] = useState("CASH");
@@ -232,13 +236,7 @@ export function Cashier() {
       </div>
       {!mobileCart && cart.length > 0 && (
         <div className="mobile-cart-bar">
-          <Button
-            variant="primary"
-            onClick={() => {
-              setMobileCart(true);
-              window.scrollTo({ top: 180, behavior: "smooth" });
-            }}
-          >
+          <Button variant="primary" onClick={() => setMobileCart(true)}>
             <span>
               {cart.reduce((n, l) => n + l.quantity, 0)} item · {money(total)}
             </span>
@@ -281,7 +279,12 @@ export function Cashier() {
                 ))}
             </select>
           </div>
-          <div className="catalog-grid">
+          <div
+            className="catalog-grid"
+            role="region"
+            aria-label="Katalog barang"
+            tabIndex={0}
+          >
             {catalog.slice(0, 30).map((p) => (
               <button
                 key={p.id}
@@ -324,7 +327,9 @@ export function Cashier() {
         </section>
         <aside className="glass cart">
           <div className="cart-heading">
-            <h2>Rincian nota</h2>
+            <h2 ref={cartHeading} tabIndex={-1}>
+              Rincian nota
+            </h2>
             <ReceiptIcon />
           </div>
           <div className="stack">

@@ -33,7 +33,7 @@ import type { Analytics } from "@/backend/analytics";
 import { api } from "@/lib/client";
 import { money, compact, number, dateLabel, chartOpacity } from "@/lib/format";
 import { useWorkshop } from "./workshop";
-import { Kpi, Badge, Button, Field, FormError, Empty } from "./ui";
+import { DateInput, Kpi, Badge, Button, Field, FormError, Empty } from "./ui";
 function magnitudeCells<T extends { name: string }>(
   rows: T[],
   measure: (row: T) => number,
@@ -232,16 +232,14 @@ export function Analysis() {
               </select>
             </Field>
             <Field label="Dari tanggal">
-              <input
-                type="date"
+              <DateInput
                 value={from}
                 max={to}
                 onChange={(e) => setFrom(e.target.value)}
               />
             </Field>
             <Field label="Sampai tanggal">
-              <input
-                type="date"
+              <DateInput
                 value={to}
                 min={from}
                 onChange={(e) => setTo(e.target.value)}
@@ -760,7 +758,9 @@ export function Analysis() {
                         <Sparkles size={17} className="text-accent" />
                         Key Insight
                       </h3>
-                      <p className="insight-summary">{salesInsight(analytics)}</p>
+                      <p className="insight-summary">
+                        {salesInsight(analytics)}
+                      </p>
                       <Button
                         className="mt-6 full"
                         onClick={() => open({ kind: "assistant" })}
@@ -874,9 +874,8 @@ export function Analysis() {
                     pada grafik yang sama. Angka tepat tersedia di tabel data.
                   </li>
                   <li>
-                    Stok menunjukkan posisi terkini. Filter kategori
-                    berlaku pada stok, sedangkan filter tanggal
-                    berlaku pada transaksi.
+                    Stok menunjukkan posisi terkini. Filter kategori berlaku
+                    pada stok, sedangkan filter tanggal berlaku pada transaksi.
                   </li>
                   <li>
                     Bundling memakai kemunculan bersama per nota. Satu item

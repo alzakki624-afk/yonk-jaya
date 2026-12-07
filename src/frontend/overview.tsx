@@ -18,7 +18,15 @@ import {
   Plus,
 } from "lucide-react";
 import { useWorkshop } from "./workshop";
-import { Kpi, Badge, Button, Empty, Pagination, FormError } from "./ui";
+import {
+  DateInput,
+  Kpi,
+  Badge,
+  Button,
+  Empty,
+  Pagination,
+  FormError,
+} from "./ui";
 import { NotchedPanel } from "./notched-panel";
 import {
   money,
@@ -149,21 +157,112 @@ export function OperatingKpis() {
   );
 }
 export function Overview() {
-  const { open } = useWorkshop();
+  const { data, open, user } = useWorkshop();
+  const racks = new Map<string, number>();
+  for (const product of data.products) {
+    racks.set(product.location, (racks.get(product.location) ?? 0) + 1);
+  }
+  const busiestRacks = [...racks]
+    .sort(
+      ([a, countA], [b, countB]) => countB - countA || a.localeCompare(b, "id"),
+    )
+    .slice(0, 3);
+  const lowStock = data.products
+    .filter((p) => p.stock <= p.minStock)
+    .sort((a, b) => a.stock - b.stock || a.name.localeCompare(b.name, "id"));
+  const closed = data.closes.some((c) => c.date === data.today);
   return (
     <>
       <OperatingKpis />
       <section className="dashboard-shortcuts" aria-label="Akses cepat">
         <h2>Akses cepat</h2>
-        <Button onClick={() => open({ kind: "rack-map" })}>
-          <MapPin size={16} aria-hidden="true" /> Peta rak stok
-        </Button>
-        <a className="button secondary" href="#cari-nota">
-          <Search size={16} aria-hidden="true" /> Cari nota pelanggan
-        </a>
-        <Button onClick={() => open({ kind: "cash" })}>
-          <Wallet size={16} aria-hidden="true" /> Catat transaksi kas
-        </Button>
+        <div className="dashboard-tools">
+          <article className="glass dashboard-tool">
+            <h3>
+              <MapPin size={18} /> Peta rak stok
+            </h3>
+            {busiestRacks.length ? (
+              <ul className="rack-preview">
+                {busiestRacks.map(([location, count]) => (
+                  <li key={location}>
+                    <button
+                      onClick={() => open({ kind: "rack-map", location })}
+                    >
+                      <MapPin size={16} />
+                      <strong>{location}</strong>
+                      <small>{count} jenis</small>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p>Lokasi akan muncul setelah barang ditempatkan di rak.</p>
+            )}
+            <Button onClick={() => open({ kind: "rack-map" })}>
+              Buka peta rak stok
+            </Button>
+          </article>
+          <article className="glass dashboard-tool">
+            <h3>
+              <Boxes size={18} /> Prioritas restok
+            </h3>
+            {lowStock.length ? (
+              <ul className="stock-preview">
+                {lowStock.slice(0, 2).map((p) => (
+                  <li key={p.id}>
+                    <button
+                      onClick={() => open({ kind: "receive", product: p })}
+                      aria-label={`Catat barang masuk untuk ${p.name}`}
+                    >
+                      <span>
+                        <strong>{p.name}</strong>
+                        <small>{p.location}</small>
+                      </span>
+                      <b>
+                        {p.stock === 0 ? "Habis" : `Sisa ${p.stock} ${p.unit}`}
+                      </b>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p>
+                {data.products.length
+                  ? "Stok semua barang di atas batas minimum."
+                  : "Belum ada stok yang tercatat."}
+              </p>
+            )}
+            <Button onClick={() => open({ kind: "notifications" })}>
+              Lihat stok perlu perhatian ({lowStock.length})
+            </Button>
+          </article>
+          <article className="glass dashboard-tool">
+            <h3>
+              <Wallet size={18} /> Buku kas
+            </h3>
+            <dl className="cash-preview">
+              <div>
+                <dt>Saldo tunai tercatat</dt>
+                <dd>{money(data.cashSummary.cashBalance)}</dd>
+              </div>
+              <div>
+                <dt>Kas hari ini</dt>
+                <dd>{closed ? "Sudah ditutup" : "Terbuka"}</dd>
+              </div>
+            </dl>
+            {user.role === "OWNER" && !closed && (
+              <button
+                className="cash-close-link"
+                onClick={() => open({ kind: "close-cash" })}
+              >
+                Periksa dan tutup kas <ArrowUpRight size={14} />
+              </button>
+            )}
+            <Button onClick={() => open({ kind: "cash" })}>
+              Catat transaksi kas
+            </Button>
+          </article>
+        </div>
       </section>
       <InvoiceList dashboard />
     </>
@@ -258,14 +357,12 @@ export function InvoiceList({ dashboard = false }: { dashboard?: boolean }) {
           >
             <option value="all">Semua tanggal</option>
             <option value="custom">Rentang tanggal</option>
-            <option value="custom">Rentang tanggal</option>
             <option value="today">Hari ini · {dateLabel(data.today)}</option>
           </select>
         </div>
         {period === "custom" && (
           <>
-            <input
-              type="date"
+            <DateInput
               aria-label="Awal periode nota"
               value={from}
               max={to || undefined}
@@ -274,8 +371,7 @@ export function InvoiceList({ dashboard = false }: { dashboard?: boolean }) {
                 setPage(1);
               }}
             />
-            <input
-              type="date"
+            <DateInput
               aria-label="Akhir periode nota"
               value={to}
               min={from || undefined}
@@ -289,7 +385,6 @@ export function InvoiceList({ dashboard = false }: { dashboard?: boolean }) {
         <div className="search-box">
           <Search size={16} />
           <input
-            id="cari-nota"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Cari nomor nota / pelanggan"

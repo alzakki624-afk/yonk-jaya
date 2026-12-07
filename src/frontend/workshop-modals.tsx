@@ -19,7 +19,15 @@ import {
 } from "lucide-react";
 import { useWorkshop, type ModalRequest } from "./workshop";
 import { StockAttention } from "./stock-attention";
-import { Modal, Button, Field, FormError, Badge, Pagination } from "./ui";
+import {
+  DateInput,
+  Modal,
+  Button,
+  Field,
+  FormError,
+  Badge,
+  Pagination,
+} from "./ui";
 import { assistantPrompts, type ModelOutput } from "@/lib/model-contract";
 import { api } from "@/lib/client";
 import { money, dateLabel, timeLabel } from "@/lib/format";
@@ -201,7 +209,7 @@ export function BusinessModals({ request }: { request: ModalRequest }) {
         wide
         onClose={close}
       >
-        <RackMap initial={product?.location} />
+        <RackMap initial={request.location ?? product?.location} />
       </Modal>
     );
   if (kind === "mechanic" && user.role === "OWNER")
@@ -243,9 +251,8 @@ export function BusinessModals({ request }: { request: ModalRequest }) {
               </select>
             </Field>
             <Field label="Tanggal">
-              <input
+              <DateInput
                 name="date"
-                type="date"
                 required
                 defaultValue={data.today}
                 max={data.today}
@@ -622,9 +629,8 @@ function ReceiveForm({ product }: { product: Product }) {
           </Field>
         </div>
         <Field label="Tanggal pembelian">
-          <input
+          <DateInput
             name="date"
-            type="date"
             required
             defaultValue={data.today}
             max={data.today}
@@ -766,6 +772,7 @@ function RackMap({ initial }: { initial?: string }) {
           <button
             key={l}
             className={`rack ${selected === l ? "active" : ""}`}
+            aria-pressed={selected === l}
             onClick={() => setSelected(l)}
           >
             <BoxesIcon />
@@ -946,8 +953,7 @@ function WageForm({
           label="Tanggal dalam periode"
           hint="Pilih tanggal yang termasuk dalam periode kerja yang ingin dibayar."
         >
-          <input
-            type="date"
+          <DateInput
             required
             value={date}
             max={data.today}
@@ -1025,9 +1031,8 @@ function ExportForm({ filters }: { filters?: Record<string, string> }) {
     <form action="/api/export" method="get" target="_blank" rel="noopener">
       <div className="form-grid">
         <Field label="Tanggal mulai">
-          <input
+          <DateInput
             name="from"
-            type="date"
             required
             max={to}
             value={from}
@@ -1035,9 +1040,8 @@ function ExportForm({ filters }: { filters?: Record<string, string> }) {
           />
         </Field>
         <Field label="Tanggal akhir">
-          <input
+          <DateInput
             name="to"
-            type="date"
             required
             min={from}
             value={to}
@@ -1427,8 +1431,8 @@ export function Assistant() {
             <div className="chat-welcome">
               <h3>Ada yang ingin Anda cek?</h3>
               <p>
-                Mulai dari barang yang menipis, lokasi sparepart, atau
-                ringkasan kondisi bengkel hari ini.
+                Mulai dari barang yang menipis, lokasi sparepart, atau ringkasan
+                kondisi bengkel hari ini.
               </p>
               <small>
                 Jawaban otomatis memakai data yang dapat diakses akun Anda.

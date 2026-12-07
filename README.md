@@ -7,6 +7,7 @@ YONK JAYA menyatukan pencatatan stok dan lokasi sparepart, transaksi barang dan 
 Proyek capstone **Asah 2026**, tim **AbanXku**, ID **A26-CS049**.
 
 ![Dashboard YONK JAYA](docs/previews/dashboard-1440.png)
+![Dashboard Tinted YONK JAYA](docs/previews/dashboard-tinted-1440.png)
 
 [Pratinjau antarmuka](docs/previews/) · [Dokumentasi](#dokumentasi) · [Serah terima ke repositori tim](docs/GITHUB.md#serah-terima-ke-repositori-tim)
 

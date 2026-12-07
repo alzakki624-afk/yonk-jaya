@@ -96,26 +96,45 @@ const lineDomain = ([minimum, maximum]: readonly [number, number]): [
   ];
 };
 function salesInsight(data: Analytics) {
+  const period =
+    data.from === data.to
+      ? `pada ${dateLabel(data.from)}`
+      : `selama periode ${dateLabel(data.from)} hingga ${dateLabel(data.to)}`;
+  const live = data.source === "live";
   if (!data.transactions)
-    return "Belum ada transaksi yang sesuai dengan filter ini. Pilih periode lain untuk melihat kategori penyumbang pendapatan dan barang atau jasa yang paling banyak terjual.";
+    return `Belum ada transaksi yang sesuai dengan filter ${period}. Pilih rentang tanggal atau kategori lain untuk melihat pendapatan, laba kotor, dan pola pembelian.`;
 
   const category = data.categoryRevenue[0];
   const item = data.topItems[0];
   const pair = data.topPairs[0];
+  const peak = data.hours.reduce(
+    (best, hour) => (hour.value > best.value ? hour : best),
+    { name: "", value: 0 },
+  );
+  const low = data.stock.find((group) => group.name === "Kritis")?.value ?? 0;
   const summary = [
-    `Pada periode yang dipilih, pendapatan dari ${number(data.transactions)} nota mencapai ${money(data.revenue)}.`,
+    `${live ? "Penjualan bengkel" : "Arsip penjualan"} ${period} mencatat ${number(data.transactions)} nota${live ? " lunas" : ""} dengan total ${number(data.units)} unit barang dan jasa. Pendapatan mencapai ${money(data.revenue)}, dengan rata-rata ${money(data.aov)} per nota.`,
+    `Harga pokok tercatat sebesar ${money(data.cogs)}, sehingga ${data.grossProfit < 0 ? "rugi" : "laba"} kotor mencapai ${money(Math.abs(data.grossProfit))}${data.revenue > 0 ? ` (margin ${number(Number(data.margin.toFixed(2)))}%)` : ""}. Angka tersebut belum memperhitungkan ongkos montir dan biaya operasional.`,
   ];
   if (category && item)
     summary.push(
       `Kategori ${category.name} menyumbang pendapatan terbesar, yaitu ${money(category.value)}, sedangkan ${item.name} mencatat penjualan terbanyak dengan ${number(item.units)} unit.`,
     );
-  if (data.revenue > 0)
+  if (peak.value)
     summary.push(
-      `Margin kotor mencapai ${number(Number(data.margin.toFixed(2)))}% sebelum memperhitungkan ongkos montir dan biaya operasional.`,
+      `Pada rentang pukul ${peak.name} hingga ${peak.name.slice(0, 2)}.59 WIB, tercatat ${number(peak.value)} nota. Rentang ini termasuk jam tersibuk dalam periode tersebut.`,
     );
   if (pair)
     summary.push(
-      `${pair.a.name} dan ${pair.b.name} muncul bersama pada ${number(pair.count)} nota, sehingga pasangan ini dapat dipertimbangkan untuk penawaran paket.`,
+      `${pair.a.name} dan ${pair.b.name} dibeli bersama pada ${number(pair.count)} nota${pair.count > 1 ? ", sehingga keduanya dapat dipertimbangkan untuk penawaran paket" : ""}.`,
+    );
+  if (data.negativeStock)
+    summary.push(
+      `Dalam rekonstruksi stok per ${dateLabel(data.stockAsOf)}, saldo ${number(data.negativeStock)} jenis barang bernilai negatif. Periksa catatan pergerakannya sebelum menggunakan angka arsip untuk merencanakan pembelian.`,
+    );
+  else if (low)
+    summary.push(
+      `Pada ${dateLabel(data.stockAsOf)}, stok ${number(low)} jenis barang berada pada atau di bawah batas minimum. Periksa jumlah fisiknya sebelum memesan kembali.`,
     );
   return summary.join(" ");
 }

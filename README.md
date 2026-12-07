@@ -6,11 +6,13 @@ YONK JAYA menyatukan pencatatan stok dan lokasi sparepart, transaksi barang dan 
 
 Capstone Project **Asah Led 2026 by Dicoding Supported by Goto**, tim **AbanXku**, ID **A26-CS049**.
 
-**Dashboard YONK JAYA (Clear Mode)**
-![Dashboard YONK JAYA](docs/previews/dashboard-1440.png)
+**Dasbor dalam tema terang (Clear)**
 
-**Dashboard YONK JAYA (Tinted Mode)**
-![Dashboard Tinted YONK JAYA](docs/previews/dashboard-tinted-1440.png)
+![Dasbor terang dengan peta rak, prioritas restok, buku kas, dan daftar nota](docs/previews/dashboard-1440.png)
+
+**Dasbor dalam tema gelap (Tinted)**
+
+![Dasbor gelap dengan ringkasan penjualan dan akses langsung ke pekerjaan bengkel](docs/previews/dashboard-tinted-1440.png)
 
 [Pratinjau antarmuka](docs/previews/) · [Dokumentasi](#dokumentasi) · [Serah terima ke repositori tim](docs/GITHUB.md#serah-terima-ke-repositori-tim)
 
@@ -18,7 +20,7 @@ Capstone Project **Asah Led 2026 by Dicoding Supported by Goto**, tim **AbanXku*
 
 | Modul         | Fitur                                                                                               |
 | ------------- | --------------------------------------------------------------------------------------------------- |
-| Dasbor        | Ringkasan operasional, tren penjualan, daftar nota, dan notifikasi stok                             |
+| Dasbor        | Ringkasan penjualan, peta rak, prioritas restok, buku kas, dan pencarian nota                        |
 | Stok & Lokasi | Katalog barang, pencarian rak, penerimaan barang, pergerakan stok, dan pengarsipan                  |
 | Kasir & Nota  | Transaksi barang dan jasa, draf, penyelesaian servis, pelunasan, kembalian, serta cetak nota        |
 | Montir        | Pembagian pekerjaan, pembayaran ongkos harian, mingguan, atau bulanan, bonus, dan riwayat pembayaran |

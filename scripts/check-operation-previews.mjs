@@ -92,6 +92,18 @@ try {
         page.locator(".cart").boundingBox(),
       ]);
       assert.ok(boxes[0].x + boxes[0].width <= boxes[1].x);
+      for (const width of [834, 1440]) {
+        await page.setViewportSize({ width, height: 900 });
+        const heights = await page
+          .locator(".pos-layout > :is(.catalog, .cart)")
+          .evaluateAll((panels) =>
+            panels.map((panel) => panel.getBoundingClientRect().height),
+          );
+        assert.ok(
+          Math.abs(heights[0] - heights[1]) <= 1,
+          JSON.stringify(heights),
+        );
+      }
       await expect(catalog).toHaveJSProperty("scrollTop", 0);
     }
     await page

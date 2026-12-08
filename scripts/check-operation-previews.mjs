@@ -34,6 +34,10 @@ try {
     await page.route(chunks, (route) => route.abort());
     await page.goto(base + "/login");
     await expect(page.locator(".startup-splash")).toBeVisible();
+    await expect(
+      page.locator(".startup-splash .glass, .startup-splash .splash-card"),
+    ).toHaveCount(0);
+    await expect(page.locator(".splash-title")).toHaveText("Yonk Jaya");
     await page
       .locator(".startup-splash img")
       .evaluate((image) => image.decode());

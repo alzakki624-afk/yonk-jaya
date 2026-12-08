@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import {
   ResponsiveContainer,
   BarChart,
@@ -33,7 +34,7 @@ import type { Analytics } from "@/backend/analytics";
 import { api } from "@/lib/client";
 import { money, compact, number, dateLabel, chartOpacity } from "@/lib/format";
 import { useWorkshop } from "./workshop";
-import { Kpi, Badge, Button, Field, FormError, Empty } from "./ui";
+import { DateInput, Kpi, Badge, Button, Field, FormError, Empty } from "./ui";
 function magnitudeCells<T extends { name: string }>(
   rows: T[],
   measure: (row: T) => number,
@@ -96,26 +97,45 @@ const lineDomain = ([minimum, maximum]: readonly [number, number]): [
   ];
 };
 function salesInsight(data: Analytics) {
+  const period =
+    data.from === data.to
+      ? `pada ${dateLabel(data.from)}`
+      : `selama periode ${dateLabel(data.from)} hingga ${dateLabel(data.to)}`;
+  const live = data.source === "live";
   if (!data.transactions)
-    return "Belum ada transaksi yang sesuai dengan filter ini. Pilih periode lain untuk melihat kategori penyumbang pendapatan dan barang atau jasa yang paling banyak terjual.";
+    return `Belum ada transaksi yang sesuai dengan filter ${period}. Pilih rentang tanggal atau kategori lain untuk melihat pendapatan, laba kotor, dan pola pembelian.`;
 
   const category = data.categoryRevenue[0];
   const item = data.topItems[0];
   const pair = data.topPairs[0];
+  const peak = data.hours.reduce(
+    (best, hour) => (hour.value > best.value ? hour : best),
+    { name: "", value: 0 },
+  );
+  const low = data.stock.find((group) => group.name === "Kritis")?.value ?? 0;
   const summary = [
-    `Pada periode yang dipilih, pendapatan dari ${number(data.transactions)} nota mencapai ${money(data.revenue)}.`,
+    `${live ? "Penjualan bengkel" : "Arsip penjualan"} ${period} mencatat ${number(data.transactions)} nota${live ? " lunas" : ""} dengan total ${number(data.units)} unit barang dan jasa. Pendapatan mencapai ${money(data.revenue)}, dengan rata-rata ${money(data.aov)} per nota.`,
+    `Harga pokok tercatat sebesar ${money(data.cogs)}, sehingga ${data.grossProfit < 0 ? "rugi" : "laba"} kotor mencapai ${money(Math.abs(data.grossProfit))}${data.revenue > 0 ? ` (margin ${number(Number(data.margin.toFixed(2)))}%)` : ""}. Angka tersebut belum memperhitungkan ongkos montir dan biaya operasional.`,
   ];
   if (category && item)
     summary.push(
       `Kategori ${category.name} menyumbang pendapatan terbesar, yaitu ${money(category.value)}, sedangkan ${item.name} mencatat penjualan terbanyak dengan ${number(item.units)} unit.`,
     );
-  if (data.revenue > 0)
+  if (peak.value)
     summary.push(
-      `Margin kotor mencapai ${number(Number(data.margin.toFixed(2)))}% sebelum memperhitungkan ongkos montir dan biaya operasional.`,
+      `Pada rentang pukul ${peak.name} hingga ${peak.name.slice(0, 2)}.59 WIB, tercatat ${number(peak.value)} nota. Rentang ini termasuk jam tersibuk dalam periode tersebut.`,
     );
   if (pair)
     summary.push(
-      `${pair.a.name} dan ${pair.b.name} muncul bersama pada ${number(pair.count)} nota, sehingga pasangan ini dapat dipertimbangkan untuk penawaran paket.`,
+      `${pair.a.name} dan ${pair.b.name} dibeli bersama pada ${number(pair.count)} nota${pair.count > 1 ? ", sehingga keduanya dapat dipertimbangkan untuk penawaran paket" : ""}.`,
+    );
+  if (data.negativeStock)
+    summary.push(
+      `Dalam rekonstruksi stok per ${dateLabel(data.stockAsOf)}, saldo ${number(data.negativeStock)} jenis barang bernilai negatif. Periksa catatan pergerakannya sebelum menggunakan angka arsip untuk merencanakan pembelian.`,
+    );
+  else if (low)
+    summary.push(
+      `Pada ${dateLabel(data.stockAsOf)}, stok ${number(low)} jenis barang berada pada atau di bawah batas minimum. Periksa jumlah fisiknya sebelum memesan kembali.`,
     );
   return summary.join(" ");
 }
@@ -132,7 +152,12 @@ export function Analysis() {
     () => true,
   );
   const { data, open, revision, syncStatus } = useWorkshop();
-  const [tab, setTab] = useState("performance");
+  const startTab = useSearchParams().get("tab");
+  const [tab, setTab] = useState(
+    startTab === "restock" || startTab === "bundling"
+      ? startTab
+      : "performance",
+  );
   const [source, setSource] = useState("live");
   const [from, setFrom] = useState(data.today.slice(0, 7) + "-01");
   const [to, setTo] = useState(data.today);
@@ -140,7 +165,7 @@ export function Analysis() {
   const [status, setStatus] = useState("all");
   const [analytics, setAnalytics] = useState<Analytics | null>(null);
   const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState(true);
   const [version, setVersion] = useState(0);
   const liveRevision = source === "live" ? revision : 0;
   const [updatedAt, setUpdatedAt] = useState("");
@@ -232,16 +257,14 @@ export function Analysis() {
               </select>
             </Field>
             <Field label="Dari tanggal">
-              <input
-                type="date"
+              <DateInput
                 value={from}
                 max={to}
                 onChange={(e) => setFrom(e.target.value)}
               />
             </Field>
             <Field label="Sampai tanggal">
-              <input
-                type="date"
+              <DateInput
                 value={to}
                 min={from}
                 onChange={(e) => setTo(e.target.value)}
@@ -276,13 +299,14 @@ export function Analysis() {
             <button
               className="icon-button"
               aria-label="Muat ulang analisis"
+              disabled={Boolean(filterError)}
               onClick={() => setVersion((v) => v + 1)}
             >
               <RefreshCw size={16} className={busy ? "spin" : ""} />
             </button>
           </div>
           <FormError error={error || filterError} />
-          {busy && (
+          {busy && !filterError && (
             <p role="status" className="small muted mb-4">
               Menghitung analisis sesuai filter…
             </p>
@@ -760,7 +784,9 @@ export function Analysis() {
                         <Sparkles size={17} className="text-accent" />
                         Key Insight
                       </h3>
-                      <p className="insight-summary">{salesInsight(analytics)}</p>
+                      <p className="insight-summary">
+                        {salesInsight(analytics)}
+                      </p>
                       <Button
                         className="mt-6 full"
                         onClick={() => open({ kind: "assistant" })}
@@ -874,9 +900,8 @@ export function Analysis() {
                     pada grafik yang sama. Angka tepat tersedia di tabel data.
                   </li>
                   <li>
-                    Stok menunjukkan posisi terkini. Filter kategori
-                    berlaku pada stok, sedangkan filter tanggal
-                    berlaku pada transaksi.
+                    Stok menunjukkan posisi terkini. Filter kategori berlaku
+                    pada stok, sedangkan filter tanggal berlaku pada transaksi.
                   </li>
                   <li>
                     Bundling memakai kemunculan bersama per nota. Satu item
@@ -887,6 +912,7 @@ export function Analysis() {
             </div>
           ) : (
             !busy &&
+            !filterError &&
             !error && (
               <Empty
                 title="Analisis belum tersedia"

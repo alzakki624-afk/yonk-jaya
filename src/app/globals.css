@@ -2236,6 +2236,13 @@ label {
   gap: 20px;
   margin: 28px 0;
 }
+.guide-grid.role-guide {
+  display: flex;
+  flex-wrap: wrap;
+}
+.role-guide .guide-card {
+  flex: 1 1 16rem;
+}
 .guide-card {
   padding: 25px;
 }
@@ -4033,6 +4040,15 @@ label {
   display: block;
   margin: 4px 0 8px;
   color: var(--muted);
+}
+.cashier-method-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.cashier-method-actions select {
+  flex: 1 1 9rem;
 }
 .finance-method-actions {
   display: grid;

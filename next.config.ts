@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 import { streamlitOrigin } from "./src/lib/streamlit";
 const nextConfig: NextConfig = {
   output: "standalone",
+  serverExternalPackages: ["exceljs"],
   outputFileTracingIncludes: {
     "/*": [
       "node_modules/@img/sharp-*/lib/**/*",

@@ -163,7 +163,8 @@ export function Workshop({
     (message: string, error = false) => setToast({ message, error }),
     [],
   );
-  const inbox = useInbox(user.id, revision, notify);
+  const [inboxUpdates, setInboxUpdates] = useState(0);
+  const inbox = useInbox(user.id, revision + inboxUpdates, notify);
   const refresh = useCallback(async () => {
     setRefreshing(true);
     try {
@@ -200,11 +201,13 @@ export function Workshop({
     };
     const queue = () => {
       clearTimeout(timer);
-      timer = setTimeout(() => void reload(), 180);
+      timer = setTimeout(() => {
+        if (document.hidden) setInboxUpdates((v) => v + 1);
+        else void reload();
+      }, 180);
     };
     const connect = () => {
       source?.close();
-      if (document.hidden) return;
       source = new EventSource("/api/events");
       source.addEventListener("ready", () => {
         setSyncStatus("Pembaruan langsung aktif");
@@ -223,7 +226,7 @@ export function Workshop({
       if (!document.hidden) queue();
     };
     connect();
-    const fallback = setInterval(() => void reload(), 30000);
+    const fallback = setInterval(queue, 30000);
     document.addEventListener("visibilitychange", visibility);
     window.addEventListener("online", visibility);
     return () => {
@@ -251,11 +254,18 @@ export function Workshop({
     }
   };
   const allowedNav = navigation.filter(
-    (n) => user.role !== "MECHANIC" || ["stok", "montir"].includes(n.id),
+    (n) =>
+      user.role !== "MECHANIC" ||
+      ["dashboard", "stok", "montir"].includes(n.id),
   );
   const [title, subtitle] =
     module === "dashboard"
-      ? [data.settings.heroTitle, data.settings.heroSubtitle]
+      ? user.role === "MECHANIC"
+        ? [
+            "Ruang kerja montir",
+            "Lihat tugas servis, lokasi barang, dan ongkos Anda.",
+          ]
+        : [data.settings.heroTitle, data.settings.heroSubtitle]
       : creatingInvoice
         ? [
             "Buat nota",
@@ -263,7 +273,11 @@ export function Workshop({
           ]
         : headings[module];
   let action: ReactNode = null;
-  if (["dashboard", "kasir"].includes(module) && !creatingInvoice)
+  if (
+    user.role !== "MECHANIC" &&
+    ["dashboard", "kasir"].includes(module) &&
+    !creatingInvoice
+  )
     action = (
       <Link href="/kasir?buat=1" className="button primary">
         <Plus size={16} />
@@ -330,10 +344,7 @@ export function Workshop({
     >
       <div className="app-container">
         <header className="topbar">
-          <Link
-            href={user.role === "MECHANIC" ? "/stok" : "/dashboard"}
-            className="brand"
-          >
+          <Link href="/dashboard" className="brand">
             <img
               className="brand-mark"
               src={
@@ -543,6 +554,8 @@ export function Workshop({
           ) : (
             <NotificationInbox
               data={inbox.data}
+              sound={inbox.sound}
+              onSound={inbox.changeSound}
               error={inbox.error}
               onClose={() => setModal(null)}
               onRead={async (id) => {

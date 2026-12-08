@@ -481,7 +481,7 @@ async function handle(req: NextRequest, context: Context) {
       if (method === "POST" && path[2] === "complete")
         return json(await service.completeSale(path[1], user.id));
       if (method === "POST" && path.length === 1)
-        return json(await service.createSale(body, user.id), 201);
+        return json(await service.createSale(body, user.id, true), 201);
       if (method === "POST" && path[2] === "pay")
         return json(await service.paySale(path[1], body, user.id));
       if (method === "DELETE" && path.length === 2) {

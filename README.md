@@ -34,6 +34,8 @@ Aplikasi desktop untuk Windows, macOS, dan Linux mengakses server bengkel melalu
 
 Melalui Pengaturan, pemilik mengelola identitas bengkel, konten dasbor, nota, akses tim, dan URL Streamlit. Lonceng menampilkan pemberitahuan sesuai peran, termasuk stok yang menipis atau habis. Ikon percakapan membuka **Asisten bengkel** untuk pertanyaan tentang restok atau pekerjaan.
 
+Saat membuat nota servis, kasir memilih montir berdasarkan antrean dan status ketersediaannya. **Kirim pekerjaan ke montir** menyimpan draf dan mengirim pemberitahuan ke pemilik serta akun montir yang ditugaskan. Dari antrean, montir atau pemilik dapat memulai, menunda, menandai pekerjaan hampir selesai, dan menyelesaikannya. Setelah seluruh jasa selesai, kasir dapat menerima pembayaran pada nota yang sama. Stok, buku kas, dan penjualan diperbarui saat pembayaran tersimpan. Bunyi tugas mengikuti pengaturan pemberitahuan dan izin audio peramban.
+
 Di **Pengaturan > Akses tim bengkel**, pemilik dapat membuat, mencari, mengubah, dan menghapus akun kasir atau montir. Kasir memakai akun pribadi untuk bertransaksi. Untuk mencatat pekerjaan serta ongkos, montir cukup memiliki profil di modul Montir. Pemilik dapat menghubungkan profil itu ke akun agar montir bisa melihat dan memperbarui pekerjaannya sendiri. Akun atau profil yang sudah memiliki riwayat operasional dapat dinonaktifkan.
 
 Pada perangkat pribadi, pilihan **Tetap masuk 30 hari** memungkinkan pengguna membuka kembali aplikasi selama sesinya masih berlaku. Pada perangkat bersama, biarkan pilihan itu kosong dan keluar setelah selesai. Perubahan akses atau kata sandi mencabut sesi aktif pengguna.

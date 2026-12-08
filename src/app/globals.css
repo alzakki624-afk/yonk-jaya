@@ -1160,7 +1160,19 @@ label {
 .modal-heading .icon-button {
   background: transparent;
 }
+.service-queue {
+  margin-block: clamp(18px, 3vw, 32px);
+  scroll-margin-block-start: 5rem;
+}
+.service-line-detail {
+  display: block;
+  padding-block-start: 4px;
+}
+.service-line-detail a {
+  text-decoration: underline;
+}
 .modal-footer {
+  flex-wrap: wrap;
   display: flex;
   justify-content: flex-end;
   gap: 10px;
@@ -1761,11 +1773,12 @@ label {
   font-weight: 650;
 }
 .dashboard-tools {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: 12px;
 }
 .dashboard-tool {
+  flex: 1 1 min(100%, 18rem);
   padding: clamp(14px, 2vw, 22px);
   display: flex;
   flex-direction: column;

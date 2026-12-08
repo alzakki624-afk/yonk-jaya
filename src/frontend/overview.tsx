@@ -8,6 +8,8 @@ import {
   TrendingUp,
   ReceiptText,
   Wallet,
+  Wrench,
+  UsersRound,
   Search,
   ArrowUpRight,
   Printer,
@@ -262,6 +264,95 @@ export function Overview() {
               Catat transaksi kas
             </Button>
           </article>
+          <article className="glass dashboard-tool">
+            <h3>
+              <Wrench size={18} /> Pekerjaan montir
+            </h3>
+            <dl className="cash-preview">
+              <div>
+                <dt>Montir aktif</dt>
+                <dd>{data.mechanics.filter((m) => m.active).length} orang</dd>
+              </div>
+              <div>
+                <dt>Jasa pada nota lunas hari ini</dt>
+                <dd>
+                  {data.mechanics.reduce(
+                    (n, m) =>
+                      n + m.lines.reduce((qty, line) => qty + line.quantity, 0),
+                    0,
+                  )}{" "}
+                  jasa
+                </dd>
+              </div>
+            </dl>
+            <Link className="button secondary" href="/montir">
+              {user.role === "OWNER"
+                ? "Periksa pekerjaan dan ongkos"
+                : "Lihat pekerjaan montir"}
+            </Link>
+          </article>
+          <article className="glass dashboard-tool">
+            <h3>
+              <TrendingUp size={18} /> Analisis penjualan
+            </h3>
+            <dl className="cash-preview">
+              <div>
+                <dt>Pendapatan tujuh hari</dt>
+                <dd>
+                  {money(
+                    data.dailySales.reduce((sum, day) => sum + day.revenue, 0),
+                  )}
+                </dd>
+              </div>
+              <div>
+                <dt>Nota lunas tujuh hari</dt>
+                <dd>
+                  {data.dailySales.reduce((sum, day) => sum + day.count, 0)}
+                </dd>
+              </div>
+            </dl>
+            <Link className="cash-close-link" href="/analisis?tab=bundling">
+              Lihat pasangan barang <ArrowUpRight size={14} />
+            </Link>
+            <Link className="button secondary" href="/analisis">
+              Buka analisis penjualan
+            </Link>
+          </article>
+          <article className="glass dashboard-tool">
+            <h3>
+              <ReceiptText size={18} /> Meja kasir
+            </h3>
+            <p>Nota terakhir</p>
+            {data.sales[0] ? (
+              <Link
+                className="cash-close-link"
+                href={"/kasir?nota=" + data.sales[0].id}
+              >
+                {data.sales[0].number} <span>{money(data.sales[0].total)}</span>
+                <ArrowUpRight size={14} />
+              </Link>
+            ) : (
+              <p>Belum ada transaksi.</p>
+            )}
+            <Link className="button secondary" href="/kasir?buat=1">
+              Mulai transaksi
+            </Link>
+          </article>
+          {user.role === "OWNER" && (
+            <article className="glass dashboard-tool">
+              <h3>
+                <UsersRound size={18} /> Tim dan akses
+              </h3>
+              <p>
+                {data.mechanics.length} profil montir tercatat. Kelola akun
+                kasir, hubungkan profil kerja montir, atau tinjau pendaftar
+                baru.
+              </p>
+              <Link className="button secondary" href="/pengaturan#tim">
+                Kelola anggota tim
+              </Link>
+            </article>
+          )}
         </div>
       </section>
       <InvoiceList dashboard />

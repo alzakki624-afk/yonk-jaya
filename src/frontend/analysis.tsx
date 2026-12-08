@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import {
   ResponsiveContainer,
   BarChart,
@@ -151,7 +152,12 @@ export function Analysis() {
     () => true,
   );
   const { data, open, revision, syncStatus } = useWorkshop();
-  const [tab, setTab] = useState("performance");
+  const startTab = useSearchParams().get("tab");
+  const [tab, setTab] = useState(
+    startTab === "restock" || startTab === "bundling"
+      ? startTab
+      : "performance",
+  );
   const [source, setSource] = useState("live");
   const [from, setFrom] = useState(data.today.slice(0, 7) + "-01");
   const [to, setTo] = useState(data.today);
@@ -159,7 +165,7 @@ export function Analysis() {
   const [status, setStatus] = useState("all");
   const [analytics, setAnalytics] = useState<Analytics | null>(null);
   const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState(true);
   const [version, setVersion] = useState(0);
   const liveRevision = source === "live" ? revision : 0;
   const [updatedAt, setUpdatedAt] = useState("");
@@ -293,13 +299,14 @@ export function Analysis() {
             <button
               className="icon-button"
               aria-label="Muat ulang analisis"
+              disabled={Boolean(filterError)}
               onClick={() => setVersion((v) => v + 1)}
             >
               <RefreshCw size={16} className={busy ? "spin" : ""} />
             </button>
           </div>
           <FormError error={error || filterError} />
-          {busy && (
+          {busy && !filterError && (
             <p role="status" className="small muted mb-4">
               Menghitung analisis sesuai filter…
             </p>
@@ -905,6 +912,7 @@ export function Analysis() {
             </div>
           ) : (
             !busy &&
+            !filterError &&
             !error && (
               <Empty
                 title="Analisis belum tersedia"

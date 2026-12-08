@@ -436,6 +436,17 @@ export function BusinessModals({ request }: { request: ModalRequest }) {
   return null;
 }
 function ProductForm({ product }: { product?: Product }) {
+  const { data } = useWorkshop();
+  const categories = [
+    ...new Set(
+      data.products
+        .map((item) => item.category)
+        .concat(product?.category ?? [])
+        .filter(Boolean),
+    ),
+  ].sort((a, b) => a.localeCompare(b, "id"));
+  const [category, setCategory] = useState(product?.category ?? "");
+  const [custom, setCustom] = useState(!categories.length);
   const [buy, setBuy] = useState(product?.buyPrice ?? 0);
   const [sell, setSell] = useState(product?.sellPrice ?? 0);
   return (
@@ -472,32 +483,39 @@ function ProductForm({ product }: { product?: Product }) {
             />
           </Field>
           <Field label="Kategori">
-            <input
-              name="category"
+            <select
               required
-              maxLength={60}
-              defaultValue={product?.category}
-              placeholder="Contoh: Oli"
-              list="category-list"
-            />
-            <datalist id="category-list">
-              {[
-                "Oli",
-                "Mesin",
-                "Cvt",
-                "Kelistrikan",
-                "Ban",
-                "Rem",
-                "Aki",
-                "Spare Part Umum",
-                "Seal & Paking",
-                "Suspensi",
-                "Filter",
-              ].map((c) => (
-                <option key={c}>{c}</option>
+              value={custom ? "__new" : category}
+              name={custom ? undefined : "category"}
+              onChange={(event) => {
+                setCustom(
+                  event.target.selectedIndex ===
+                    event.target.options.length - 1,
+                );
+                setCategory(event.target.value);
+              }}
+            >
+              <option value="" disabled>
+                Pilih kategori
+              </option>
+              {categories.map((name) => (
+                <option key={name} value={name}>
+                  {name}
+                </option>
               ))}
-            </datalist>
+              <option value="__new">Tambah kategori baru...</option>
+            </select>
           </Field>
+          {custom && (
+            <Field label="Nama kategori baru">
+              <input
+                required
+                name="category"
+                maxLength={60}
+                placeholder="Nama kategori"
+              />
+            </Field>
+          )}
           <Field label="Satuan">
             <select name="unit" defaultValue={product?.unit ?? "pcs"}>
               {["pcs", "botol", "set", "liter", "pasang"].map((x) => (
@@ -829,6 +847,24 @@ function BoxesIcon() {
 }
 function MechanicForm({ mechanic }: { mechanic?: Mechanic }) {
   const [cycle, setCycle] = useState<PayCycle>(mechanic?.payCycle ?? "DAILY");
+  const [deleting, setDeleting] = useState(false);
+  if (mechanic && deleting)
+    return (
+      <ActionForm
+        label="Ya, hapus profil"
+        danger
+        action={() => api("mechanics/" + mechanic.id, "DELETE")}
+      >
+        <p>
+          Hapus profil {mechanic.name}? Profil harus bebas dari akun, pekerjaan,
+          dan pembayaran ongkos. Untuk menyimpan riwayatnya, gunakan status
+          Nonaktif.
+        </p>
+        <Button type="button" onClick={() => setDeleting(false)}>
+          Kembali ke profil
+        </Button>
+      </ActionForm>
+    );
   return (
     <ActionForm
       label="Simpan montir"
@@ -898,12 +934,17 @@ function MechanicForm({ mechanic }: { mechanic?: Mechanic }) {
           </Field>
         ))}
         {mechanic && (
-          <Field label="Status profil">
-            <select name="active" defaultValue={String(mechanic.active)}>
-              <option value="true">Aktif</option>
-              <option value="false">Nonaktif</option>
-            </select>
-          </Field>
+          <>
+            <Field label="Status profil">
+              <select name="active" defaultValue={String(mechanic.active)}>
+                <option value="true">Aktif</option>
+                <option value="false">Nonaktif</option>
+              </select>
+            </Field>
+            <Button type="button" onClick={() => setDeleting(true)}>
+              Hapus profil montir
+            </Button>
+          </>
         )}
       </div>
       <div className="info-box mt-5">

@@ -18,21 +18,25 @@ Capstone Project **Asah Led 2026 by Dicoding Supported by Goto**, tim **AbanXku*
 
 ## Fitur utama
 
-| Modul         | Fitur                                                                                               |
-| ------------- | --------------------------------------------------------------------------------------------------- |
+| Modul         | Fitur                                                                                                |
+| ------------- | ---------------------------------------------------------------------------------------------------- |
 | Dasbor        | Ringkasan penjualan, peta rak, prioritas restok, buku kas, dan pencarian nota                        |
-| Stok & Lokasi | Katalog barang, pencarian rak, penerimaan barang, pergerakan stok, dan pengarsipan                  |
-| Kasir & Nota  | Transaksi barang dan jasa, draf, penyelesaian servis, pelunasan, kembalian, serta cetak nota        |
+| Stok & Lokasi | Katalog barang, pencarian rak, penerimaan barang, pergerakan stok, dan pengarsipan                   |
+| Kasir & Nota  | Transaksi barang dan jasa, draf, penyelesaian servis, pelunasan, kembalian, serta cetak nota         |
 | Montir        | Pembagian pekerjaan, pembayaran ongkos harian, mingguan, atau bulanan, bonus, dan riwayat pembayaran |
 | Keuangan      | Buku kas, pemasukan dan pengeluaran, rekap periode, ekspor PDF, XLSX, dan CSV, serta tutup kas       |
-| Analisis      | Enam KPI, delapan visualisasi, filter periode/kategori, rekomendasi stok, dan keterkaitan pembelian |
-| Akun          | Login, persetujuan pendaftar, pemulihan kata sandi, unggah foto profil, dan pembatasan akses        |
+| Analisis      | Enam KPI, delapan visualisasi, filter periode/kategori, rekomendasi stok, dan keterkaitan pembelian  |
+| Akun          | Login, persetujuan pendaftar, pemulihan kata sandi, unggah foto profil, dan pembatasan akses         |
 
 Antarmuka mendukung desktop, tablet, dan ponsel dengan tema **Clear** dan **Tinted**. Pemilik, kasir, dan montir memiliki hak akses yang berbeda. Setiap montir dapat melihat pekerjaan dan ongkos yang terhubung dengan profilnya.
 
 Aplikasi desktop untuk Windows, macOS, dan Linux mengakses server bengkel melalui HTTPS. Transaksi dari semua perangkat tersimpan di basis data PostgreSQL yang sama. [Panduan desktop](docs/DESKTOP.md) · [Unduh aplikasi desktop](https://github.com/alzakki624-afk/yonk-jaya/releases/tag/desktop-v1.0.0)
 
 Melalui Pengaturan, pemilik mengelola identitas bengkel, konten dasbor, nota, akses tim, dan URL Streamlit. Lonceng menampilkan pemberitahuan sesuai peran, termasuk stok yang menipis atau habis. Ikon percakapan membuka **Asisten bengkel** untuk pertanyaan tentang restok atau pekerjaan.
+
+Di **Pengaturan > Akses tim bengkel**, pemilik dapat membuat, mencari, mengubah, dan menghapus akun kasir atau montir. Kasir memakai akun pribadi untuk bertransaksi. Untuk mencatat pekerjaan serta ongkos, montir cukup memiliki profil di modul Montir. Pemilik dapat menghubungkan profil itu ke akun agar montir bisa melihat dan memperbarui pekerjaannya sendiri. Akun atau profil yang sudah memiliki riwayat operasional dapat dinonaktifkan.
+
+Pada perangkat pribadi, pilihan **Tetap masuk 30 hari** memungkinkan pengguna membuka kembali aplikasi selama sesinya masih berlaku. Pada perangkat bersama, biarkan pilihan itu kosong dan keluar setelah selesai. Perubahan akses atau kata sandi mencabut sesi aktif pengguna.
 
 ## Analisis dan data
 

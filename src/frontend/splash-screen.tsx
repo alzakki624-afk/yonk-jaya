@@ -30,9 +30,11 @@ export function SplashScreen() {
             sizes="(max-width: 600px) 70vw, 300px"
             priority
           />
+          <span className="splash-lens" aria-hidden="true" />
+          <span className="splash-droplet" aria-hidden="true" />
         </div>
-        <strong className="splash-title">Stok rapi. Bengkel lancar.</strong>
-        <p>Menyiapkan ruang kerja Anda…</p>
+        <strong className="splash-title">Ruang kerja bengkel Anda.</strong>
+        <p>Membuka YONK JAYA…</p>
         <div className="splash-progress" aria-hidden="true">
           <span />
         </div>

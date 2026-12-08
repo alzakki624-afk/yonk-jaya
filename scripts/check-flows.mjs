@@ -171,7 +171,8 @@ try {
   const dialog = page.getByRole("dialog");
   await dialog.getByLabel("Kode barang").fill("QA-001");
   await dialog.getByLabel("Nama barang").fill("Oli pengujian UI");
-  await dialog.getByLabel("Kategori", { exact: true }).fill("Oli");
+  await dialog.getByLabel("Kategori", { exact: true }).selectOption("__new");
+  await dialog.getByLabel("Nama kategori baru").fill("Perlengkapan uji");
   await dialog.getByLabel("Harga beli / modal (Rp)").fill("20000");
   await dialog.getByLabel("Harga jual (Rp)").fill("30000");
   await dialog.getByLabel("Stok awal", { exact: false }).fill("10");
@@ -181,6 +182,15 @@ try {
     .getByRole("button", { name: "Simpan barang", exact: true })
     .click();
   await expect(dialog).toHaveCount(0);
+  await page
+    .getByRole("button", { name: "Tambah barang", exact: true })
+    .click();
+  await expect(
+    dialog
+      .getByLabel("Kategori", { exact: true })
+      .getByRole("option", { name: "Perlengkapan uji", exact: true }),
+  ).toHaveCount(1);
+  await dialog.getByRole("button", { name: "Batal", exact: true }).click();
   await page.getByLabel("Cari barang", { exact: true }).fill("QA-001");
   await page.locator(".master-row").first().click();
   await page.getByRole("button", { name: "Barang masuk", exact: true }).click();

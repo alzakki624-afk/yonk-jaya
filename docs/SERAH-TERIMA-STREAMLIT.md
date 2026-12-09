@@ -6,7 +6,7 @@ Repositori sistem utama adalah `alzakki624-afk/yonk-jaya`. Repositori dasbor tim
 
 ## 1. Dapatkan paket
 
-1. Masuk ke GitHub menggunakan akun yang memiliki akses ke repositori privat YONK JAYA. Buka rilis **YONK JAYA 1.1.2**, gulir ke **Assets**, lalu klik **dashboard-bengkel-integrasi.zip**. [Halaman rilis GitHub](https://github.com/alzakki624-afk/yonk-jaya/releases/tag/v1.1.2)
+1. Masuk ke GitHub menggunakan akun yang memiliki akses ke repositori YONK JAYA. Pada halaman **Releases**, pilih tag yang sama dengan versi aplikasi dari ketua tim. Buka **Assets**, lalu klik **dashboard-bengkel-integrasi.zip**. Paket ini menggunakan skema pelaporan yang sesuai dengan versi aplikasi tersebut. [Daftar rilis GitHub](https://github.com/alzakki624-afk/yonk-jaya/releases)
 2. Pada komputer pengembang YONK JAYA, salinan paket juga tersedia di `C:\laragon\www\yonk_jaya\artifacts\dashboard-bengkel-integrasi.zip`. Untuk membuat ulang dari kode sumber, jalankan `npm run package` dari akar proyek. Gunakan Python 3 jika diminta oleh skrip pengemasan.
 3. Di Windows, klik kanan ZIP, pilih **Extract All** atau **Ekstrak Semua**, lalu buka folder hasil ekstraksi. File **app.py** harus terlihat. Simpan folder ini terpisah dari repositori DS agar Anda dapat memilih berkas yang akan diterapkan.
 

@@ -102,7 +102,9 @@ Gunakan salinan draf resmi dan pertahankan judul bagian serta tabel. Atur Inter 
 
 ## Alur kerja di bengkel
 
-1. Pemilik mengisi identitas bengkel, rak, barang, harga, serta kesepakatan ongkos. Ia mengaktifkan kasir dan menghubungkan akun montir dengan satu profil kerja.
+Pada halaman Analisis, pemilik dapat meminta narasi dari layanan AE menggunakan angka agregat untuk periode, kategori, dan status yang sedang dipilih. Ringkasan penjualan dari sistem langsung tersedia sejak halaman dibuka. Ketua tim dan tim AE dapat memeriksa kontrak, konfigurasi, dan langkah uji pada [panduan integrasi model](INTEGRATIONS.md).
+
+1. Pemilik mengisi identitas bengkel, rak, barang, harga, serta kesepakatan ongkos. Pendaftaran mandiri kasir dan montir menunggu persetujuan. Di **Pengaturan**, buka **Akses tim bengkel**, cari nama anggota, lalu pilih **Kelola akun**. Periksa peran, pilih profil kerja untuk montir, lalu tekan **Setujui akun**. Tombol **Batal** menutup formulir dan membuang perubahan. Pemilik juga dapat membuat akun aktif melalui **Tambah akun tim**.
 2. Kasir mencari harga atau lokasi barang di peta rak. Untuk pelanggan servis, ia membuat nota, memilih jasa dan montir, kemudian mengirim penugasan. Montir melihatnya pada dasbor atau halaman pekerjaan.
 3. Montir memulai, menunda, menandai hampir selesai, atau menyelesaikan tugas. Pemilik dapat memantau. Kasir melihat perubahan status untuk memberi kabar kepada pelanggan. Kumpulan tugas pada satu nota harus selesai sebelum pembayaran servis.
 4. Kasir menerima pembayaran dan mencetak nota. Sistem memeriksa stok, membukukan penerimaan, lalu menampilkan penjualan pada Analisis. Draf masih dapat diperiksa tanpa mengakui penjualan.

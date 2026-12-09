@@ -30,6 +30,7 @@ import {
   Wallet,
   Boxes,
 } from "lucide-react";
+import type { KeyInsight } from "@/backend/key-insights";
 import type { Analytics } from "@/backend/analytics";
 import { api } from "@/lib/client";
 import { money, compact, number, dateLabel, chartOpacity } from "@/lib/format";
@@ -784,11 +785,29 @@ export function Analysis() {
                         <Sparkles size={17} className="text-accent" />
                         Key Insight
                       </h3>
-                      <p className="insight-summary">
-                        {salesInsight(analytics)}
-                      </p>
+                      <InsightSummary
+                        key={JSON.stringify([
+                          source,
+                          from,
+                          to,
+                          category,
+                          status,
+                          version,
+                          liveRevision,
+                        ])}
+                        analytics={analytics}
+                        query={
+                          new URLSearchParams({
+                            source,
+                            from,
+                            to,
+                            category,
+                            status,
+                          })
+                        }
+                      />
                       <Button
-                        className="mt-6 full"
+                        className="mt-3 full"
                         onClick={() => open({ kind: "assistant" })}
                       >
                         <Sparkles size={15} />
@@ -925,6 +944,61 @@ export function Analysis() {
     </>
   );
 }
+function InsightSummary({
+  analytics,
+  query,
+}: {
+  analytics: Analytics;
+  query: URLSearchParams;
+}) {
+  const [result, setResult] = useState<KeyInsight | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  async function generate() {
+    setBusy(true);
+    setError("");
+    try {
+      setResult(await api<KeyInsight>(`analytics/insight?${query}`, "POST"));
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <>
+      <p className="insight-summary" aria-live="polite">
+        {result
+          ? result.paragraf
+              .replace(/Rp\s+(?=\d)/g, "Rp")
+              .split(/\*\*(.+?)\*\*/g)
+              .map((part, index) =>
+                index % 2 ? <strong key={index}>{part}</strong> : part,
+              )
+          : salesInsight(analytics)}
+      </p>
+      {result && (
+        <small className="muted">
+          {result.sumber_teks === "gemini"
+            ? "Ringkasan AI"
+            : "Ringkasan otomatis"}
+          {result.peringatan ? " · " + result.peringatan : ""}
+        </small>
+      )}
+      <FormError error={error} />
+      <Button
+        className="mt-6 full"
+        disabled={!analytics.transactions}
+        busy={busy}
+        onClick={generate}
+      >
+        <Sparkles size={15} />
+        {busy ? "Menyusun ringkasan…" : "Buat ringkasan dengan AI"}
+      </Button>
+    </>
+  );
+}
+
 function ChartCard({
   title,
   subtitle,

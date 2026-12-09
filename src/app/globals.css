@@ -2155,6 +2155,12 @@ label {
   font-size: 0.875rem;
   line-height: 1.8;
   color: var(--text);
+  text-align: justify;
+  text-align-last: start;
+  overflow-wrap: anywhere;
+}
+.insight-summary strong {
+  font-weight: 750;
 }
 .data-note {
   margin: 18px 0;

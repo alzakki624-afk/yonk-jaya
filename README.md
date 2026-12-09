@@ -117,6 +117,8 @@ docs/              Dokumentasi teknis dan galeri antarmuka
 
 ## Dokumentasi
 
+- [Penjelasan sistem, bahan Project Brief, dan serah terima untuk ketua tim](docs/SERAH-TERIMA-PROYEK.md)
+- [Unduh bahan Project Brief dan serah terima dalam format Word](docs/Bahan-Project-Brief-A26-CS049.docx)
 - [Instalasi dan konfigurasi](docs/SETUP.md)
 - [Alur kontribusi dan Pull Request](docs/GITHUB.md)
 - [Data dan definisi metrik](docs/DATA.md)

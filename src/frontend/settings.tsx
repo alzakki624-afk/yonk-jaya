@@ -112,17 +112,15 @@ export function Settings() {
     <>
       <FormError error={error} />
       {user.role === "OWNER" && <SystemSettings />}
-      <div
-        className={`settings-grid${user.role !== "OWNER" ? " profile-only" : ""}`}
-      >
-        <section className="glass settings-card">
+      <div className="settings-grid">
+        <section className="glass settings-card profile-settings">
           <h2 className="row">
             <UserRound size={19} />
             Profil & keamanan
           </h2>
           <PhotoEditor scope="profile" version={user.photoVersion} />
           <form
-            className="stack"
+            className="profile-fields"
             onSubmit={async (e) => {
               e.preventDefault();
               const form = new FormData(e.currentTarget);

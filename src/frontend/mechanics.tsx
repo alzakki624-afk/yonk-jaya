@@ -269,7 +269,7 @@ export function Mechanics() {
     </>
   );
 }
-function ServiceWork({ mechanic }: { mechanic: Mechanic }) {
+export function ServiceWork({ mechanic }: { mechanic: Mechanic }) {
   const { revision, refresh, user } = useWorkshop();
   const [page, setPage] = useState(1);
   const [pending, setPending] = useState(false);
@@ -300,7 +300,11 @@ function ServiceWork({ mechanic }: { mechanic: Mechanic }) {
       <FormError error={error || result.error || ""} />
       {result.loading && <p role="status">Memuat pekerjaan servis…</p>}
       {result.data && !result.data.rows.length && (
-        <p>Belum ada pekerjaan pada halaman ini.</p>
+        <p>
+          {page === 1
+            ? "Antrean kosong. Tugas baru dari kasir akan muncul di sini."
+            : "Belum ada pekerjaan pada halaman ini."}
+        </p>
       )}
       {result.data?.rows.map((job) => (
         <div className="row space-between flex-wrap gap-2" key={job.id}>

@@ -31,6 +31,7 @@ import {
   FormError,
 } from "./ui";
 import { NotchedPanel } from "./notched-panel";
+import { ServiceWork } from "./mechanics";
 import {
   money,
   compact,
@@ -456,6 +457,7 @@ export function Overview() {
           )}
         </div>
       </section>
+      {personal && mine && <ServiceWork mechanic={mine} />}
       {!personal && <InvoiceList dashboard />}
     </>
   );

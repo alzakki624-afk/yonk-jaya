@@ -214,6 +214,29 @@ try {
           await expect(rolePage.locator(".master-row").first()).toBeVisible();
         if (path === "montir")
           await expect(rolePage.locator("#pekerjaan")).toBeVisible();
+        if (path === "dashboard" && role === "MECHANIC") {
+          const queue = rolePage.locator("#pekerjaan");
+          await expect(queue).toBeVisible();
+          await expect(queue.getByText("Memuat pekerjaan servis…")).toHaveCount(
+            0,
+          );
+          await expect(
+            queue
+              .locator(".row")
+              .first()
+              .or(queue.getByText(/^Antrean kosong/))
+              .first(),
+          ).toBeVisible();
+        }
+        if (path === "pengaturan") {
+          await expect(rolePage.locator("#tim, .system-settings")).toHaveCount(
+            0,
+          );
+          const profile = rolePage.locator(".profile-settings");
+          const grid = await rolePage.locator(".settings-grid").boundingBox();
+          const card = await profile.boundingBox();
+          assert.ok(grid && card && Math.abs(grid.width - card.width) <= 1);
+        }
         assert.equal(
           await rolePage.evaluate(
             () => document.documentElement.scrollWidth > innerWidth,
@@ -221,10 +244,10 @@ try {
           false,
           workspace + "/" + path + " " + width,
         );
-        if (path === "dashboard" && width !== 834) {
+        if ((path === "dashboard" || path === "pengaturan") && width !== 834) {
           await rolePage.evaluate(() => document.fonts.ready);
           await rolePage.screenshot({
-            path: `docs/previews/dasbor-${workspace}-${width}.png`,
+            path: `docs/previews/${path === "dashboard" ? "dasbor" : "profil"}-${workspace}-${width}.png`,
             fullPage: true,
             animations: "disabled",
           });

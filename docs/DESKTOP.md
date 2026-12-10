@@ -1,6 +1,6 @@
 # YONK JAYA Desktop
 
-YONK JAYA Desktop menyediakan aplikasi yang dapat dipasang melalui installer. Windows menggunakan `.exe`, macOS Apple Silicon menggunakan `.dmg`, dan Linux x64 menggunakan `.AppImage`.
+YONK JAYA Desktop 1.1.0 terhubung ke aplikasi web bengkel versi 1.1.5 melalui HTTPS. Windows menggunakan `.exe`, macOS Apple Silicon menggunakan `.dmg`, dan Linux x64 menggunakan `.AppImage`.
 
 ## Arsitektur data
 
@@ -18,8 +18,8 @@ Pola ini mempertahankan satu monolith Next.js beserta aturan akses, transaksi da
 
 ## Memasang dan menghubungkan
 
-1. Unduh installer sesuai sistem operasi dari [GitHub Releases](https://github.com/Farhan-Nawwafal/abanxku-capstone-asah-2026/releases/tag/desktop-v1.1.5).
-2. Cocokkan SHA-256 file dengan `SHA256SUMS` dari rilis yang sama. Di PowerShell: `Get-FileHash .\YONK-JAYA-1.1.5-win-x64.exe -Algorithm SHA256`.
+1. Unduh installer sesuai sistem operasi dari [GitHub Releases](https://github.com/Farhan-Nawwafal/abanxku-capstone-asah-2026/releases/tag/desktop-v1.1.0).
+2. Cocokkan SHA-256 file dengan `SHA256SUMS` dari rilis yang sama. Di PowerShell: `Get-FileHash .\YONK-JAYA-1.1.0-win-x64.exe -Algorithm SHA256`.
 3. Jalankan installer lalu buka **YONK JAYA**.
 4. Isi origin HTTPS resmi bengkel, misalnya `https://bengkel.example.com`. Alamat ini disediakan pengelola server; jangan memasukkan alamat database atau kredensial.
 5. Masuk menggunakan akun yang telah diaktifkan admin. Hak akses kasir, montir, dan pemilik tetap diperiksa server.

@@ -61,7 +61,29 @@ def draw(fig, height, right=14, bottom=20):
     st.plotly_chart(fig, theme=None, config={"displaylogo": False, "responsive": True})
 
 
-def horizontal_bars(values, measure, scale, money=False):
+def item_axis_labels(catalog, labels, limit):
+    """Preserve stable categories in the plot and keep their axis labels readable."""
+    items = catalog.reset_index().set_index("label").loc[list(labels)]
+    def shorten(name):
+        return name if len(name) <= limit else name[:limit - 1].rstrip() + "…"
+
+    names = items.name.map(shorten)
+    display = names.copy()
+    for name, group in items.groupby(names):
+        if len(group) < 2:
+            continue
+        categories = group.category.map(shorten)
+        distinct = ~categories.duplicated(keep=False)
+        display.loc[categories.index[distinct]] = name + " · " + categories[distinct]
+        ids = group.loc[~distinct, "item_id"].astype(str)
+        width = 4
+        while ids.str[:width].duplicated().any():
+            width += 1
+        display.loc[ids.index] = name + " · " + ids.str[:width]
+    return display.to_dict()
+
+
+def horizontal_bars(values, measure, scale, money=False, axis_labels=None):
     if values.empty:
         st.caption("Belum ada penjualan yang sesuai dengan pilihan ini.")
         return
@@ -71,6 +93,8 @@ def horizontal_bars(values, measure, scale, money=False):
     fig = px.bar(frame, x="value", y="item", orientation="h", text="label", color="value",
                  color_continuous_scale=scale, labels={"value": measure, "item": ""}, custom_data=["label"])
     fig.update_traces(textposition="outside", cliponaxis=False, hovertemplate="%{y}<br>%{customdata[0]}<extra></extra>")
+    if axis_labels:
+        fig.update_yaxes(tickmode="array", tickvals=frame.item, ticktext=frame.item.map(axis_labels))
     draw(fig, 380, right=105 if money else 55)
 
 
@@ -101,7 +125,7 @@ def sales_panels(result, source, details=None):
         horizontal_bars(categories, "Pendapatan (Rp)", BLUE_SCALE, money=True)
     with second.container(border=True):
         st.subheader("10 barang dan jasa terlaris")
-        horizontal_bars(ranking, "Unit terjual", ORANGE_SCALE)
+        horizontal_bars(ranking, "Unit terjual", ORANGE_SCALE, axis_labels=item_axis_labels(catalog, ranking.index, 21))
 
     first, second = st.columns([.95, 1.15])
     with first.container(border=True):
@@ -163,7 +187,10 @@ def sales_panels(result, source, details=None):
             fig = go.Figure(go.Heatmap(z=grid, x=grid.columns, y=grid.index, text=text, texttemplate="%{text}",
                                        colorscale=BLUE_SCALE, zmin=0, colorbar=dict(title="Nota"),
                                        hoverongaps=False, hovertemplate="%{y} · %{x}<br>%{z} nota<extra></extra>"))
-            fig.update_yaxes(autorange="reversed")
+            axis_labels = item_axis_labels(catalog, grid.columns, 16)
+            ticktext = [axis_labels[label] for label in grid.columns]
+            fig.update_xaxes(tickmode="array", tickvals=grid.columns, ticktext=ticktext)
+            fig.update_yaxes(autorange="reversed", tickmode="array", tickvals=grid.index, ticktext=ticktext)
             draw(fig, 450, bottom=35)
         else:
             st.caption("Pilih periode dengan sedikitnya dua barang atau jasa untuk melihat keterkaitan.")
@@ -199,6 +226,6 @@ def sales_panels(result, source, details=None):
                    "Nilai ini belum memperhitungkan ongkos montir dan biaya operasional. ")
         if not ranking.empty:
             message += (f"Pendapatan terbesar berasal dari kategori <strong>{escape(str(categories.idxmax()))}</strong>, "
-                        f"sedangkan <strong>{escape(str(ranking.index[0]))}</strong> paling banyak terjual. ")
+                        f"sedangkan <strong>{escape(str(catalog.iloc[0]['name']))}</strong> paling banyak terjual. ")
         message += f"Pukul <strong>{peak:02d}.00 sampai {peak:02d}.59 WIB</strong> mencatat {number(hours.max())} nota."
         st.html(f'<p class="workshop-insight">{message}</p>')

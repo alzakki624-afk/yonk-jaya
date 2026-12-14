@@ -35,7 +35,7 @@ def item_catalog(items):
     """Keep one label and unit total per stable item ID, even across renames."""
     catalog = (items.sort_values(["last_day", "name"])
                .drop_duplicates("item_id", keep="last")
-               .set_index("item_id")[["name"]])
+               .set_index("item_id")[["name", "category"]])
     catalog["units"] = items.groupby("item_id")["units"].sum()
     catalog["label"] = catalog["name"]
     twins = catalog["name"].duplicated(keep=False)

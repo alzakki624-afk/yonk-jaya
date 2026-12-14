@@ -60,6 +60,8 @@ import {
 import { Settings, Guide } from "./settings";
 
 const Analysis = dynamic(() => import("./analysis").then((m) => m.Analysis), {
+  // Mount the filters with their handlers so an early source selection is retained.
+  ssr: false,
   loading: () => <p role="status" className="route-loading">Memuat analisis…</p>,
 });
 

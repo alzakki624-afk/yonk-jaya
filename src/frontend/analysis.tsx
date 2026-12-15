@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { PeriodComparison } from "./period-comparison";
+import { reportingRanges } from "@/lib/comparison";
 import { LoadingRows } from "./loading-rows";
 import { useReadPool } from "./workspace-queries";
 import Link from "next/link";
@@ -271,7 +272,7 @@ export function Analysis({ selection, onChange }: {
   return (
     <>
       <p className="small muted mb-4" role="status">
-        {source === "live"
+        {source === "live" || tab === "restock"
           ? syncStatus
           : "Arsip sintetis · referensi tetap 2024–2025"}
         {updatedAt ? ` · Dihitung ${updatedAt} WIB` : ""}
@@ -373,6 +374,27 @@ export function Analysis({ selection, onChange }: {
               <RefreshCw size={16} className={!filterError && busy ? "spin" : ""} />
             </button>
           </div>
+          <div className="analysis-ranges" role="group" aria-label="Periode cepat">
+            {reportingRanges(source === "historical" ? archiveEnd : data.today).map((range, index) => (
+              <button type="button" key={range.label}
+                aria-pressed={from === range.from && to === range.to}
+                onClick={() => onChange({ ...selection, from: range.from, to: range.to })}>
+                {source === "historical" && index >= 2
+                  ? dateLabel(range.from).replace(/^\d+\s+/, "")
+                  : range.label}
+              </button>
+            ))}
+            <button type="button" onClick={() => onChange({
+              ...selection, category: "", status: "all",
+              from: source === "historical" ? archiveStart : data.today.slice(0, 7) + "-01",
+              to: source === "historical" ? archiveEnd : data.today,
+            })}>
+              Atur ulang filter
+            </button>
+          </div>
+          {source === "historical" && (
+            <p className="small muted mb-4">Periode cepat dihitung dari 31 Desember 2025, tanggal terakhir arsip.</p>
+          )}
           <FormError error={filterError || error} />
           {overlap && (source === "live" || outsideArchive) && (
             <div className="archive-suggestion glass">
@@ -1065,10 +1087,12 @@ function InsightSummary({
         )}
       </p>
       {result && (
-        <small className="muted">
+        <small className="muted" role="status">
           {result.sumber_teks === "gemini"
             ? "Ringkasan AI"
             : "Ringkasan otomatis"}
+          {result.saved === true && " · Tersimpan di Asisten bengkel → Riwayat jawaban"}
+          {result.saved === false && " · Belum tersimpan di riwayat"}
           {result.peringatan ? " · " + result.peringatan : ""}
         </small>
       )}

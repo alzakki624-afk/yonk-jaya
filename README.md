@@ -56,7 +56,11 @@ Pada perangkat pribadi, pilihan **Tetap masuk 30 hari** memungkinkan pengguna me
 
 ## Bekerja di bengkel
 
-- **Cari** atau **Ctrl+K** membuka pencarian halaman, barang, rak, dan montir. Pemilik dan kasir juga bisa mencari nomor nota, kendaraan, dan pelanggan. Gunakan panah atas atau bawah dan Enter untuk membuka hasil.
+- **Cari** pada bilah alat atau **Ctrl+K** membuka pencarian halaman, barang, rak, dan montir. Pemilik dan kasir juga bisa mencari nomor nota, kendaraan, dan pelanggan. Gunakan panah atas atau bawah dan Enter untuk membuka hasil.
+- **Peta rak stok** menampilkan lokasi yang tercatat di katalog. Cari nama atau kode barang, saring barang yang menipis atau habis, lalu salin daftar cek untuk menghitung stok fisik.
+- Di **Montir**, saring beban kerja lalu pilih **Buat nota servis**. Periksa nama montir dan ubah jasa sebelum mengirim pekerjaan. Nomor kendaraan yang cocok dengan nota belum lunas pada daftar terbaru memunculkan tautan untuk memeriksanya.
+- Pemilik dapat menelusuri selisih penutupan hingga ke buku kas tunai pada tanggal yang dipilih. Di **Analisis**, pilih periode cepat atau tanggal sendiri. Dasbor Streamlit menyediakan petunjuk sesuai laporan dan opsi mengatur ulang filter.
+- **Pengaturan → Profil & keamanan → Sesi masuk akun saya** menampilkan batas waktu sesi dan jumlah sesi lain. Gunakan kata sandi saat ini untuk mengakhiri sesi lain jika diperlukan.
 - **Tindak lanjut hari ini** menampilkan nota tertunda, arus kas sesuai akses, dan pemeriksaan stok. Estimasi kecukupan menggunakan penjualan lunas hingga 30 hari. Tanpa riwayat penjualan yang memadai, periksa mutasi barang sebelum memutuskan jumlah pesanan.
 - Saat membuat nota, gunakan **F2** untuk mencari barang, **F4** untuk jasa, dan **F8** untuk rincian. Draf sementara berlaku dua jam pada tab dan akun yang sama. Jika koneksi putus, periksa status nota sebelum mengulangi pembayaran.
 - Pemilik dapat membandingkan dua periode berdurasi sama di **Analisis**, menyaring **Jejak aktivitas**, serta menguji koneksi layanan di **Pengaturan**. Waktu sinkronisasi di bagian atas menunjukkan kapan aplikasi terakhir berhasil memuat data bengkel.
@@ -65,7 +69,9 @@ Pada perangkat pribadi, pilihan **Tetap masuk 30 hari** memungkinkan pengguna me
 
 Enam KPI mencakup pendapatan, transaksi unik, unit terjual, estimasi profit kotor, margin, dan rata-rata nilai transaksi. Delapan visualisasi meliputi pendapatan kategori, item terlaris, status stok, arus kas bulanan, transaksi per hari, kesibukan per jam, matriks keterkaitan pembelian, dan **Key Insight**.
 
-Di **Key Insight**, pemilik dapat membaca perkembangan pendapatan, laba atau rugi kotor, dan kondisi stok sesuai periode yang dipilih. Aplikasi menyusun paragraf ini dari data transaksi. Layanan FastAPI tim AE pada rilis ini menyediakan prediksi permintaan, peluang barang laris, rekomendasi pembelian, dan ringkasan stok. Worker dapat menghubunginya di jaringan internal atau melalui host HTTPS yang ditetapkan pengelola. Paket `ae-engineer.zip` memuat layanan dan model yang diuji. [Integrasi AE](docs/INTEGRATIONS.md)
+Di **Key Insight**, pemilik dapat membuat ringkasan AI sesuai filter. Buka **Asisten bengkel → Riwayat jawaban** untuk meninjau hingga 20 hasil dalam tujuh hari terakhir. Riwayat mengikuti akun dan peran aktif. Layanan tim AE juga mendukung prediksi permintaan, peluang barang laris, saran pengadaan, dan panduan bengkel. [Integrasi layanan](docs/INTEGRATIONS.md) · [Pemodelan dan evaluasi tim AE](docs/AI-ENGINEERING.md)
+
+Di Streamlit, buka **Cara menggunakan dasbor dan filter** dan pilih **Coba contoh filter oli** untuk mencoba arsip Januari 2024. Bila hasil kosong, tampilkan semua nota pada periode yang sama atau gunakan **Atur ulang filter** untuk kembali ke pilihan awal.
 
 Data operasional bersumber dari PostgreSQL dan diperbarui melalui Server-Sent Events setelah transaksi tersimpan. Dataset sintetis 2024-2025 tersedia sebagai sumber analisis terpisah untuk demonstrasi. Definisi metrik, aturan perhitungan, dan batas dataset dijelaskan di [dokumentasi data](docs/DATA.md).
 

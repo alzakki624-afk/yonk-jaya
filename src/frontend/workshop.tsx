@@ -51,6 +51,7 @@ import { useWorkshopSync } from "./use-workshop-sync";
 import { initials, dateLabel } from "@/lib/format";
 import { archiveEnd, archiveStart, streamlitOrigin, type AnalysisSelection } from "@/lib/streamlit";
 import { Button, Modal, ModalSequence, Badge } from "./ui";
+import { Assistant, BusinessModals } from "./workshop-modals";
 import { Overview } from "./overview";
 import { Inventory } from "./inventory";
 import { Cashier } from "./cashier";
@@ -64,10 +65,6 @@ import {
 import { Settings, Guide } from "./settings";
 
 const StreamlitModal = dynamic(() => import("./streamlit-modal").then(m => m.StreamlitModal));
-const Assistant = dynamic(() => import("./workshop-modals").then(m => m.Assistant), {
-  loading: () => <LoadingRows label="Memuat asisten" />,
-});
-const BusinessModals = dynamic(() => import("./workshop-modals").then(m => m.BusinessModals));
 const WorkspaceSearch = dynamic(() => import("./workspace-search").then(m => m.WorkspaceSearch), {
   loading: () => <LoadingRows label="Menyiapkan pencarian" />,
 });
@@ -82,6 +79,7 @@ const Analysis = dynamic(() => import("./analysis").then((m) => m.Analysis), {
 
 export type ModalRequest = {
   kind: string;
+  opener?: HTMLElement | null;
   product?: Product;
   sale?: Sale;
   mechanic?: Mechanic;
@@ -175,7 +173,14 @@ export function Workshop({
         : [],
     [data.products, user.role],
   );
-  const [modal, setModal] = useState<ModalRequest | null>(null);
+  const [modal, showModal] = useState<ModalRequest | null>(null);
+  const setModal = useCallback((next: ModalRequest | null) => {
+    // Save focus before the first dynamic import or a transition between dialogs.
+    const element = document.activeElement;
+    const opener = element instanceof HTMLElement && element !== document.body &&
+      !element.closest('[role="dialog"]') ? element : null;
+    showModal((current) => next && { ...next, opener: current?.opener ?? opener });
+  }, []);
   const [theme, setTheme] = useState("clear");
   const [toast, setToast] = useState<{
     message: string;
@@ -205,7 +210,7 @@ export function Workshop({
     };
     window.addEventListener("keydown", keyboard);
     return () => window.removeEventListener("keydown", keyboard);
-  }, []);
+  }, [setModal]);
   useEffect(() => {
     const saved = localStorage.getItem("yonk-theme") ?? "clear";
     document.documentElement.dataset.theme = saved;
@@ -240,7 +245,7 @@ export function Workshop({
     refresh,
     refreshAfterSave,
     notify,
-  }), [operationalData, reviewProducts, revision, syncStatus, user, refresh, refreshAfterSave, notify]);
+  }), [operationalData, reviewProducts, revision, syncStatus, user, refresh, refreshAfterSave, notify, setModal]);
   // Keep the active page mounted and stable when only the toolbar or a dialog changes.
   const content = useMemo(() => {
     switch (module) {
@@ -576,7 +581,7 @@ export function Workshop({
         </Modal>
       )}
       {modal && !["search", "menu", "notifications", "assistant", "profile-menu", "streamlit"].includes(modal.kind) && (
-        <ModalSequence>
+        <ModalSequence opener={modal.opener}>
           <BusinessModals request={modal} />
         </ModalSequence>
       )}

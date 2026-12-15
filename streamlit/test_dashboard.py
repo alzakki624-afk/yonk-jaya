@@ -25,6 +25,68 @@ class DashboardTests(unittest.TestCase):
         components = (json.loads(element.proto.json) for element in app.get("bidi_component"))
         return parse_qs(next(data["view"] for data in components if "view" in data))
 
+    def test_archive_guide_and_filter_reset_restore_parent_and_keep_theme(self):
+        context = SimpleNamespace(is_embedded=True, url="https://example.org/", theme=SimpleNamespace(type="dark"))
+        with patch.object(st, "context", context), patch.object(st, "user", {}), patch.object(st, "connection") as db:
+            app = AppTest.from_file(str(Path(__file__).with_name("app.py")))
+            app.query_params.update({"laporan": "Arsip penjualan", "tema": "dark", "status": "Menunggu",
+                                     "kategori": "Oli", "archive_period": ["2024-01-01", "2024-01-31"]})
+            app.run(timeout=120)
+            self.assertIn("Cara menggunakan dasbor", app.expander[0].label)
+            self.assertIn("21 nota", " ".join(e.value for e in app.markdown))
+            self.assertEqual("21", app.metric[2].value)
+            app.selectbox(key="barang").set_value("texal matic").run(timeout=120)
+            self.assertEqual("2", app.metric[2].value)
+            app.button(key="reset_sales").click().run(timeout=120)
+            for _ in range(2):
+                self.assertFalse(list(app.exception))
+                self.assertEqual("7.770", app.metric[2].value)
+                self.assertEqual({
+                    "laporan": ["Arsip penjualan"], "tema": ["dark"],
+                    "archive_period": ["2024-01-01", "2025-12-31"], "kategori": ["Semua kategori"],
+                    "status": ["Semua status"], "barang": ["Semua barang dan jasa"],
+                }, self.embedded_view(app))
+                app.run(timeout=120)
+            db.assert_not_called()
+
+    def test_inventory_search_status_reset_and_lost_access(self):
+        connection = MagicMock()
+        db = connection.engine.connect.return_value.execution_options.return_value.__enter__.return_value
+        db.scalar.return_value = True
+        stock = pd.DataFrame([
+            ["A1", "Oli", "Pelumas", "Rak [1]", 0, "pcs", 0, "Perlu restok", 3000, 5000, 0],
+            ["A2", "Ban", "Roda", "Rak [1]", 2, "pcs", 2, "Perlu restok", 3000, 5000, 6000],
+            ["A3", "Busi", "Mesin", "Rak 2", 4, "pcs", 2, "Aman", 3000, 5000, 12000],
+        ], columns="sku name category location stock unit minimum status buy_price sell_price stock_value".split())
+        with patch.object(st, "user", Viewer(email=Viewer.email, email_verified=True)), \
+             patch.object(st, "connection", return_value=connection), \
+             patch.object(pd, "read_sql_query", side_effect=lambda *_: stock.copy()):
+            app = AppTest.from_file(str(Path(__file__).with_name("app.py")))
+            app.query_params["laporan"] = "Persediaan saat ini"
+            app.run(timeout=120)
+            self.assertEqual("Rp18.000", app.metric[1].value)
+            self.assertIn("Kondisi stok", " ".join(e.value for e in app.markdown))
+            app.text_input(key="stock_query").set_value("rAK [1]").run(timeout=120)
+            self.assertEqual(["A1", "A2"], app.dataframe[0].value["SKU"].tolist())
+            self.assertNotIn("stock_query", app.query_params)
+            for condition, value, sku in [("Menipis", "Rp6.000", "A2"), ("Habis", "Rp0", "A1")]:
+                app.selectbox(key="stock_condition").set_value(condition).run(timeout=120)
+                self.assertFalse(list(app.exception))
+                self.assertEqual(value, app.metric[1].value)
+                self.assertEqual([sku], app.dataframe[0].value["SKU"].tolist())
+                self.assertEqual([condition], app.dataframe[0].value["Status"].tolist())
+            app.selectbox(key="stock_condition").set_value("Aman").run(timeout=120)
+            self.assertFalse(list(app.dataframe))
+            self.assertIn("Tidak ada barang", app.info[0].value)
+            app.button(key="reset_inventory").click().run(timeout=120)
+            self.assertEqual("Rp18.000", app.metric[1].value)
+            self.assertEqual(3, len(app.dataframe[0].value))
+            db.scalar.return_value = False
+            app.run(timeout=120)
+            self.assertFalse(list(app.dataframe))
+            self.assertFalse(list(app.metric))
+            self.assertFalse(list(app.text_input))
+
     def test_archive_links_preserve_one_day_and_clip_only_overlapping_periods(self):
         context = SimpleNamespace(is_embedded=True, url="https://example.org/", theme=SimpleNamespace(type="light"))
         cases = [

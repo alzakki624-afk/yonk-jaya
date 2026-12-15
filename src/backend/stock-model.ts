@@ -293,13 +293,14 @@ export async function runStockModel(job: {
   }
   const results = await Promise.all(
     catalog.map(async ({ p, fields, restock }) => {
+      const label = `${p.sku} · ${p.name}`;
       const response = await requestModel(
         path,
         path === "/recommend/restock" ? restock : fields,
       );
       if (response.status === 422)
         return {
-          name: p.name,
+          name: label,
           attention: false,
           model: null,
           text: "Data barang ini berada di luar cakupan model. Periksa kategori, harga, stok, dan riwayat penjualannya.",
@@ -323,16 +324,19 @@ export async function runStockModel(job: {
           number(demand.parse(raw).prediksi_permintaan_minggu_depan) +
           " unit.";
       } else {
-        const qty = recommendation.parse(raw).jumlah_rekomendasi_beli;
+        const {
+          jumlah_rekomendasi_beli: qty,
+          prediksi_permintaan_mingguan: weekly,
+        } = recommendation.parse(raw);
         attention = qty > 0;
         text =
-          "Stok " +
-          p.stock +
-          " unit. Model menyarankan pembelian " +
-          number(qty) +
-          " unit.";
+          `Stok ${number(p.stock)} ${p.unit}, minimum ${number(p.minStock)} ${p.unit}. ` +
+          `Perkiraan permintaan ${number(weekly)} unit per pekan. ` +
+          (attention
+            ? `Model menyarankan pembelian ${number(qty)} unit.`
+            : "Model belum menyarankan pembelian tambahan.");
       }
-      return { name: p.name, text, attention, model: identity.model };
+      return { name: label, text, attention, model: identity.model };
     }),
   );
   return {
@@ -343,7 +347,10 @@ export async function runStockModel(job: {
       "Pekan " +
       target +
       "\n" +
-      results.map((r) => r.name + ": " + r.text).join("\n"),
+      results.map((r) => r.name + "\n" + r.text).join("\n\n") +
+      (path === "/recommend/restock" && results.some((r) => r.model)
+        ? "\n\nPerkiraan memakai waktu tunggu 1 pekan dan cakupan stok 4 pekan. Periksa stok fisik sebelum memesan."
+        : ""),
     findings: results
       .filter((r) => r.attention)
       .map((r) => ({

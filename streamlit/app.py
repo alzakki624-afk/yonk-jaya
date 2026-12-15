@@ -14,7 +14,9 @@ from streamlit.errors import StreamlitAPIException, StreamlitSecretNotFoundError
 from dashboard_theme import theme_picker
 from report_access import request_ticket, verified_email
 from report_charts import apply_brand, rupiah, sales_panels
-from report_navigation import login_navigation, public_app_url, report_period, report_query
+from report_navigation import (
+    login_navigation, public_app_url, report_help, report_period, report_query, reset_sales_button,
+)
 
 st.set_page_config(page_title="Kinerja Bengkel Terus Jaya", page_icon=":material/garage:", layout="wide")
 apply_brand()
@@ -133,6 +135,34 @@ def read_report(load):
         return
 
 
+def clear_stock_filters():
+    st.session_state.update(stock_query="", stock_condition="Semua kondisi")
+
+
+def filter_inventory(stock):
+    search, condition = st.columns([2, 1])
+    keyword = search.text_input("Cari barang", key="stock_query", max_chars=100,
+                                placeholder="Kode, nama, kategori, atau lokasi rak").strip().casefold()
+    selected = condition.selectbox("Kondisi stok", ["Semua kondisi", "Habis", "Menipis", "Aman"],
+                                   key="stock_condition")
+    if not keyword and selected == "Semua kondisi":
+        return stock
+
+    st.button("Atur ulang filter", key="reset_inventory", on_click=clear_stock_filters)
+    if keyword:
+        match = pd.Series(False, index=stock.index)
+        for field in ("sku", "name", "category", "location"):
+            match |= stock[field].str.casefold().str.contains(keyword, regex=False, na=False)
+        stock = stock.loc[match]
+    if selected == "Habis":
+        stock = stock.loc[stock.stock.eq(0)]
+    elif selected == "Menipis":
+        stock = stock.loc[stock.stock.gt(0) & stock.stock.le(stock.minimum)]
+    elif selected == "Aman":
+        stock = stock.loc[stock.stock.gt(stock.minimum)]
+    return stock.copy()
+
+
 @st.fragment(run_every="2s")
 def inventory():
     stock = read_report(lambda db: pd.read_sql_query(text("""
@@ -142,13 +172,21 @@ def inventory():
     """), db))
     if stock is None:
         return
+    total = len(stock)
+    if total:
+        stock = filter_inventory(stock)
     totals = st.columns(2)
-    totals[0].metric("Jenis barang aktif", len(stock))
+    totals[0].metric("Jenis barang aktif" if len(stock) == total else "Jenis barang terpilih", len(stock))
     totals[1].metric("Nilai stok (harga beli)", rupiah(sum(map(int, stock.stock_value))))
-    st.caption("Persediaan saat ini diperbarui setiap 2 detik. Barang yang terakhir berubah tampil paling atas.")
+    checked_at = datetime.now(ZoneInfo("Asia/Jakarta")).strftime("%H.%M.%S WIB")
+    st.caption(f"Menampilkan {len(stock)} dari {total} jenis barang. Nilai stok mengikuti filter. "
+               f"Diperbarui pukul {checked_at}. Barang yang terakhir berubah tampil paling atas.")
     if stock.empty:
-        st.info("Belum ada barang aktif dalam persediaan.")
+        st.info("Tidak ada barang yang cocok. Periksa kata kunci atau pilih Semua kondisi."
+                if total else "Belum ada barang aktif dalam persediaan.")
         return
+    stock.loc[stock.stock.eq(0), "status"] = "Habis"
+    stock.loc[stock.stock.gt(0) & stock.stock.le(stock.minimum), "status"] = "Menipis"
     for field in ("buy_price", "sell_price", "stock_value"):
         stock[field] = stock[field].map(rupiah)
     st.dataframe(stock.rename(columns={
@@ -179,6 +217,7 @@ def dashboard(period):
 
     result = read_report(load)
     if result is not None:
+        st.caption(f"{period[0]:%d/%m/%Y} sampai {period[1]:%d/%m/%Y} WIB · Nota lunas · Tanggal pembayaran")
         sales_panels(result, "live")
         st.caption("Diperbarui pukul " + datetime.now(ZoneInfo("Asia/Jakarta")).strftime("%H.%M.%S WIB"))
 
@@ -247,6 +286,7 @@ def archive_report(combined=False):
                            period_key, (ARCHIVE_START, last_day), ARCHIVE_START, last_day)
     if combined:
         if not period:
+            reset_sales_button(period_key, (ARCHIVE_START, last_day))
             return show_navigation()
         params = {"start": max(period[0], ARCHIVE_END + timedelta(days=1)), "end": period[1]}
         fresh = read_report(lambda db: load_fresh(db, params))
@@ -278,6 +318,7 @@ def archive_report(combined=False):
     labels = options.item.where(~repeated, options.item + " (" + options.item_id + ")")
     lookup = dict(zip(labels, options.item_id))
     choice = st.sidebar.selectbox("Barang atau jasa", ["Semua barang dan jasa", *lookup], key="barang", bind="query-params")
+    reset_sales_button(period_key, (ARCHIVE_START, last_day))
     if not period:
         return show_navigation()
     show_navigation({period_key: period, "kategori": category, "status": status_label, "barang": choice})
@@ -312,13 +353,18 @@ def archive_report(combined=False):
     counts_frame = status_counts.value_counts().rename_axis("status").reset_index(name="products")
     expenses = expenses.loc[expenses.date.between(start, end)].rename(columns={"date": "day"})
     source = "combined" if combined else "archive"
-    st.caption(f"Periode {period[0]:%d/%m/%Y} sampai {period[1]:%d/%m/%Y} · {category} · {choice}")
+    st.caption(f"Periode {period[0]:%d/%m/%Y} sampai {period[1]:%d/%m/%Y} WIB · {status_label} · {category} · {choice}")
+    if combined and period[0] > ARCHIVE_END and status in ("selesai", "pending"):
+        st.info("Periode ini hanya memuat nota lunas. Pilih Lunas atau Semua status untuk melihat penjualan baru.")
+    elif status != "lunas" and period[0] <= ARCHIVE_END:
+        st.caption("Nilai nota arsip yang belum lunas tidak menunjukkan uang yang sudah diterima.")
     sales_panels((hourly, items, catalog, matrix, counts_frame, expenses), source, details=items)
 
 
 st.sidebar.markdown("### Filter dasbor")
 report = st.sidebar.radio("Laporan", ["Arsip penjualan", "Kinerja penjualan", "Arsip dan penjualan baru", "Persediaan saat ini"],
                           index=1 if login_status and not embedded else 0, key="laporan", bind="query-params")
+report_help(report)
 if report == "Arsip penjualan":
     archive_report()
     st.stop()
@@ -333,6 +379,7 @@ else:
     today = datetime.now(ZoneInfo("Asia/Jakarta")).date()
     period = report_period("Periode penjualan (WIB)", "sales_period",
                            (today.replace(day=1), today), date(2000, 1, 1), today)
+    reset_sales_button("sales_period", (today.replace(day=1), today))
     show_navigation({"sales_period": period} if period else None)
     if period:
         if (period[1] - period[0]) > timedelta(days=3660):

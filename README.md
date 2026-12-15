@@ -56,7 +56,11 @@ Pada perangkat pribadi, pilihan **Tetap masuk 30 hari** memungkinkan pengguna me
 
 ## Bekerja di bengkel
 
-- **Cari** atau **Ctrl+K** membuka pencarian halaman, barang, rak, dan montir. Pemilik dan kasir juga bisa mencari nomor nota, kendaraan, dan pelanggan. Gunakan panah atas atau bawah dan Enter untuk membuka hasil.
+- **Cari** pada bilah alat atau **Ctrl+K** membuka pencarian halaman, barang, rak, dan montir. Pemilik dan kasir juga bisa mencari nomor nota, kendaraan, dan pelanggan. Gunakan panah atas atau bawah dan Enter untuk membuka hasil.
+- **Peta rak stok** menampilkan lokasi yang tercatat di katalog. Cari nama atau kode barang, saring barang yang menipis atau habis, lalu salin daftar cek untuk menghitung stok fisik.
+- Di **Montir**, saring beban kerja lalu pilih **Buat nota servis**. Periksa nama montir dan ubah jasa sebelum mengirim pekerjaan. Nomor kendaraan yang cocok dengan nota belum lunas pada daftar terbaru memunculkan tautan untuk memeriksanya.
+- Pemilik dapat menelusuri selisih penutupan hingga ke buku kas tunai pada tanggal yang dipilih. Di **Analisis**, pilih periode cepat atau tanggal sendiri. Dasbor Streamlit menyediakan petunjuk sesuai laporan dan opsi mengatur ulang filter.
+- **Pengaturan → Profil & keamanan → Sesi masuk akun saya** menampilkan batas waktu sesi dan jumlah sesi lain. Gunakan kata sandi saat ini untuk mengakhiri sesi lain jika diperlukan.
 - **Tindak lanjut hari ini** menampilkan nota tertunda, arus kas sesuai akses, dan pemeriksaan stok. Estimasi kecukupan menggunakan penjualan lunas hingga 30 hari. Tanpa riwayat penjualan yang memadai, periksa mutasi barang sebelum memutuskan jumlah pesanan.
 - Saat membuat nota, gunakan **F2** untuk mencari barang, **F4** untuk jasa, dan **F8** untuk rincian. Draf sementara berlaku dua jam pada tab dan akun yang sama. Jika koneksi putus, periksa status nota sebelum mengulangi pembayaran.
 - Pemilik dapat membandingkan dua periode berdurasi sama di **Analisis**, menyaring **Jejak aktivitas**, serta menguji koneksi layanan di **Pengaturan**. Waktu sinkronisasi di bagian atas menunjukkan kapan aplikasi terakhir berhasil memuat data bengkel.

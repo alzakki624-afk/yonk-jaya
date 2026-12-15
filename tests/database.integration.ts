@@ -5,6 +5,8 @@ import { readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { Client } from "pg";
 import { db } from "../src/backend/db";
+import { activeSessions, endOtherSessions } from "../src/backend/account-sessions";
+import { hashPassword, hashToken, randomToken } from "../src/backend/password";
 import * as service from "../src/backend/services";
 import { analytics } from "../src/backend/analytics";
 import { operationsReview } from "../src/backend/operations";
@@ -347,7 +349,13 @@ test("NOTIFY diterima setelah commit, rollback tidak mengirim perubahan", async 
   await listener.query("LISTEN workshop_changes");
   let count = 0;
   listener.on("notification", () => count++);
-  await service.moveProduct(product, "B-1", owner);
+  const beforeMove = await db.product.findUniqueOrThrow({ where: { id: product } });
+  await service.moveProduct(product, "B-1", owner, beforeMove.updatedAt.toISOString());
+  await assert.rejects(
+    service.moveProduct(product, "B-3", owner, "2001-01-01T00:00:00.000Z"),
+    /Periksa lokasi terbaru/,
+  );
+  assert.equal((await db.product.findUniqueOrThrow({ where: { id: product } })).location, "B-1");
   await assert.rejects(
     service.moveProduct(product, " b-\u200b1 ", owner),
     /Pilih lokasi yang berbeda/,
@@ -1608,4 +1616,31 @@ test("restok umum memprioritaskan kekurangan terhadap batas minimum", async (t) 
   assert.equal(requested.length, 5);
   assert.equal(requested[0], "QA-REORDER");
   assert.match(result.answer, /maksimal 5 barang/);
+});
+
+test("akhiri sesi lain hanya untuk akun sendiri, setelah konfirmasi", async () => {
+  const password = randomToken();
+  const account = await db.user.create({
+    data: {
+      name: "Uji sesi", email: "sessions@example.test", status: "ACTIVE",
+      passwordHash: await hashPassword(password),
+    },
+  });
+  const [here, other, outside, expired] = Array.from({length: 4}, () => randomToken());
+  const expiresAt = new Date(Date.now() + 3_600_000);
+  await db.session.createMany({
+    data: [here, other, outside, expired].map((token) => ({
+      id: hashToken(token), userId: token === outside ? owner : account.id,
+      expiresAt: token === expired ? new Date(0) : expiresAt,
+    })),
+  });
+  assert.deepEqual(await activeSessions(account.id, here), { expiresAt, others: 1 });
+  await assert.rejects(endOtherSessions(account.id, outside, password), /Sesi berakhir/);
+  await assert.rejects(endOtherSessions(account.id, here, "salah"), /Kata sandi/);
+  await assert.rejects(endOtherSessions(account.id, expired, password), /Sesi berakhir/);
+  assert.equal((await endOtherSessions(account.id, here, password)).ended, 1);
+  assert.equal((await endOtherSessions(account.id, here, password)).ended, 0);
+  assert.equal((await activeSessions(account.id, here)).others, 0);
+  await assert.rejects(activeSessions(account.id, other), /Sesi berakhir/);
+  assert.equal((await activeSessions(owner, outside)).expiresAt.getTime(), expiresAt.getTime());
 });

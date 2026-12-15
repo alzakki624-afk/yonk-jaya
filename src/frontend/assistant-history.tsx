@@ -1,10 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft } from "lucide-react";
 import type { AnswerHistory } from "@/backend/assistant-history";
 import { dateLabel, timeLabel } from "@/lib/format";
 import { answerSources, searchAnswers } from "@/lib/answer-search";
+import { answerContext } from "@/lib/answer-context";
+import { useWorkshop } from "./workshop";
 import { useQuery } from "./use-query";
 import { Button, Field, FormError } from "./ui";
 
@@ -12,11 +14,26 @@ export function AssistantHistory({ back }: { back: () => void }) {
   const [retry, setRetry] = useState(0);
   const [query, setQuery] = useState("");
   const [source, setSource] = useState("");
+  const [onlyReview, setOnlyReview] = useState(false);
+  const { data: workshop } = useWorkshop();
+  const lastChange = useMemo(
+    () =>
+      workshop.products.reduce(
+        (latest, item) => Math.max(latest, Date.parse(item.updatedAt)),
+        0,
+      ),
+    [workshop.products],
+  );
   const { data, loading, error } = useQuery<AnswerHistory>(
     "assistant/history",
     retry,
   );
-  const results = searchAnswers(data ?? [], query, source);
+  const matches = searchAnswers(data ?? [], query, source).map((row) => ({
+    ...row,
+    context: answerContext(row, workshop.today, lastChange),
+  }));
+  const review = matches.filter((row) => row.context.review);
+  const results = onlyReview ? review : matches;
   const title = useRef<HTMLHeadingElement>(null);
   useEffect(() => title.current?.focus(), []);
   return (
@@ -64,7 +81,17 @@ export function AssistantHistory({ back }: { back: () => void }) {
                 ))}
               </select>
             </Field>
-            {(query || source) && (
+            {(onlyReview || review.length > 0) && (
+              <label className="small flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={onlyReview}
+                  onChange={(e) => setOnlyReview(e.target.checked)}
+                />
+                Perlu diperiksa kembali ({review.length})
+              </label>
+            )}
+            {(query || source || onlyReview) && (
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="small" role="status">
                   {results.length
@@ -75,6 +102,7 @@ export function AssistantHistory({ back }: { back: () => void }) {
                   onClick={() => {
                     setQuery("");
                     setSource("");
+                    setOnlyReview(false);
                   }}
                 >
                   Atur ulang filter
@@ -104,6 +132,9 @@ export function AssistantHistory({ back }: { back: () => void }) {
           >
             <summary className="cursor-pointer py-2 text-sm font-semibold">
               {row.topic}
+              {row.context.review && (
+                <small className="mt-1 block">Periksa kembali</small>
+              )}
               <small className="muted mt-1 block font-normal">
                 {dateLabel(row.finishedAt)}, {timeLabel(row.finishedAt)} WIB ·{" "}
                 {answerSources[row.mode]}
@@ -115,6 +146,7 @@ export function AssistantHistory({ back }: { back: () => void }) {
                 </small>
               )}
             </summary>
+            <p className="small muted mb-2">{row.context.message}</p>
             <p className="small whitespace-pre-wrap wrap-anywhere pb-3">
               {row.answer.replace(/\*\*([^*\n]+)\*\*/g, "$1")}
             </p>

@@ -25,7 +25,8 @@ import {
   Moon,
   Plus,
   CircleHelp,
-  Menu,
+  Ellipsis,
+  ChevronUp,
   LogOut,
   CheckCircle2,
   X,
@@ -354,6 +355,8 @@ export function Workshop({
   const inMore = !mobileNav.some(({ id }) => id === module);
   const moreLabel = module === "pengaturan" ? "Setelan" : module === "panduan"
     ? "Panduan" : module === "montir" ? "Montir" : "Analisis";
+  const MoreIcon = module === "pengaturan" ? Settings2 : module === "panduan"
+    ? CircleHelp : module === "montir" ? Wrench : ChartNoAxesCombined;
   const [title, subtitle] =
     module === "dashboard"
       ? user.role === "MECHANIC"
@@ -609,7 +612,7 @@ export function Workshop({
             href={`/${n.id}`}
             aria-current={module === n.id ? "page" : undefined}
           >
-            <n.icon size={19} aria-hidden="true" />
+            <n.icon size={21} aria-hidden="true" />
             <span>
               {n.id === "stok" ? "Stok" : n.id === "kasir" ? "Kasir"
                 : n.id === "montir" ? "Tugas saya" : navLabel(n.id, n.label)}
@@ -624,7 +627,12 @@ export function Workshop({
           aria-label={inMore ? `${moreLabel}, buka menu Lainnya` : "Lainnya"}
           onClick={() => setModal({ kind: "menu" })}
         >
-          <Menu size={19} aria-hidden="true" />
+          {inMore ? (
+            <>
+              <MoreIcon size={21} aria-hidden="true" />
+              <ChevronUp className="menu-cue" size={12} aria-hidden="true" />
+            </>
+          ) : <Ellipsis size={21} aria-hidden="true" />}
           <span>{inMore ? moreLabel : "Lainnya"}</span>
         </button>
       </nav>

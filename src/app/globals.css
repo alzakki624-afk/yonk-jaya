@@ -2621,6 +2621,11 @@ label {
     border-radius: var(--radius-pill);
   }
   .mobile-nav {
+    --dock-ink: #474968;
+    --dock-surface: #ffffffdc;
+    --dock-edge: #ffffffed;
+    --dock-glint: #ffffffcf;
+    --dock-shadow: #27215826;
     display: grid;
     grid-auto-flow: column;
     grid-auto-columns: minmax(0, 1fr);
@@ -2628,34 +2633,46 @@ label {
     position: fixed;
     left: max(10px, env(safe-area-inset-left));
     right: max(10px, env(safe-area-inset-right));
+    max-width: 480px;
+    margin-inline: auto;
     bottom: calc(12px + env(safe-area-inset-bottom));
     z-index: 50;
     padding: 5px;
-    background: #11132ef5;
-    border: 1px solid #ffffff30;
-    border-radius: var(--radius-pill);
-    box-shadow: 0 8px 26px #0c0b2e45;
-    -webkit-backdrop-filter: blur(48px);
-    backdrop-filter: blur(48px);
+    background: var(--dock-surface);
+    border: 1px solid var(--dock-edge);
+    border-radius: 26px;
+    box-shadow:
+      inset 0 1px var(--dock-glint),
+      0 2px 5px #1814420f,
+      0 10px 30px var(--dock-shadow);
+    -webkit-backdrop-filter: blur(48px) saturate(150%);
+    backdrop-filter: blur(48px) saturate(150%);
+  }
+  [data-theme="tinted"] .mobile-nav {
+    --dock-ink: #dedff7;
+    --dock-surface: #1a1939eb;
+    --dock-edge: #d3d4ff3b;
+    --dock-glint: #ffffff12;
+    --dock-shadow: #07052259;
   }
   .mobile-nav :is(a, button) {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: 4px;
     align-items: center;
     justify-content: center;
     min-width: 0;
-    min-height: 52px;
+    min-height: 54px;
     padding: 6px 1px;
-    color: #deddf2;
+    color: var(--dock-ink);
     font-size: clamp(10px, 2.85vw, 12px);
     line-height: 1.25;
-    font-weight: 600;
+    font-weight: 650;
     border: 0;
     background: transparent;
-    border-radius: var(--radius-pill);
+    border-radius: 20px;
     touch-action: manipulation;
-    -webkit-tap-highlight-color: transparent;
   }
   .mobile-nav span {
     overflow-wrap: anywhere;
@@ -2663,26 +2680,38 @@ label {
   }
   .mobile-nav [aria-current],
   .mobile-menu-grid a[aria-current] {
-    background: #5746ca;
     color: white;
-    font-weight: 800;
-    box-shadow: inset 0 0 0 1px #c8c2ff;
+    background-color: #5341d6;
+    background-image: linear-gradient(145deg, #6a55e8, #4834bf);
+    font-weight: 750;
+    box-shadow: inset 0 1px 1px #ffffff4d, 0 3px 9px #4736c237;
   }
   .mobile-nav [aria-current] svg,
   .mobile-menu-grid a[aria-current] svg {
-    stroke-width: 2.75;
+    stroke-width: 2.4;
+  }
+  .mobile-nav .menu-cue {
+    position: absolute;
+    top: 9px;
+    left: calc(50% + 12px);
   }
   @media (hover: hover) and (pointer: fine) {
     .mobile-nav :is(a, button):not([aria-current]):hover {
-      background: #ffffff1f;
-      color: white;
+      color: var(--text);
+      text-decoration: underline;
+      text-underline-offset: 2px;
     }
   }
-  .mobile-nav :is(a, button):not([aria-current]):active {
-    background: #ffffff2b;
+  @media (prefers-reduced-motion: no-preference) {
+    .mobile-nav :is(a, button) > svg:not(.menu-cue) {
+      transition: transform 140ms ease-out;
+    }
+    .mobile-nav :is(a, button):active > svg:not(.menu-cue) {
+      transform: scale(0.9);
+    }
   }
   .mobile-nav :is(a, button):focus-visible {
-    outline: 2px solid white;
+    outline: 2px solid var(--text);
     outline-offset: 1px;
   }
   @media (forced-colors: active) {
@@ -3763,9 +3792,7 @@ label {
     backdrop-filter: none;
   }
   .mobile-nav {
-    background: #11132e;
-
-    border-radius: var(--radius-pill);
+    background: var(--glass-solid);
   }
 }
 @media print {

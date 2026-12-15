@@ -65,9 +65,12 @@ import {
   type InboxData,
 } from "./notification-inbox";
 const Finance = dynamic(() => import("./finance").then(m => m.Finance), {
+  ssr: false,
   loading: () => <LoadingRows label="Memuat keuangan" />,
 });
 const Settings = dynamic(() => import("./settings").then(m => m.Settings), {
+  // Do not accept a team search until its filtering handlers are attached.
+  ssr: false,
   loading: () => <LoadingRows label="Memuat pengaturan" />,
 });
 const Guide = dynamic(() => import("./settings").then(m => m.Guide), {

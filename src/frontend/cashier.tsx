@@ -20,7 +20,8 @@ import {
   UserRound,
 } from "lucide-react";
 import { availability } from "@/lib/service-work";
-import { recentUnpaidInvoice } from "@/lib/workshop-handoff";
+import { recentPaidInvoice, recentUnpaidInvoice } from "@/lib/workshop-handoff";
+import { catalogMatch } from "@/lib/stock-locations";
 import styles from "./workshop-handoff.module.css";
 import { useWorkshop } from "./workshop";
 import { InvoiceList, OperatingKpis } from "./overview";
@@ -121,7 +122,9 @@ function Checkout() {
   }
   const [customer, setCustomer] = useState(draft?.customer ?? "");
   const [plate, setPlate] = useState(draft?.plate ?? "");
-  const previous = recentUnpaidInvoice(data.sales, plate);
+  const previous =
+    recentUnpaidInvoice(data.sales, plate) ??
+    recentPaidInvoice(data.sales, plate);
   const [notes, setNotes] = useState(draft?.notes ?? "");
   const [discount, setDiscount] = useState(draft?.discount ?? 0);
   const assignable = useMemo(
@@ -260,17 +263,16 @@ function Checkout() {
     () => [...new Set(data.products.map((p) => p.category))].sort(),
     [data.products],
   );
-  const catalog = useMemo(
-    () =>
-      data.products.filter(
-        (p) =>
-          (!category || p.category === category) &&
-          `${p.name} ${p.sku} ${p.location}`
-            .toLowerCase()
-            .includes(query.trim().toLowerCase()),
-      ),
-    [category, data.products, query],
-  );
+  const catalog = useMemo(() => {
+    const matches = catalogMatch(query);
+    return data.products.filter(
+      (p) => (!category || p.category === category) && matches(p),
+    );
+  }, [category, data.products, query]);
+  const scannerCode = query.trim().toUpperCase();
+  const exact = scannerCode
+    ? catalog.find((item) => item.sku.toUpperCase() === scannerCode)
+    : undefined;
   const stockError = cart.find(
     (l) => l.productId && l.quantity > (inventory.get(l.productId)?.stock ?? 0),
   );
@@ -365,6 +367,7 @@ function Checkout() {
             },
           ],
     );
+    return true;
   }
   function clear() {
     checkoutDraft(user.id).write(null);
@@ -555,8 +558,28 @@ function Checkout() {
                 ref={search}
                 aria-keyshortcuts="F2"
                 aria-label="Cari barang untuk nota"
+                aria-describedby={exact ? "sku-hint" : undefined}
                 placeholder="Cari barang, kode, atau rak"
                 value={query}
+                onKeyDown={(event) => {
+                  if (
+                    event.key !== "Enter" ||
+                    event.repeat ||
+                    event.nativeEvent.isComposing ||
+                    event.altKey ||
+                    event.shiftKey ||
+                    event.ctrlKey ||
+                    event.metaKey ||
+                    !exact
+                  )
+                    return;
+                  event.preventDefault();
+                  if (add(exact.id)) {
+                    setQuery("");
+                    restartCatalog();
+                    notify(`${exact.sku} ditambahkan ke nota.`);
+                  }
+                }}
                 onChange={(e) => {
                   setQuery(e.target.value);
                   restartCatalog();
@@ -578,6 +601,13 @@ function Checkout() {
               ))}
             </select>
           </div>
+          {exact && (
+            <p id="sku-hint" className="small muted wrap-anywhere">
+              {exact.stock > 0
+                ? `Tekan Enter untuk menambah satu ${exact.unit} ${exact.name}.`
+                : `Stok ${exact.name} habis.`}
+            </p>
+          )}
           <div
             ref={grid}
             className={`catalog-grid ${styles.catalog}`}
@@ -664,7 +694,9 @@ function Checkout() {
             </Field>
             {previous && (
               <div className="small" role="status">
-                Kendaraan ini memiliki nota yang belum dibayar.{" "}
+                {previous.status === "PAID"
+                  ? "Ada nota lunas kendaraan ini di daftar terbaru."
+                  : "Kendaraan ini memiliki nota yang belum dibayar."}{" "}
                 <button
                   className="text-link"
                   onClick={() => open({ kind: "receipt", sale: previous })}

@@ -2,6 +2,7 @@ import { activeSessions, endOtherSessions } from "@/backend/account-sessions";
 import { readPhoto, savePhoto } from "@/backend/photos";
 import { payrollQuote, payrollHistory } from "@/backend/payroll-query";
 import { assistantRequest, assistantResult } from "@/backend/model-jobs";
+import { assistantHistory } from "@/backend/assistant-history";
 import { setSystemActor } from "@/backend/row-access";
 import {
   createTeamAccount,
@@ -364,8 +365,8 @@ async function handle(req: NextRequest, context: Context) {
     if (method === "POST" && route === "analytics/insight") {
       await requireUser(["OWNER"]);
       await rateLimit("insight", user.id, 10);
-      const { keyInsight } = await import("@/backend/key-insights");
-      return json(await keyInsight(analyticsFilters(req.nextUrl.searchParams)));
+      const { ownerInsight } = await import("@/backend/key-insights");
+      return json(await ownerInsight(user.id, analyticsFilters(req.nextUrl.searchParams)));
     }
     if (path[0] === "users") {
       if (method === "GET") requireRole(user.role, ["OWNER"]);
@@ -513,6 +514,8 @@ async function handle(req: NextRequest, context: Context) {
       await rateLimit("assistant", user.id, 20);
       return json(await assistantRequest(user, prompt));
     }
+    if (route === "assistant/history" && method === "GET")
+      return json(await assistantHistory(user.id));
     if (path[0] === "assistant" && path.length === 2 && method === "GET")
       return json(await assistantResult(user.id, path[1]));
     if (method === "GET") requireRole(user.role, ["OWNER", "CASHIER"]);

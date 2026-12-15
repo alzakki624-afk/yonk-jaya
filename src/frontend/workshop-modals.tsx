@@ -6,6 +6,7 @@ import {
   QrCode,
   MapPin,
   ArrowRight,
+  History,
   Send,
   Sparkles,
   Printer,
@@ -19,6 +20,7 @@ import {
 import { useWorkshop, type ModalRequest } from "./workshop";
 import { ProductModal } from "./product-modal";
 import { RackMap } from "./rack-map";
+import { AssistantHistory } from "./assistant-history";
 import { productSuggestions } from "@/lib/stock-locations";
 import { CashCloseReview } from "./operations-review";
 import { PaymentCheck } from "./checkout-check";
@@ -1271,8 +1273,10 @@ function Receipt({ sale }: { sale: Sale }) {
 }
 export function Assistant() {
   const { user, data } = useWorkshop();
+  const [historyOpen, setHistoryOpen] = useState(false);
   const sourceLabels: Record<string, string> = {
     ai: "Hasil model",
+    gemini: "Ringkasan Gemini",
     fallback: "Ringkasan aturan",
     guide: "Panduan aplikasi",
     catalog: "Katalog bengkel",
@@ -1291,6 +1295,7 @@ export function Assistant() {
       showStock?: boolean;
       source?: string;
       sku?: string;
+      saved?: boolean;
     }>
   >([]);
   const [prompt, setPrompt] = useState("");
@@ -1310,7 +1315,7 @@ export function Assistant() {
       top: log.current.scrollHeight,
       behavior: "instant",
     });
-  }, [messages, busy]);
+  }, [messages, busy, historyOpen]);
   function stopWaiting() {
     request.current?.abort();
     request.current = null;
@@ -1336,6 +1341,7 @@ export function Assistant() {
         mode: string;
         jobId?: string;
         source?: string;
+        saved?: boolean;
         showStock?: boolean;
       }>("assistant", "POST", { prompt: text }, signal);
       if (result.jobId) {
@@ -1379,6 +1385,7 @@ export function Assistant() {
           mode: result.mode,
           source: result.source,
           showStock: result.showStock,
+          saved: result.saved,
           sku: sku && result.answer.startsWith(sku + " · ") ? sku : undefined,
         },
       ]);
@@ -1394,6 +1401,13 @@ export function Assistant() {
       }
     }
   }
+  if (historyOpen)
+    return (
+      <AssistantHistory back={() => {
+        setHistoryOpen(false);
+        requestAnimationFrame(() => input.current?.focus());
+      }} />
+    );
   return (
     <div className="assistant-panel">
       <div className="assistant-identity">
@@ -1453,6 +1467,11 @@ export function Assistant() {
                 </small>
               )}
               {m.showStock && <StockAttention />}
+              {m.saved === false && (
+                <small className="muted mt-2 block">
+                  Jawaban ini belum tersimpan di riwayat.
+                </small>
+              )}
             </div>
           ))}
           {busy && (
@@ -1553,10 +1572,22 @@ export function Assistant() {
           {!busy && <Send size={18} />}
         </Button>
       </form>
-      <p className="chat-disclaimer">
-        Asisten memberi informasi, tidak mengubah transaksi. Percakapan berlaku
-        selama panel ini terbuka.
-      </p>
+      <div className="flex shrink-0 items-center gap-3">
+        <button
+          type="button"
+          aria-label="Riwayat jawaban"
+          title="Riwayat jawaban"
+          className="button secondary"
+          disabled={busy}
+          onClick={() => setHistoryOpen(true)}
+        >
+          <History size={16} aria-hidden />
+          <span className="hidden sm:inline">Riwayat</span>
+        </button>
+        <p className="small muted text-xs!">
+          Asisten tidak mengubah transaksi. Riwayat jawaban model tersedia selama 7 hari.
+        </p>
+      </div>
     </div>
   );
 }

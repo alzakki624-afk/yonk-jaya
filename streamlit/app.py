@@ -13,9 +13,9 @@ from streamlit.errors import StreamlitAPIException, StreamlitSecretNotFoundError
 
 from dashboard_theme import theme_picker
 from report_access import request_ticket, verified_email
-from report_charts import apply_brand, rupiah, sales_panels
+from report_charts import apply_brand, number, rupiah, sales_panels
 from report_navigation import (
-    login_navigation, public_app_url, report_help, report_period, report_query, reset_sales_button,
+    login_navigation, public_app_url, report_help, report_period, report_query, sales_shortcuts, show_all_in_period,
 )
 
 st.set_page_config(page_title="Kinerja Bengkel Terus Jaya", page_icon=":material/garage:", layout="wide")
@@ -217,7 +217,9 @@ def dashboard(period):
 
     result = read_report(load)
     if result is not None:
-        st.caption(f"{period[0]:%d/%m/%Y} sampai {period[1]:%d/%m/%Y} WIB · Nota lunas · Tanggal pembayaran")
+        days = (period[1] - period[0]).days + 1
+        st.caption(f"{period[0]:%d/%m/%Y} sampai {period[1]:%d/%m/%Y} WIB · {days} hari · "
+                   "Nota lunas menurut tanggal pembayaran")
         sales_panels(result, "live")
         st.caption("Diperbarui pukul " + datetime.now(ZoneInfo("Asia/Jakarta")).strftime("%H.%M.%S WIB"))
 
@@ -286,7 +288,7 @@ def archive_report(combined=False):
                            period_key, (ARCHIVE_START, last_day), ARCHIVE_START, last_day)
     if combined:
         if not period:
-            reset_sales_button(period_key, (ARCHIVE_START, last_day))
+            sales_shortcuts(period_key, (ARCHIVE_START, last_day))
             return show_navigation()
         params = {"start": max(period[0], ARCHIVE_END + timedelta(days=1)), "end": period[1]}
         fresh = read_report(lambda db: load_fresh(db, params))
@@ -303,6 +305,11 @@ def archive_report(combined=False):
     else:
         st.caption("Data sintetis bengkel tahun 2024 dan 2025. Nilai penjualan berasal dari rincian nota "
                    "yang sesuai dengan pilihan periode, kategori, barang, dan status.")
+    # Count distinct receipts in the selected period before filtering its lines.
+    if period:
+        start, end = (pd.Timestamp(value) for value in period)
+        in_range = sales.date.between(start, end)
+        available = sales.loc[in_range, "sale_id"].nunique()
     status_labels = {"Semua status": None, "Lunas": "lunas", "Selesai": "selesai", "Menunggu": "pending"}
     status_label = st.sidebar.selectbox("Status nota", list(status_labels), key="status", bind="query-params")
     status = status_labels[status_label]
@@ -318,16 +325,15 @@ def archive_report(combined=False):
     labels = options.item.where(~repeated, options.item + " (" + options.item_id + ")")
     lookup = dict(zip(labels, options.item_id))
     choice = st.sidebar.selectbox("Barang atau jasa", ["Semua barang dan jasa", *lookup], key="barang", bind="query-params")
-    reset_sales_button(period_key, (ARCHIVE_START, last_day))
+    sales_shortcuts(period_key, (ARCHIVE_START, last_day))
     if not period:
         return show_navigation()
     show_navigation({period_key: period, "kategori": category, "status": status_label, "barang": choice})
-    start, end = (pd.Timestamp(value) for value in period)
     if choice in lookup:
         sales = sales.loc[sales.item_id.eq(lookup[choice])]
         if not combined:
             stock = stock.loc[stock.item_id.eq(lookup[choice])]
-    sales = sales.loc[sales.date.between(start, end)]
+    sales = sales.loc[in_range]
     if status:
         sales = sales.loc[sales.status.eq(status)]
 
@@ -353,10 +359,19 @@ def archive_report(combined=False):
     counts_frame = status_counts.value_counts().rename_axis("status").reset_index(name="products")
     expenses = expenses.loc[expenses.date.between(start, end)].rename(columns={"date": "day"})
     source = "combined" if combined else "archive"
-    st.caption(f"Periode {period[0]:%d/%m/%Y} sampai {period[1]:%d/%m/%Y} WIB · {status_label} · {category} · {choice}")
-    if combined and period[0] > ARCHIVE_END and status in ("selesai", "pending"):
-        st.info("Periode ini hanya memuat nota lunas. Pilih Lunas atau Semua status untuk melihat penjualan baru.")
-    elif status != "lunas" and period[0] <= ARCHIVE_END:
+    selected_count = sales.sale_id.nunique()
+    st.caption(f"{period[0]:%d/%m/%Y} sampai {period[1]:%d/%m/%Y} WIB · {status_label} · {category} · {choice}")
+    if not available:
+        st.info("Tidak ada nota pada rentang tanggal ini. Perluas periode di panel kiri atau klik Atur ulang filter.")
+    elif not selected_count:
+        if combined and period[0] > ARCHIVE_END and status in ("selesai", "pending"):
+            st.info("Periode ini hanya memuat nota lunas. Pilih Lunas atau tampilkan semua nota pada periode ini.")
+        else:
+            st.info(f"Tersedia {number(available)} nota dalam periode ini. Tidak ada yang cocok dengan filter lainnya.")
+        show_all_in_period(period_key, period)
+    elif selected_count != available:
+        st.caption(f"Menampilkan {number(selected_count)} dari {number(available)} nota pada periode ini.")
+    if status != "lunas" and period[0] <= ARCHIVE_END:
         st.caption("Nilai nota arsip yang belum lunas tidak menunjukkan uang yang sudah diterima.")
     sales_panels((hourly, items, catalog, matrix, counts_frame, expenses), source, details=items)
 
@@ -379,7 +394,7 @@ else:
     today = datetime.now(ZoneInfo("Asia/Jakarta")).date()
     period = report_period("Periode penjualan (WIB)", "sales_period",
                            (today.replace(day=1), today), date(2000, 1, 1), today)
-    reset_sales_button("sales_period", (today.replace(day=1), today))
+    sales_shortcuts("sales_period", (today.replace(day=1), today))
     show_navigation({"sales_period": period} if period else None)
     if period:
         if (period[1] - period[0]) > timedelta(days=3660):

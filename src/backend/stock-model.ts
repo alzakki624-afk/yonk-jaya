@@ -4,6 +4,7 @@ import { db } from "./db";
 import { localDate, number } from "../lib/format";
 import type { ModelOutput } from "../lib/model-contract";
 import { requestModel } from "./model-service";
+import { safeAnswer } from "./assistant-history";
 
 const weekMs = 7 * 86400000;
 const common = z.object({
@@ -25,6 +26,7 @@ const popular = common.extend({
 const stockSummary = z.object({
   ringkasan: z.string().trim().min(1).max(5500),
   sumber_teks: z.enum(["gemini", "fallback"]),
+  model_genai: z.string().max(150).nullish(),
   items: z.array(recommendation).max(5),
 });
 
@@ -109,7 +111,9 @@ const productFields = {
   sellPrice: true,
 } satisfies Prisma.ProductSelect;
 
-type CatalogProduct = Prisma.ProductGetPayload<{ select: typeof productFields }>;
+type CatalogProduct = Prisma.ProductGetPayload<{
+  select: typeof productFields;
+}>;
 
 // Keep the request bounded, but rank against each item's own reorder point.
 // A stock of 50 with a minimum of 100 takes priority over 1 with a minimum of 0.
@@ -151,6 +155,38 @@ function catalogReply(answer: string): ModelOutput {
   return { version: "1", modelVersion: "katalog", answer, findings: [] };
 }
 
+const nextWeek =
+  /\b(?:pekan|minggu)\s+(?:(?:yang|akan)\s+)*(?:depan|datang|mendatang|berikutnya)\b/i;
+const lastWeek = /\b(?:pekan|minggu)\s+(?:yang\s+)?(?:lalu|kemarin)\b/i;
+
+// Queue only a resolved catalog ID and a canonical task. The typed question
+// can contain customer details that the model worker must never receive.
+export async function queuedStockTask(prompt: string) {
+  const action = /laris/i.test(prompt)
+    ? "Peluang laris"
+    : /permintaan/i.test(prompt)
+      ? "Prediksi permintaan"
+      : /ringkas|rangkuman/i.test(prompt)
+        ? "Ringkas stok"
+        : "Rekomendasi pengadaan";
+  const period = nextWeek.test(prompt)
+    ? "pekan depan"
+    : lastWeek.test(prompt)
+      ? "pekan lalu"
+      : "pekan ini";
+  const subject = stockSubject(prompt);
+  const task = { prompt: action + " " + period };
+  if (!subject.text || nextWeek.test(prompt)) return task;
+  const matches = await findStockProducts(undefined, subject);
+  if (matches.length === 1) return { ...task, productId: matches[0].id };
+  return {
+    answer: matches.length
+      ? "Pilih salah satu SKU berikut.\n" +
+        matches.map((p) => `${p.sku} · ${p.name}`).join("\n")
+      : "Barang aktif belum ditemukan. Periksa kode atau nama di Stok & Lokasi.",
+  };
+}
+
 export async function catalogAnswer(prompt: string) {
   const subject = stockSubject(prompt);
   if (!subject.text)
@@ -171,19 +207,14 @@ export async function runStockModel(job: {
   prompt?: string;
   productId?: string;
   actor?: { role?: string };
-}): Promise<ModelOutput> {
+}): Promise<ModelOutput & { generation?: "gemini" | "fallback" }> {
   const prompt = job.prompt ?? "";
   const today = localDate();
-  if (
-    /\b(?:pekan|minggu)\s+(?:(?:yang|akan)\s+)*(?:depan|datang|mendatang|berikutnya)\b/i.test(
-      prompt,
-    )
-  )
+  if (nextWeek.test(prompt))
     return catalogReply(
       `Prediksi untuk pekan mulai ${targetWeek(today, 1)} tersedia mulai Senin tersebut, setelah penjualan pekan ini lengkap. Anda dapat meminta prediksi pekan ini sekarang.`,
     );
-  const historical =
-    /\b(?:pekan|minggu)\s+(?:yang\s+)?(?:lalu|kemarin)\b/i.test(prompt);
+  const historical = lastWeek.test(prompt);
   if (historical && !/permintaan|laris/i.test(prompt))
     return catalogReply(
       "Rekomendasi pengadaan memakai stok saat ini. Untuk pekan lalu, Anda dapat meminta prediksi permintaan atau peluang laris.",
@@ -252,6 +283,8 @@ export async function runStockModel(job: {
     });
     if (response.ok) {
       const summary = stockSummary.parse(await response.json());
+      if (!safeAnswer(summary.ringkasan))
+        throw new Error("Periksa isi ringkasan model.");
       const bySku = new Map(summary.items.map((row) => [row.kode_barang, row]));
       if (
         summary.items.length !== catalog.length ||
@@ -262,7 +295,13 @@ export async function runStockModel(job: {
         );
       return {
         version: "1",
-        modelVersion: summary.items[0].model,
+        modelVersion:
+          summary.model_genai &&
+          summary.model_genai.length <= 80 &&
+          safeAnswer(summary.model_genai)
+            ? summary.model_genai
+            : summary.items[0].model,
+        generation: summary.sumber_teks,
         answer:
           scope +
           (summary.sumber_teks === "gemini"

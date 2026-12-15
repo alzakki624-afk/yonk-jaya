@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { availability, workLabels, type WorkStage } from "@/lib/service-work";
-import { matchesWorkload } from "@/lib/workshop-handoff";
+import { matchesWorkload, serviceMatch } from "@/lib/workshop-handoff";
 import styles from "./workshop-handoff.module.css";
 import { useState } from "react";
 import {
@@ -310,10 +310,15 @@ export function ServiceWork({ mechanic }: { mechanic: Mechanic }) {
   const [page, setPage] = useState(1);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
+  const [search, setSearch] = useState("");
+  const [stage, setStage] = useState("all");
   const result = useQuery<Awaited<ReturnType<typeof openServiceWork>>>(
     `mechanics/${mechanic.id}/work?page=${page}`,
     revision,
   );
+  const jobs = result.data?.rows ?? [];
+  const filtered = Boolean(search.trim()) || stage !== "all";
+  const visible = filtered ? jobs.filter(serviceMatch(search, stage)) : jobs;
   async function advance(id: string, progress: WorkStage) {
     setPending(true);
     setError("");
@@ -352,6 +357,49 @@ export function ServiceWork({ mechanic }: { mechanic: Mechanic }) {
       </div>
       <FormError error={error || result.error || ""} />
       {result.loading && <p role="status">Memuat pekerjaan servis…</p>}
+      {(jobs.length > 1 || filtered) && (
+        <div className={styles.queueTools}>
+          <div className="search-box">
+            <Search size={16} aria-hidden />
+            <input
+              aria-label="Cari pekerjaan pada halaman antrean ini"
+              type="search"
+              placeholder="Jasa, nota, atau nomor kendaraan"
+              maxLength={120}
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+          </div>
+          <select
+            aria-label="Status pekerjaan pada halaman ini"
+            value={stage}
+            onChange={(e) => setStage(e.target.value)}
+          >
+            <option value="all">Semua status</option>
+            {Object.entries(workLabels).map(([key, label]) => (
+              <option key={key} value={key}>
+                {label}
+              </option>
+            ))}
+          </select>
+          {filtered && (
+            <Button
+              onClick={() => {
+                setSearch("");
+                setStage("all");
+              }}
+            >
+              Hapus filter
+            </Button>
+          )}
+          {result.data && (filtered || result.data.count > 10) && (
+            <small role="status" className="muted">
+              {visible.length} dari {jobs.length} pekerjaan di halaman ini.
+              {result.data.count > 10 && " Pencarian berlaku per halaman."}
+            </small>
+          )}
+        </div>
+      )}
       {result.data && !result.data.rows.length && (
         <p>
           {page === 1
@@ -359,7 +407,7 @@ export function ServiceWork({ mechanic }: { mechanic: Mechanic }) {
             : "Belum ada pekerjaan pada halaman ini."}
         </p>
       )}
-      {result.data?.rows.map((job) => (
+      {visible.map((job) => (
         <div
           className={`row space-between flex-wrap ${styles.task}`}
           key={job.id}

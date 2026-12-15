@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { Copy, MapPin } from "lucide-react";
 import { countSheet, groupRacks } from "@/lib/stock-locations";
+import { rackRestock } from "@/lib/workshop-handoff";
 import { number } from "@/lib/format";
 import { useWorkshop } from "./workshop";
 import { Button, Field } from "./ui";
@@ -42,10 +43,16 @@ export function RackMap({
     setLimit(20);
   }
 
-  async function copyList() {
+  async function copyList(restock = false) {
     try {
-      await navigator.clipboard.writeText(countSheet(items));
-      notify(`Daftar cek untuk ${number(items.length)} barang disalin.`);
+      const text = restock ? rackRestock(items) : countSheet(items);
+      if (!text) return;
+      await navigator.clipboard.writeText(text);
+      notify(
+        restock
+          ? "Daftar restok sesuai filter rak disalin."
+          : `Daftar cek untuk ${number(items.length)} barang disalin.`,
+      );
     } catch {
       notify(
         "Daftar belum tersalin. Izinkan akses papan klip di peramban.",
@@ -131,11 +138,24 @@ export function RackMap({
                 </small>
               </div>
               {writable && (
-                <Button variant="ghost" onClick={copyList}>
+                <Button variant="ghost" onClick={() => copyList()}>
                   <Copy size={15} aria-hidden /> Salin daftar cek
                 </Button>
               )}
             </div>
+            {writable && current.attention > 0 && (
+              <div className={`${styles.row} mt-3`}>
+                <div>
+                  <small>
+                    Tambahan untuk {number(current.attention)} jenis barang agar
+                    stok mencapai satu unit di atas batas minimum.
+                  </small>
+                </div>
+                <Button variant="ghost" onClick={() => copyList(true)}>
+                  <Copy size={15} aria-hidden /> Salin daftar restok
+                </Button>
+              </div>
+            )}
             <ul>
               {items.slice(0, limit).map((item) => (
                 <li key={item.id} className={styles.row}>
@@ -153,6 +173,9 @@ export function RackMap({
                         : item.stock <= item.minStock
                           ? " · Menipis"
                           : ""}
+                      {writable &&
+                        item.stock <= item.minStock &&
+                        ` · Tambah ${number(item.minStock - item.stock + 1)} ${item.unit}`}
                     </small>
                   </div>
                   {writable && (

@@ -69,7 +69,9 @@ Pada perangkat pribadi, pilihan **Tetap masuk 30 hari** memungkinkan pengguna me
 
 Enam KPI mencakup pendapatan, transaksi unik, unit terjual, estimasi profit kotor, margin, dan rata-rata nilai transaksi. Delapan visualisasi meliputi pendapatan kategori, item terlaris, status stok, arus kas bulanan, transaksi per hari, kesibukan per jam, matriks keterkaitan pembelian, dan **Key Insight**.
 
-Di **Key Insight**, pemilik dapat membaca perkembangan pendapatan, laba atau rugi kotor, dan kondisi stok sesuai periode yang dipilih. Aplikasi menyusun paragraf ini dari data transaksi. Layanan FastAPI tim AE pada rilis ini menyediakan prediksi permintaan, peluang barang laris, rekomendasi pembelian, dan ringkasan stok. Worker dapat menghubunginya di jaringan internal atau melalui host HTTPS yang ditetapkan pengelola. Paket `ae-engineer.zip` memuat layanan dan model yang diuji. [Integrasi AE](docs/INTEGRATIONS.md)
+Di **Key Insight**, pemilik dapat membuat ringkasan AI sesuai filter. Buka **Asisten bengkel → Riwayat jawaban** untuk meninjau hingga 20 hasil dalam tujuh hari terakhir. Riwayat mengikuti akun dan peran aktif. Layanan tim AE juga mendukung prediksi permintaan, peluang barang laris, saran pengadaan, dan panduan bengkel. [Integrasi layanan](docs/INTEGRATIONS.md) · [Pemodelan dan evaluasi tim AE](docs/AI-ENGINEERING.md)
+
+Di Streamlit, buka **Cara menggunakan dasbor dan filter** dan pilih **Coba contoh filter oli** untuk mencoba arsip Januari 2024. Bila hasil kosong, tampilkan semua nota pada periode yang sama atau gunakan **Atur ulang filter** untuk kembali ke pilihan awal.
 
 Data operasional bersumber dari PostgreSQL dan diperbarui melalui Server-Sent Events setelah transaksi tersimpan. Dataset sintetis 2024-2025 tersedia sebagai sumber analisis terpisah untuk demonstrasi. Definisi metrik, aturan perhitungan, dan batas dataset dijelaskan di [dokumentasi data](docs/DATA.md).
 

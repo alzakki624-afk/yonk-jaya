@@ -9,6 +9,7 @@ import { activeSessions, endOtherSessions } from "../src/backend/account-session
 import { hashPassword, hashToken, randomToken } from "../src/backend/password";
 import * as service from "../src/backend/services";
 import { analytics } from "../src/backend/analytics";
+import { ownerInsight } from "../src/backend/key-insights";
 import { operationsReview } from "../src/backend/operations";
 import { getSettings, saveSettings } from "../src/backend/settings";
 import { settingsDefaults } from "../src/lib/settings-contract";
@@ -21,6 +22,7 @@ import { inbox, markNotificationsRead } from "../src/backend/notifications";
 import { processModelJob } from "../src/backend/model-worker";
 import { runStockModel, targetWeek } from "../src/backend/stock-model";
 import { assistantRequest, assistantResult } from "../src/backend/model-jobs";
+import { assistantHistory, saveModelAnswer } from "../src/backend/assistant-history";
 import { modelOutputSchema } from "../src/lib/model-contract";
 import { withRowActor } from "../src/backend/row-access";
 import { resolve } from "node:path";
@@ -1522,6 +1524,7 @@ test("asisten stok memakai SKU atau nama yang diminta dan membedakan pekan targe
   );
   assert.equal(direct.mode, "ai");
   assert.equal(direct.jobId, undefined);
+  assert.equal(direct.saved, true);
   assert.match(direct.answer, /Oli Atlas 0\.8/);
   assert.equal(requests.length, countBefore + 1);
   delete process.env.VERCEL;
@@ -1534,6 +1537,11 @@ test("asisten stok memakai SKU atau nama yang diminta dan membedakan pekan targe
   assert.equal(await processModelJob(), true);
   const completed = await assistantResult(owner, queued.jobId);
   assert.equal(completed.status, "SUCCEEDED");
+  assert.ok((await assistantHistory(owner)).some((row) => row.id === queued.jobId));
+  const stored = await withRowActor(owner, (tx) =>
+    tx.modelJob.findUniqueOrThrow({ where: { id: queued.jobId! } }),
+  );
+  assert.doesNotMatch(JSON.stringify(stored.input), /prompt|context|QA_SUB_01/);
   assert.match(
     modelOutputSchema.parse(completed.output).answer,
     /Oli Atlas 0\.8/,
@@ -1552,6 +1560,64 @@ test("asisten stok memakai SKU atau nama yang diminta dan membedakan pekan targe
   } finally {
     if (executable !== undefined) process.env.MODEL_EXECUTABLE = executable;
   }
+});
+
+test("riwayat GenAI terbatas pada akun, peran, dan masa simpan jawaban", async (t) => {
+  const previous = process.env.MODEL_SERVICE_URL;
+  process.env.MODEL_SERVICE_URL = "http://127.0.0.1:8000";
+  t.after(() => {
+    if (previous === undefined) delete process.env.MODEL_SERVICE_URL;
+    else process.env.MODEL_SERVICE_URL = previous;
+  });
+  const user = await db.user.create({
+    data: {
+      name: "Uji riwayat",
+      email: "qa-history@example.test",
+      passwordHash: "not-a-login-hash",
+      role: "CASHIER",
+      status: "ACTIVE",
+    },
+  });
+  t.mock.method(globalThis, "fetch", async () =>
+    Response.json({
+      mode: "gemini_rag",
+      in_scope: true,
+      answer: "Periksa stok minimum.",
+      intent: "restock_recommendation",
+      confidence: 0.94,
+      prompt_version: "btjm-assistant-v1.0",
+      sources: [{ id: "policy-restock", title: "hidden", source: "/internal" }],
+      warning: "internal-only",
+    }),
+  );
+  const result = await assistantRequest(
+    user,
+    "Bagaimana cara restok untuk kontak uji@example.test?",
+  );
+  assert.equal(result.saved, true);
+  const rows = await assistantHistory(user.id);
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].topic, "Rekomendasi pengadaan");
+  assert.equal(rows[0].answer, result.answer);
+  assert.equal(rows[0].mode, "gemini_rag");
+  const id = rows[0].id;
+  const stored = await withRowActor(user.id, (tx) =>
+    tx.modelJob.findUniqueOrThrow({ where: { id } }),
+  );
+  assert.doesNotMatch(JSON.stringify(stored), /prompt|context|example.test|internal|hidden/);
+  assert.ok(!(await assistantHistory(owner)).some((row) => row.id === id));
+  await assert.rejects(assistantResult(user.id, id), { status: 404 });
+  await db.user.update({ where: { id: user.id }, data: { role: "OWNER" } });
+  assert.deepEqual(await assistantHistory(user.id), []);
+  assert.equal(await saveModelAnswer(user, { topic: "Stok", mode: "gemini", answer: "Periksa stok." }), false);
+  await db.user.update({ where: { id: user.id }, data: { role: "CASHIER" } });
+  await withRowActor(user.id, (tx) =>
+    tx.modelJob.update({
+      where: { id },
+      data: { finishedAt: new Date(Date.now() - 8 * 86_400_000) },
+    }),
+  );
+  assert.deepEqual(await assistantHistory(user.id), []);
 });
 
 test("ringkasan membaca seluruh antrean dan saldo mutasi, dengan cakupan per peran", async () => {
@@ -1643,4 +1709,36 @@ test("akhiri sesi lain hanya untuk akun sendiri, setelah konfirmasi", async () =
   assert.equal((await activeSessions(account.id, here)).others, 0);
   await assert.rejects(activeSessions(account.id, other), /Sesi berakhir/);
   assert.equal((await activeSessions(owner, outside)).expiresAt.getTime(), expiresAt.getTime());
+});
+
+test("ringkasan penjualan disimpan dengan sumber dan filter milik pemilik", async (t) => {
+  const previous = process.env.MODEL_SERVICE_URL;
+  process.env.MODEL_SERVICE_URL = "http://localhost:8000";
+  t.after(() => {
+    if (previous === undefined) delete process.env.MODEL_SERVICE_URL;
+    else process.env.MODEL_SERVICE_URL = previous;
+  });
+  const period = { source: "historical", from: "2024-01-01", to: "2024-01-31" };
+  const filters = { ...period, category: "Oli", status: "pending" };
+  t.mock.method(globalThis, "fetch", async (url: string, init: RequestInit) => {
+    assert.equal(url, "http://localhost:8000/generate/key-insights");
+    const body = JSON.parse(String(init.body));
+    assert.equal(body.transaksi, 21);
+    assert.equal(body.pendapatan, 3978000);
+    return Response.json({
+      sumber_teks: "gemini", model_genai: "model-uji",
+      paragraf: "**21 nota** senilai Rp 3.978.000.",
+    });
+  });
+  const result = await ownerInsight(owner, filters);
+  assert.equal(result.saved, true);
+  const saved = (await assistantHistory(owner)).find(row => row.topic === "Analisis penjualan · Menunggu · Oli");
+  assert.ok(saved);
+  assert.equal(saved.mode, "gemini");
+  assert.equal(saved.answer, "**21 nota** senilai Rp3.978.000.");
+  assert.deepEqual(saved.period, period);
+  const stored = await db.modelJob.findUniqueOrThrow({ where: { id: saved.id } });
+  assert.equal(stored.status, "SUCCEEDED");
+  assert.equal(stored.userId, owner);
+  assert.ok(!JSON.stringify(stored.input).includes("item_teratas"));
 });

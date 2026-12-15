@@ -1087,10 +1087,12 @@ function InsightSummary({
         )}
       </p>
       {result && (
-        <small className="muted">
+        <small className="muted" role="status">
           {result.sumber_teks === "gemini"
             ? "Ringkasan AI"
             : "Ringkasan otomatis"}
+          {result.saved === true && " · Tersimpan di Asisten bengkel → Riwayat jawaban"}
+          {result.saved === false && " · Belum tersimpan di riwayat"}
           {result.peringatan ? " · " + result.peringatan : ""}
         </small>
       )}

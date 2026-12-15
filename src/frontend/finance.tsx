@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useRef, useState } from "react";
-import { reviewCloses } from "@/lib/workshop-handoff";
+import { largestDifference, reviewCloses } from "@/lib/workshop-handoff";
 import {
   Wallet,
   TrendingUp,
@@ -95,6 +95,7 @@ export function Finance() {
     });
   }
   const closes = owner ? reviewCloses(data.closes, closeFilter) : [];
+  const peak = largestDifference(closes);
   return (
     <>
       <FormError
@@ -515,10 +516,30 @@ export function Finance() {
             >
               <option value="all">Semua penutupan</option>
               <option value="unbalanced">Ada selisih</option>
-              <option value="short">Uang fisik kurang</option>
-              <option value="over">Uang fisik lebih</option>
+              <option value="short">
+                Uang fisik kurang ({reviewCloses(data.closes, "short").length})
+              </option>
+              <option value="over">
+                Uang fisik lebih ({reviewCloses(data.closes, "over").length})
+              </option>
             </select>
           </div>
+          {peak && (
+            <p className="small mb-3">
+              Selisih terbesar pada pilihan ini{" "}
+              <strong>
+                {peak.difference < 0 ? "kurang" : "lebih"}{" "}
+                {money(Math.abs(peak.difference))}
+              </strong>{" "}
+              pada {dateLabel(peak.date)}.{" "}
+              <button
+                className="text-link py-2"
+                onClick={() => reviewCashDay(peak.date)}
+              >
+                Periksa transaksi hari itu
+              </button>
+            </p>
+          )}
           <div
             className="table-wrapper"
             tabIndex={0}

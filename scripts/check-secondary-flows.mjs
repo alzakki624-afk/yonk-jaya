@@ -278,6 +278,37 @@ try {
       caret: "initial",
     });
   }
+  // A second sign-in as the same operator must not discard a checkout.
+  const other = await context.newPage();
+  await other.goto(base + "/dashboard");
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto(base + "/kasir?buat=1");
+  const customer = page.getByLabel("Nama pelanggan", { exact: true });
+  await page.getByLabel("Cari barang untuk nota").waitFor();
+  await customer.fill("Latihan dua tab");
+  const hasDraft = () => page.evaluate(() =>
+    Object.keys(sessionStorage).some((key) => key.startsWith("yonk-checkout:draft:")),
+  );
+  await expect.poll(hasDraft).toBe(true);
+  await other.evaluate(() => {
+    const actor = document.getElementById("main-content").dataset.workshopActor;
+    localStorage.setItem("yonk-session-change", actor);
+    localStorage.removeItem("yonk-session-change");
+  });
+  await other.locator('button[aria-label^="Akun "]').click();
+  await expect(customer).toHaveValue("Latihan dua tab");
+  assert.ok(await hasDraft());
+  const prompts = [];
+  page.on("dialog", async (d) => {
+    prompts.push(d.type());
+    await d.accept();
+  });
+  await other.getByRole("button", { name: "Keluar dari akun" }).click();
+  await page.waitForURL("**/login");
+  assert.deepEqual(prompts, []);
+  assert.equal(await hasDraft(), false);
+  await other.close();
+  pass("draf tetap saat akun sama dan ditutup saat keluar di tab lain");
   assert.equal(errors.length, 0);
 } catch (error) {
   await page

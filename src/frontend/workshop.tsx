@@ -9,7 +9,7 @@ import {
   useMemo,
   type ReactNode,
 } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import dynamic from "next/dynamic";
 import {
   LayoutDashboard,
@@ -193,7 +193,6 @@ export function Workshop({
     message: string;
     error: boolean;
   } | null>(null);
-  const router = useRouter();
   const params = useSearchParams();
   const [selection, setSelection] = useState<AnalysisSelection>(() => {
     const tab = params.get("tab");
@@ -273,12 +272,18 @@ export function Workshop({
     document.documentElement.dataset.theme = next;
   };
   const actor = workspaceActor(user);
+  const [sessionEnded, setSessionEnded] = useState(false);
+  useEffect(() => {
+    if (!sessionEnded) return;
+    // Unmount the checkout and its unsaved-changes prompt before navigating.
+    clearCheckoutStorage();
+    window.location.replace("/login");
+  }, [sessionEnded]);
   useEffect(() => {
     function onAccountChange(event: StorageEvent) {
       if (event.key !== sessionChangeKey || event.storageArea !== localStorage) return;
       if (!sessionChanged(actor, event.newValue)) return;
-      clearCheckoutStorage();
-      window.location.replace("/login");
+      setSessionEnded(true);
     }
     function restore(event: PageTransitionEvent) {
       if (event.persisted) window.location.reload();
@@ -294,9 +299,7 @@ export function Workshop({
     try {
       await api("auth/logout", "POST");
       announceSessionChange("logout");
-      clearCheckoutStorage();
-      router.replace("/login");
-      router.refresh();
+      setSessionEnded(true);
     } catch (e) {
       notify((e as Error).message, true);
     }
@@ -410,6 +413,7 @@ export function Workshop({
       );
     }
   }
+  if (sessionEnded) return <LoadingRows label="Menutup ruang kerja" />;
   const connected = syncStatus === "Pembaruan langsung aktif";
   const lastRead = lastSynced ? timeLabel(lastSynced) + " WIB" : "";
   const syncLabel = refreshing ? "Memperbarui" :

@@ -46,7 +46,7 @@ import type {
 import { canOpenModule } from "@/lib/access";
 import { api } from "@/lib/client";
 import { clearCheckoutStorage } from "@/lib/checkout-storage";
-import { announceSessionChange, sessionChangeKey, workspaceActor } from "@/lib/workspace-actor";
+import { announceSessionChange, sessionChanged, sessionChangeKey, workspaceActor } from "@/lib/workspace-actor";
 import { WorkspaceQueries } from "./workspace-queries";
 import { LoadingRows } from "./loading-rows";
 import "./workspace-tools.css";
@@ -272,9 +272,11 @@ export function Workshop({
     localStorage.setItem("yonk-theme", next);
     document.documentElement.dataset.theme = next;
   };
+  const actor = workspaceActor(user);
   useEffect(() => {
     function onAccountChange(event: StorageEvent) {
       if (event.key !== sessionChangeKey || event.storageArea !== localStorage) return;
+      if (!sessionChanged(actor, event.newValue)) return;
       clearCheckoutStorage();
       window.location.replace("/login");
     }
@@ -287,11 +289,11 @@ export function Workshop({
       window.removeEventListener("storage", onAccountChange);
       window.removeEventListener("pageshow", restore);
     };
-  }, []);
+  }, [actor]);
   const logout = async () => {
     try {
       await api("auth/logout", "POST");
-      announceSessionChange();
+      announceSessionChange("logout");
       clearCheckoutStorage();
       router.replace("/login");
       router.refresh();
@@ -515,7 +517,7 @@ export function Workshop({
             </button>
           </div>
         </header>
-        <main id="main-content" className="page-enter" data-workshop-actor={workspaceActor(user)}>
+        <main id="main-content" className="page-enter" data-workshop-actor={actor}>
           <div className="workspace-meta">
             <div className="breadcrumb workspace-trail">
               <span>Ruang kerja</span>

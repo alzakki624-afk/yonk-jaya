@@ -25,7 +25,7 @@ export function DiscountImpact({
         error={
           result
             ? ""
-            : `Masukkan angka bulat dari 0 hingga ${money(revenue)} tanpa tanda pemisah.`
+            : `Masukkan angka bulat dari 0 hingga ${money(Math.floor(revenue))} tanpa tanda pemisah.`
         }
       >
         <input

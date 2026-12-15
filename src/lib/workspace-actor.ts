@@ -20,9 +20,15 @@ export function assertWorkspaceActor(expected: string | null, user: Actor) {
   }
 }
 
-export function announceSessionChange() {
+export function sessionChanged(actor: string, next: string | null) {
+  // Removal of the transient key sends a second event with a null value.
+  return next !== null && next !== actor;
+}
+
+export function announceSessionChange(next: string) {
   try {
-    localStorage.setItem(sessionChangeKey, String(Date.now()));
+    localStorage.setItem(sessionChangeKey, next);
+    localStorage.removeItem(sessionChangeKey);
   } catch {
     // The API still checks the active account when storage is disabled.
   }

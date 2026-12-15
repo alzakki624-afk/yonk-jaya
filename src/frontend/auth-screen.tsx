@@ -78,12 +78,12 @@ export function AuthScreen({
     setBusy(true);
     try {
       if (mode === "login") {
-        await api("auth/login", "POST", {
+        const { actor } = await api<{ actor: string }>("auth/login", "POST", {
           email,
           password,
           remember: fields.has("remember"),
         });
-        announceSessionChange();
+        if (actor) announceSessionChange(actor);
         router.replace("/dashboard");
         router.refresh();
       } else {

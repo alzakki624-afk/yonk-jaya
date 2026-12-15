@@ -56,7 +56,7 @@ Pada perangkat pribadi, pilihan **Tetap masuk 30 hari** memungkinkan pengguna me
 
 ## Bekerja di bengkel
 
-Di ponsel, tombol ungu menandai halaman aktif. Ketuk **Lainnya** untuk membuka menu sesuai peran. Saat Anda membuka halaman seperti Analisis, posisi terakhir menampilkan ikon dan nama halaman tersebut. Ketuk lagi untuk berpindah modul. [Lihat tema Clear](docs/previews/dashboard-390.png) · [Lihat tema Tinted](docs/previews/dashboard-tinted-390.png)
+Di ponsel, ikon ungu yang sedikit terangkat menandai halaman aktif. Ketuk **Lainnya** untuk membuka menu sesuai peran. Saat Anda membuka halaman seperti Analisis, posisi terakhir menampilkan ikon dan nama halaman tersebut. Ketuk lagi untuk berpindah modul. [Lihat tema Clear](docs/previews/dashboard-390.png) · [Lihat tema Tinted](docs/previews/dashboard-tinted-390.png)
 
 - **Stok & Lokasi** membantu menemukan barang di batas minimum, membandingkan harga dan menyalin daftar belanja per rak. Jumlah usulan cukup untuk melewati batas minimum satu unit. Sesuaikan dengan kebutuhan bengkel sebelum memesan.
 - **Kasir** dapat mengambil barang dari nota lunas kendaraan sebagai acuan. Periksa harga dan jumlah tersedia pada katalog saat ini. Gunakan saran beban teringan untuk membantu memilih montir.

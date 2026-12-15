@@ -46,6 +46,7 @@ import type {
 import { canOpenModule } from "@/lib/access";
 import { api } from "@/lib/client";
 import { clearCheckoutStorage } from "@/lib/checkout-storage";
+import { announceSessionChange, sessionChangeKey, workspaceActor } from "@/lib/workspace-actor";
 import { WorkspaceQueries } from "./workspace-queries";
 import { LoadingRows } from "./loading-rows";
 import "./workspace-tools.css";
@@ -58,13 +59,20 @@ import { Overview } from "./overview";
 import { Inventory } from "./inventory";
 import { Cashier } from "./cashier";
 import { Mechanics } from "./mechanics";
-import { Finance } from "./finance";
 import {
   NotificationInbox,
   useInbox,
   type InboxData,
 } from "./notification-inbox";
-import { Settings, Guide } from "./settings";
+const Finance = dynamic(() => import("./finance").then(m => m.Finance), {
+  loading: () => <LoadingRows label="Memuat keuangan" />,
+});
+const Settings = dynamic(() => import("./settings").then(m => m.Settings), {
+  loading: () => <LoadingRows label="Memuat pengaturan" />,
+});
+const Guide = dynamic(() => import("./settings").then(m => m.Guide), {
+  loading: () => <LoadingRows label="Memuat panduan" />,
+});
 
 const StreamlitModal = dynamic(() => import("./streamlit-modal").then(m => m.StreamlitModal));
 const WorkspaceSearch = dynamic(() => import("./workspace-search").then(m => m.WorkspaceSearch), {
@@ -264,9 +272,26 @@ export function Workshop({
     localStorage.setItem("yonk-theme", next);
     document.documentElement.dataset.theme = next;
   };
+  useEffect(() => {
+    function onAccountChange(event: StorageEvent) {
+      if (event.key !== sessionChangeKey || event.storageArea !== localStorage) return;
+      clearCheckoutStorage();
+      window.location.replace("/login");
+    }
+    function restore(event: PageTransitionEvent) {
+      if (event.persisted) window.location.reload();
+    }
+    window.addEventListener("storage", onAccountChange);
+    window.addEventListener("pageshow", restore);
+    return () => {
+      window.removeEventListener("storage", onAccountChange);
+      window.removeEventListener("pageshow", restore);
+    };
+  }, []);
   const logout = async () => {
     try {
       await api("auth/logout", "POST");
+      announceSessionChange();
       clearCheckoutStorage();
       router.replace("/login");
       router.refresh();
@@ -490,7 +515,7 @@ export function Workshop({
             </button>
           </div>
         </header>
-        <main id="main-content" className="page-enter">
+        <main id="main-content" className="page-enter" data-workshop-actor={workspaceActor(user)}>
           <div className="workspace-meta">
             <div className="breadcrumb workspace-trail">
               <span>Ruang kerja</span>

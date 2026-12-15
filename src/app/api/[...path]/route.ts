@@ -16,6 +16,7 @@ import { db } from "@/backend/db";
 import {
   requireRole,
   requireUser,
+  currentUser,
   createSession,
   destroySession,
   rateLimit,
@@ -37,6 +38,7 @@ import {
 import { acquireRequest } from "@/backend/capacity";
 import { applicationUrls } from "@/backend/environment";
 import { AppError } from "@/lib/errors";
+import { actorHeader, assertWorkspaceActor } from "@/lib/workspace-actor";
 import * as service from "@/backend/services";
 import { localDate } from "@/lib/format";
 import { getSettings, saveSettings } from "@/backend/settings";
@@ -222,11 +224,17 @@ async function handle(req: NextRequest, context: Context) {
       });
       return json({ ok: true });
     }
+    const expectedActor = req.headers.get(actorHeader);
     if (method === "POST" && route === "auth/logout") {
+      if (expectedActor !== null) {
+        const active = await currentUser();
+        if (active) assertWorkspaceActor(expectedActor, active);
+      }
       await destroySession();
       return json({ ok: true });
     }
     const user = await requireUser();
+    assertWorkspaceActor(expectedActor, user);
     await rateLimit(
       method === "GET" ? "api-read" : "api-write",
       user.id,

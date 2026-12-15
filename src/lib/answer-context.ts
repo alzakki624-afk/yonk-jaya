@@ -6,6 +6,18 @@ type Entry = Pick<
   "mode" | "period" | "finishedAt" | "topic"
 >;
 
+// Group by the time the answer was saved, independently of its report period.
+export function answersByDay(rows: AnswerHistory) {
+  const days = new Map<string, AnswerHistory>();
+  for (const row of rows) {
+    const date = localDate(new Date(row.finishedAt));
+    const group = days.get(date);
+    if (group) group.push(row);
+    else days.set(date, [row]);
+  }
+  return days;
+}
+
 // History has no per-SKU input. A newer product timestamp can only show
 // that the catalog changed, not that a specific recommendation is wrong.
 export function answerContext(

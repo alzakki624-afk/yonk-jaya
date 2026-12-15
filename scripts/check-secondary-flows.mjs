@@ -1,3 +1,4 @@
+import { captureWorkspace } from "./workspace-preview.mjs";
 import "dotenv/config";
 import { chromium, expect } from "@playwright/test";
 import assert from "node:assert/strict";
@@ -328,9 +329,8 @@ try {
   await page.getByLabel("Nama lengkap", { exact: true }).waitFor();
   for (const width of [1440, 834, 390]) {
     await page.setViewportSize({ width, height: width === 1440 ? 1000 : 844 });
-    await page.screenshot({
+    await captureWorkspace(page, {
       path: `docs/previews/pengaturan-${width}.png`,
-      fullPage: true,
       caret: "initial",
     });
   }

@@ -1,3 +1,4 @@
+import { captureWorkspace } from "./workspace-preview.mjs";
 ﻿import "dotenv/config";
 import { chromium, expect as baseExpect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
@@ -297,10 +298,8 @@ try {
         );
         if ((path === "dashboard" || path === "pengaturan") && width !== 834) {
           await rolePage.evaluate(() => document.fonts.ready);
-          await rolePage.screenshot({
+          await captureWorkspace(rolePage, {
             path: `docs/previews/${path === "dashboard" ? "dasbor" : "profil"}-${workspace}-${width}.png`,
-            fullPage: true,
-            animations: "disabled",
           });
         }
       }

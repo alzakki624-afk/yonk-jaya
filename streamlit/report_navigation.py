@@ -29,7 +29,9 @@ def report_help(report):
                 "3. Aktifkan **Ringkasan per lokasi**. Periksa rak dengan barang habis terlebih dahulu. "
                 "Kolom **Tambah** dihitung per barang. Jika stok 2 dan batas minimum 3, "
                 "tambahan 2 membuat stok menjadi 4.\n"
-                "4. Periksa jumlah dan nilai stok hasil pencarian. Klik **Atur ulang filter** "
+                "4. Buka **Salin daftar belanja per rak** dan ketuk ikon salin. Daftar hanya memuat "
+                "barang habis atau menipis sesuai filter, tanpa harga.\n"
+                "5. Periksa jumlah dan nilai stok hasil pencarian. Klik **Atur ulang filter** "
                 "untuk melihat semua barang aktif yang lolos pemeriksaan."
             )
             st.markdown("Data diperbarui setiap **2 detik**. Pencarian hanya berlaku di tampilan ini. "

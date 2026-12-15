@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { matchesCatalogCheck, shoppingList } from "../src/lib/catalog-check";
-import { answerContext } from "../src/lib/answer-context";
+import { answerContext, answersByDay } from "../src/lib/answer-context";
+import { searchAnswers } from "../src/lib/answer-search";
 import { productSchema } from "../src/lib/schemas";
 
 const item = {
@@ -69,6 +70,27 @@ const stock = {
   topic: "Prediksi dan pengadaan stok",
   finishedAt: "2026-12-15T18:00:00Z",
 } as const;
+
+test("filter tanggal pembuatan WIB memisahkan periode laporan dan mempertahankan urutan riwayat", () => {
+  const latest = { ...stock, id: "1", answer: "Pesan oli" };
+  const report = {
+    id: "2",
+    mode: "gemini",
+    topic: "Analisis penjualan",
+    answer: "Penjualan oli",
+    period: { source: "historical", from: "2024-01-01", to: "2024-01-31" },
+    finishedAt: "2026-12-15T17:00:00Z",
+  } as const;
+  const prior = { ...latest, id: "3", finishedAt: "2026-12-15T16:59:59Z" };
+  const days = answersByDay([latest, report, prior]);
+  assert.deepEqual([...days.keys()], ["2026-12-16", "2026-12-15"]);
+  const today = days.get("2026-12-16")!;
+  assert.deepEqual(today, [latest, report]);
+  assert.deepEqual(days.get("2026-12-15"), [prior]);
+  assert.deepEqual(searchAnswers(today, "oli", "prediction"), [latest]);
+  assert.deepEqual(searchAnswers(today, "Januari 2024", "gemini"), [report]);
+});
+
 test("riwayat prediksi mengikuti pergantian tanggal WIB dan pembaruan katalog", () => {
   const time = Date.parse(stock.finishedAt);
   assert.equal(answerContext(stock, "2026-12-16", time).review, false);

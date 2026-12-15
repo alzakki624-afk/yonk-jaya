@@ -191,14 +191,25 @@ def inventory_review(stock):
         st.caption("Semua barang yang ditampilkan masih di atas batas minimum.")
         return
     needs["Tambah"] = needs.minimum - needs.stock + 1
+    needs = needs.sort_values(["location", "stock", "sku"])
     st.markdown("**Jumlah tambahan per barang**")
     st.caption("Kolom Tambah menunjukkan jumlah agar stok satu satuan di atas batas minimum. "
                "Cocokkan dengan Hitung stok fisik di peta rak YONK JAYA sebelum memesan. "
                "Laporan ini tidak mengubah stok atau mengirim pesanan.")
-    st.dataframe(needs.sort_values(["location", "stock", "sku"]).rename(columns={
+    st.dataframe(needs.rename(columns={
         "location": "Lokasi", "sku": "SKU", "name": "Nama barang", "stock": "Stok",
         "minimum": "Batas minimum", "unit": "Satuan",
     }), hide_index=True)
+    with st.expander("Salin daftar belanja per rak"):
+        st.caption(f"Gunakan ikon salin untuk menyalin {len(needs)} jenis barang sesuai filter, tanpa harga.")
+        racks = []
+        for location, items in needs.groupby("location", sort=False):
+            lines = [location]
+            for item in items.itertuples(index=False):
+                lines.append(f"• {item.sku} · {item.name} · {location} | Sisa {item.stock} · "
+                             f"Minimum {item.minimum} | Tambah {item.Tambah} {item.unit}")
+            racks.append("\n".join(lines))
+        st.code("\n\n".join(racks), language=None, wrap_lines=True)
 
 
 @st.fragment(run_every="2s")

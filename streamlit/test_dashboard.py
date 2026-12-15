@@ -189,16 +189,27 @@ class DashboardTests(unittest.TestCase):
             needs = app.dataframe[1].value.set_index("SKU")
             self.assertEqual({"A": 1, "B": 2, "D": 1}, needs["Tambah"].to_dict())
             self.assertEqual("liter", needs.at["B", "Satuan"])
+            self.assertEqual("Salin daftar belanja per rak", app.expander[-1].label)
+            busi = "• D · Busi 3 · Rak 1 | Sisa 1 · Minimum 1 | Tambah 1 pcs"
+            self.assertEqual(
+                f"Rak 1\n{busi}\n• B · Oli · Rak 1 | Sisa 2 · Minimum 3 | Tambah 2 liter\n\n"
+                "Rak 10\n• A · Busi · Rak 10 | Sisa 0 · Minimum 0 | Tambah 1 pcs",
+                app.code[0].value,
+            )
+            app.selectbox(key="stock_condition").set_value("Aman").run(timeout=120)
+            self.assertFalse(list(app.code))
             app.selectbox(key="stock_location").set_value("Rak 1").run(timeout=120)
             app.button(key="stock_attention").click().run(timeout=120)
             self.assertEqual(["B", "D"], app.dataframe[-1].value["SKU"].tolist())
             self.assertEqual("Rp9.000", app.metric[1].value)
             app.text_input(key="stock_query").set_value("MESIN  busi").run(timeout=120)
             self.assertEqual(["D"], app.dataframe[-1].value["SKU"].tolist())
+            self.assertEqual(f"Rak 1\n{busi}", app.code[0].value)
             self.assertNotIn("stock_location", app.query_params)
             stock["location"] = "Rak 10"
             app.run(timeout=120)
             self.assertFalse(list(app.dataframe))
+            self.assertFalse(list(app.code))
             self.assertEqual("Rak 1", app.selectbox(key="stock_location").value)
             app.button(key="reset_inventory").click().run(timeout=120)
             self.assertEqual(4, len(app.dataframe[-1].value))
@@ -207,6 +218,7 @@ class DashboardTests(unittest.TestCase):
             self.assertFalse(list(app.dataframe))
             self.assertFalse(list(app.metric))
             self.assertFalse(list(app.toggle))
+            self.assertFalse(list(app.code))
 
     def test_archive_links_preserve_one_day_and_clip_only_overlapping_periods(self):
         context = SimpleNamespace(is_embedded=True, url="https://example.org/", theme=SimpleNamespace(type="light"))

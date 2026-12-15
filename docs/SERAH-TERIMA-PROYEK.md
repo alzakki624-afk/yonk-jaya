@@ -12,6 +12,12 @@ YONK JAYA menghubungkan meja kasir, rak barang, pekerjaan montir, dan pembukuan 
 | Pengguna | Pemilik bengkel, kasir, dan montir dengan akun pribadi |
 | Dokumen tim | Gunakan tautan Use Case dan Project Plan milik tim. Salin identitas anggota dari draf resmi, lalu konfirmasi status anggota, nama advisor, dan tanggal mentoring. |
 
+### Contoh pemeriksaan saat serah terima
+
+1. Masukkan nomor kendaraan pada nota baru. Jika ada tagihan di antara 20 nota terbaru, cocokkan tanggal, pelanggan, dan nominal. Buka **Periksa**. Tombol **Bayar nota** tersedia untuk pekerjaan yang siap dibayar. Draf baru tetap terpisah. Periksa daftar nota untuk menelusuri transaksi yang lebih lama.
+2. Buka **Asisten bengkel → Riwayat jawaban**. Bila ada hasil dari beberapa hari, pilih **Tanggal dibuat (WIB)**. Tanggal tersebut menunjukkan waktu sistem menyimpan jawaban. Periode penjualan yang dibahas bisa berbeda.
+3. Pada laporan **Persediaan saat ini** di Streamlit, pilih lokasi dan kondisi stok. Aktifkan **Ringkasan per lokasi**. Bila ada kekurangan, buka **Salin daftar belanja per rak**. Cocokkan kode, satuan, dan kebutuhan dengan hasil filter yang sama di web. Menyalin daftar tidak memesan barang atau mengubah persediaan.
+
 ## 2. Ringkasan hasil proyek
 
 Bengkel Terus Jaya Motor mencatat penjualan dan ongkos montir secara manual. Saat kasir harus bertanya kepada pemilik tentang harga atau lokasi suku cadang, pelanggan ikut menunggu. Di YONK JAYA, kasir mencari barang dan rak, memeriksa nota kendaraan yang kembali, lalu memilih montir berdasarkan antreannya. Montir menerima pemberitahuan dan memperbarui tugasnya. Setelah seluruh jasa selesai, kasir menerima pembayaran pada nota yang sama. Pelunasan mengurangi stok, menambah penerimaan dan memperbarui laporan penjualan. Pemilik dapat mencocokkan penerimaan QRIS atau transfer dengan laporan bank dan memeriksa kebutuhan belanja per rak.

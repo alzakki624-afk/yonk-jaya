@@ -164,6 +164,8 @@ export async function updateProduct(
   return transaction(async (tx) => {
     const old = await tx.product.findUnique({ where: { id } });
     if (!old || !old.active) throw new AppError("Barang tidak ditemukan.", 404);
+    if (data.category !== old.category)
+      productSchema.shape.category.parse(data.category);
     if (
       old.needsReview &&
       !(await tx.user.findFirst({

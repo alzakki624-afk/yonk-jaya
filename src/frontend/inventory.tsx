@@ -1,6 +1,6 @@
 "use client";
 import { WindowedProducts } from "./windowed-products";
-import { useMemo, useState } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 import { useSearchParams } from "next/navigation";
 import {
   Boxes,
@@ -30,7 +30,10 @@ import {
   matchesCatalogCheck,
   shoppingList,
 } from "@/lib/catalog-check";
+const subscribe = () => () => {};
 export function Inventory() {
+  // Keep the server-rendered catalog, but don't lose typing before hydration.
+  const ready = useSyncExternalStore(subscribe, () => true, () => false);
   const { data, reviewProducts, user, open, notify, syncStatus } =
     useWorkshop();
   const params = useSearchParams();
@@ -215,6 +218,7 @@ export function Inventory() {
         </div>
         <div className="filter-control">
           <select
+            disabled={!ready}
             value={category}
             onChange={(e) => {
               setCategory(e.target.value);
@@ -230,6 +234,7 @@ export function Inventory() {
         </div>
         <div className="filter-control">
           <select
+            disabled={!ready}
             value={location}
             onChange={(e) => {
               setLocation(e.target.value);
@@ -246,6 +251,7 @@ export function Inventory() {
         <div className="search-box">
           <Search size={16} />
           <input
+            disabled={!ready}
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);
@@ -258,6 +264,7 @@ export function Inventory() {
         <button
           className="icon-button"
           aria-label="Filter lanjutan barang"
+          disabled={!ready}
           onClick={() => setFilters(true)}
         >
           <SlidersHorizontal size={17} />

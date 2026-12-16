@@ -24,6 +24,7 @@ import { NotchedPanel } from "./notched-panel";
 import { money, number } from "@/lib/format";
 import { stockState } from "@/lib/business";
 import { catalogMatch } from "@/lib/stock-locations";
+import { restockEstimate } from "@/lib/workday";
 import {
   catalogChecks,
   matchesCatalogCheck,
@@ -82,6 +83,10 @@ export function Inventory() {
         ? shoppingList(products)
         : null,
     [products, activeCheck],
+  );
+  const estimate = useMemo(
+    () => (user.role === "OWNER" && list ? restockEstimate(products) : null),
+    [user.role, list, products],
   );
   async function copyList() {
     if (!list?.text) return;
@@ -284,6 +289,26 @@ export function Inventory() {
                 lokasi terpilih. Target belanja satu unit di atas batas minimum.
                 Periksa stok fisik sebelum memesan.
               </p>
+              {user.role === "OWNER" && (
+                <p className="small wrap-anywhere">
+                  {estimate ? (
+                    <>
+                      Perkiraan belanja <strong>{money(estimate.total)}</strong>
+                      {estimate.empty > 0 &&
+                        estimate.empty < estimate.total && (
+                          <>
+                            , termasuk <strong>{money(estimate.empty)}</strong>{" "}
+                            untuk barang habis
+                          </>
+                        )}
+                      . Berdasarkan harga beli tercatat. Salinan daftar tetap
+                      tanpa harga.
+                    </>
+                  ) : (
+                    "Perkiraan belum tersedia. Periksa harga beli dan jumlah barang."
+                  )}
+                </p>
+              )}
               <details className="small">
                 <summary className="cursor-pointer py-2 font-semibold">
                   Lihat daftar belanja per rak

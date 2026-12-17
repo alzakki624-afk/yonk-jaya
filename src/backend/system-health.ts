@@ -10,6 +10,7 @@ import { streamlitOrigin } from "../lib/streamlit";
 type Probe = {
   status: "ready" | "tested" | "partial" | "failed" | "unknown";
   detail: string;
+  recovery?: "open-dashboard";
 };
 
 const healthSchema = z.object({
@@ -99,6 +100,14 @@ export async function dashboardHealth(address: string): Promise<Probe> {
       return {
         status: "ready",
         detail: "Server merespons. Periksa login dan isi laporan di Analisis.",
+      };
+    // Cloud returned 400 while sleeping and 503 while starting. Neither status
+    // proves sleep, and an HTML sign-in page never proves readiness.
+    if (base && (response.status === 400 || response.status === 503))
+      return {
+        status: response.status === 503 ? "failed" : "unknown",
+        recovery: "open-dashboard",
+        detail: `HTTP ${response.status}. Buka dasbor. Jika muncul “Yes, get this app back up!”, pilih tombol itu. Tunggu sampai laporan terbuka, lalu kembali dan pilih Periksa lagi.`,
       };
     if (response.status >= 500)
       return {

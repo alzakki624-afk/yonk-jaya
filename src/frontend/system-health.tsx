@@ -5,6 +5,7 @@ import { Activity } from "lucide-react";
 import type { HealthReport } from "@/backend/system-health";
 import { api } from "@/lib/client";
 import { dateLabel, timeLabel } from "@/lib/format";
+import { streamlitOrigin } from "@/lib/streamlit";
 import { Badge, Button, FormError } from "./ui";
 import { useWorkshop } from "./workshop";
 
@@ -80,13 +81,23 @@ export function SystemHealth() {
         {current && (
           <>
             <ul className="mt-4 grid gap-4 sm:grid-cols-2">
-              {current.checks.map(({ name, status, detail }) => (
+              {current.checks.map(({ name, status, detail, recovery }) => (
                 <li key={name} className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <strong>{name}</strong>
                     <Badge tone={labels[status][1]}>{labels[status][0]}</Badge>
                   </div>
                   <p className="small muted mt-2">{detail}</p>
+                  {recovery === "open-dashboard" && (
+                    <a
+                      className="button secondary mt-2"
+                      href={streamlitOrigin + "/?embed=true&laporan=Arsip+penjualan"}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Buka dasbor di tab baru
+                    </a>
+                  )}
                 </li>
               ))}
             </ul>

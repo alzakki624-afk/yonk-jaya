@@ -127,6 +127,26 @@ try {
     await page
       .getByLabel("Nama pelanggan", { exact: true })
       .fill("Pelanggan uji");
+    const quantityButton = page.getByRole("button", { name: /^Ubah jumlah .+, saat ini / }).first();
+    await quantityButton.click();
+    const quantityModal = page.getByRole("dialog", { name: "Ubah jumlah barang" });
+    const amount = quantityModal.locator("input");
+    const applyQuantity = quantityModal.getByRole("button", { name: "Terapkan jumlah" });
+    for (const invalid of ["", "-1", "0", "1.5", "1001"]) {
+      await amount.fill(invalid);
+      await expect(applyQuantity).toBeDisabled();
+    }
+    await amount.fill("1");
+    await applyQuantity.click();
+    await expect(quantityModal).toHaveCount(0);
+    await expect(quantityButton).toHaveText("1");
+    const estimate = page.locator(".cart details").filter({ hasText: "Estimasi biaya untuk pelanggan" });
+    await estimate.locator("summary").click();
+    await expect(estimate.getByText(/Total estimasi/)).toBeVisible();
+    await expect(estimate).not.toContainText("Pelanggan uji");
+    await expect(estimate).toContainText("tidak berlaku sebagai bukti pembayaran");
+    await estimate.locator("summary").click();
+    console.log("PASS customer estimate and quantity review", width);
     await page.getByRole("button", { name: "Lanjut ke pembayaran" }).click();
     await expect(page.getByRole("dialog")).toBeVisible();
     await page.getByRole("button", { name: "Tutup dialog" }).click();

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { db } from "./db";
+import { assistantHistory } from "./assistant-history";
 import { requestModel } from "./model-service";
 import { setSystemActor } from "./row-access";
 import { verifyRestock } from "./stock-model";
@@ -283,14 +284,39 @@ export async function stockWorkerHealth(): Promise<Probe> {
   }
 }
 
-export async function systemHealth() {
-  const [model, { database, dashboard }, stock] = await Promise.all([
+// Reuse the history reader's account, role and retention checks. Configuration
+// alone does not prove a Gemini result was saved. Never return answer content.
+export async function genaiPersistence(
+  ownerId: string,
+  readHistory = assistantHistory,
+) {
+  try {
+    const rows = await readHistory(ownerId);
+    const saved = rows.filter(
+      (row) => row.mode === "gemini" || row.mode === "gemini_rag",
+    );
+    // The history reader returns the newest answers first.
+    if (!saved.length) return { status: "unverified" } as const;
+    return {
+      status: "stored",
+      count: saved.length,
+      latest: saved[0].finishedAt,
+    } as const;
+  } catch {
+    return { status: "unavailable" } as const;
+  }
+}
+
+export async function systemHealth(ownerId: string) {
+  const [model, { database, dashboard }, stock, genai] = await Promise.all([
     modelHealth(),
     workshopHealth(),
     stockWorkerHealth(),
+    genaiPersistence(ownerId),
   ]);
   return {
     checkedAt: new Date().toISOString(),
+    genai,
     checks: [
       { name: "PostgreSQL", ...database },
       { name: "Streamlit", ...dashboard },

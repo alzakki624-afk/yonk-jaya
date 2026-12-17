@@ -17,12 +17,18 @@ const labels = {
 };
 
 export function SystemHealth() {
-  const { syncStatus, data } = useWorkshop();
-  const [report, setReport] = useState<HealthReport>();
+  const { syncStatus, data, user, open } = useWorkshop();
+  const [report, setReport] = useState<{
+    ownerId: string;
+    address: string;
+    result: HealthReport;
+  }>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [address, setAddress] = useState("");
-  const current = address === data.settings.streamlitUrl ? report : undefined;
+  const current =
+    report?.ownerId === user.id && report.address === data.settings.streamlitUrl
+      ? report.result
+      : undefined;
 
   async function check() {
     setBusy(true);
@@ -30,8 +36,11 @@ export function SystemHealth() {
     setReport(undefined);
     try {
       const response = await api<HealthReport>("system/health");
-      setAddress(data.settings.streamlitUrl);
-      setReport(response);
+      setReport({
+        ownerId: user.id,
+        address: data.settings.streamlitUrl,
+        result: response,
+      });
     } catch {
       setError(
         "Pemeriksaan gagal. Periksa koneksi Anda dan coba lagi sebentar.",
@@ -81,6 +90,43 @@ export function SystemHealth() {
                 </li>
               ))}
             </ul>
+            {current.genai && (
+              <div className="mt-4 border-t border-current/15 pt-4">
+                <div className="flex flex-wrap items-center gap-2">
+                  <strong>Riwayat GenAI akun Anda</strong>
+                  {current.genai.status === "stored" ? (
+                    <Badge tone="success">Tersimpan</Badge>
+                  ) : (
+                    <Badge>Belum terverifikasi</Badge>
+                  )}
+                </div>
+                <p className="small muted mt-2">
+                  {current.genai.status === "stored" ? (
+                    <>
+                      Ada {current.genai.count} jawaban Gemini di riwayat.
+                      Terakhir disimpan pada {dateLabel(current.genai.latest)}{" "}
+                      pukul {timeLabel(current.genai.latest)} WIB.
+                    </>
+                  ) : current.genai.status === "unavailable" ? (
+                    "Riwayat belum dapat dibaca. Coba periksa lagi."
+                  ) : (
+                    "Belum terlihat jawaban Gemini di riwayat. Coba pilih saran tentang cara menentukan jumlah restok di asisten, lalu periksa lagi."
+                  )}
+                </p>
+                <p className="small muted mt-2">
+                  Pemeriksaan membaca hingga 20 jawaban terbaru dalam 7 hari
+                  terakhir tanpa mengirim pertanyaan baru.
+                </p>
+                <button
+                  type="button"
+                  className="text-link py-2"
+                  aria-haspopup="dialog"
+                  onClick={() => open({ kind: "assistant" })}
+                >
+                  Ke asisten bengkel
+                </button>
+              </div>
+            )}
             <p className="small muted mt-4">
               Diperiksa pada {dateLabel(current.checkedAt)} pukul{" "}
               {timeLabel(current.checkedAt)} WIB.

@@ -305,6 +305,10 @@ try {
               /^[a-f0-9]{64}$/.test(data.proof) && data.expiresAt > Date.now()) {
             element.textContent = "Akses diterima";
           }
+          if (data?.type === "yonk:report-refresh" && data.challenge === challenge &&
+              Object.keys(data).sort().join(",") === "challenge,type") {
+            element.dataset.refresh = "received";
+          }
         });
         window.top.postMessage({ type: "yonk:report-request", challenge }, origin);
       }, base);
@@ -323,6 +327,10 @@ try {
     await showReport(expected);
     const salesFrame = frame.contentFrame().frameLocator("iframe");
     await checkAccess(salesFrame);
+    // The normal connection recovery path fetches a fresh workspace snapshot.
+    // The nested frame must get only a wake-up signal, without an iframe reload.
+    await page.evaluate(() => window.dispatchEvent(new Event("online")));
+    await expect(salesFrame.locator("body")).toHaveAttribute("data-refresh", "received", { timeout: 15000 });
     // Follow the currently selected report, but never copy embed flags to a new tab.
     await salesFrame.locator("body").evaluate((_, origin) => {
       window.top.postMessage({

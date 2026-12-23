@@ -3,6 +3,7 @@ import { useState } from "react";
 import { api } from "@/lib/client";
 import type { Mechanic, User } from "@/lib/types";
 import { Button, Field, FormError, Modal } from "./ui";
+import { useMechanicPicker } from "./use-mechanic-picker";
 
 export type TeamDialog =
   | { kind: "create"; mechanic?: Mechanic }
@@ -22,7 +23,12 @@ export function TeamAccessDialog({
   saved: () => void;
 }) {
   const [role, setRole] = useState(account.role);
-  const [mechanicId, setMechanicId] = useState(account.mechanicId ?? "");
+  const profile = useMechanicPicker(
+    available,
+    account.mechanicId,
+    account.name,
+  );
+  const mechanicId = role === "MECHANIC" ? profile.id : "";
   const [confirmDisable, setConfirmDisable] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -36,6 +42,12 @@ export function TeamAccessDialog({
       : "Aktifkan kembali";
 
   async function save(disable: boolean) {
+    if (
+      busy ||
+      profile.editor ||
+      (!disable && role === "MECHANIC" && !profile.ready)
+    )
+      return;
     setBusy(true);
     setError("");
     try {
@@ -58,130 +70,119 @@ export function TeamAccessDialog({
 
   return (
     <Modal
-      title={confirmDisable ? "Nonaktifkan akun" : "Kelola akun tim"}
-      description={account.name + " · " + account.email}
+      title={
+        profile.editor
+          ? "Buat profil montir"
+          : confirmDisable
+            ? "Nonaktifkan akun"
+            : "Kelola akun tim"
+      }
+      description={
+        profile.editor
+          ? "Profil disimpan terpisah. Akses akun belum berubah."
+          : account.name + " · " + account.email
+      }
       onClose={() => {
-        if (!busy) close();
+        if (profile.editor) profile.back();
+        else if (!busy) close();
       }}
     >
-      {confirmDisable ? (
-        <div className="stack">
-          <p>
-            Akses ke aplikasi dan semua sesi masuk anggota ini akan berakhir.
-            Riwayat pekerjaannya tetap tersimpan.
-          </p>
-          <FormError error={error} />
-          <div className="modal-footer">
-            <Button
-              disabled={busy}
-              onClick={() => {
-                setError("");
-                setConfirmDisable(false);
-              }}
-            >
-              Pertahankan akses
-            </Button>
-            <Button variant="danger" busy={busy} onClick={() => save(true)}>
-              Ya, nonaktifkan
-            </Button>
-          </div>
-        </div>
-      ) : (
-        <form
-          className="stack"
-          onSubmit={(event) => {
-            event.preventDefault();
-            void save(false);
-          }}
-        >
-          <Field
-            label={`Peran ${account.name}`}
-            hint="Setelah akses berubah, pengguna perlu masuk kembali."
-          >
-            <select
-              value={role}
-              disabled={busy}
-              onChange={(e) => {
-                const next = e.target.value as "CASHIER" | "MECHANIC";
-                setRole(next);
-                setMechanicId(
-                  next === "MECHANIC" ? (account.mechanicId ?? "") : "",
-                );
-              }}
-            >
-              <option value="CASHIER">Kasir</option>
-              <option value="MECHANIC">Montir</option>
-            </select>
-          </Field>
-          {role === "MECHANIC" && (
-            <Field
-              label={`Profil montir untuk ${account.name}`}
-              hint="Akun ini akan melihat pekerjaan dan ongkos profil yang dipilih."
-            >
-              <select
-                value={mechanicId}
-                disabled={busy}
-                required
-                onChange={(e) => setMechanicId(e.target.value)}
-              >
-                <option value="">Pilih profil montir</option>
-                {available.map((m) => (
-                  <option key={m.id} value={m.id} disabled={!m.active}>
-                    {m.name}
-                    {!m.active ? " (nonaktif)" : ""}
-                  </option>
-                ))}
-              </select>
-            </Field>
-          )}
-          <div className="team-account-actions">
-            <Button
-              type="button"
-              disabled={busy}
-              onClick={() => select({ kind: "edit", account })}
-            >
-              Ubah identitas
-            </Button>
-            {active && (
+      {profile.editor ||
+        (confirmDisable ? (
+          <div className="stack">
+            <p>
+              Akses ke aplikasi dan semua sesi masuk anggota ini akan berakhir.
+              Riwayat pekerjaannya tetap tersimpan.
+            </p>
+            <FormError error={error} />
+            <div className="modal-footer">
               <Button
-                type="button"
                 disabled={busy}
                 onClick={() => {
                   setError("");
-                  setConfirmDisable(true);
+                  setConfirmDisable(false);
                 }}
               >
-                Nonaktifkan akun
+                Pertahankan akses
               </Button>
-            )}
-            <Button
-              type="button"
-              disabled={busy}
-              onClick={() => select({ kind: "delete", account })}
-            >
-              Hapus akun
-            </Button>
+              <Button variant="danger" busy={busy} onClick={() => save(true)}>
+                Ya, nonaktifkan
+              </Button>
+            </div>
           </div>
-          <FormError error={error} />
-          <div className="modal-footer">
-            <Button type="button" disabled={busy} onClick={close}>
-              Batal
-            </Button>
-            <Button
-              type="submit"
-              busy={busy}
-              variant="primary"
-              disabled={
-                (active && !changed) ||
-                (role === "MECHANIC" &&
-                  !available.some((m) => m.id === mechanicId && m.active))
-              }
+        ) : (
+          <form
+            className="stack"
+            onSubmit={(event) => {
+              event.preventDefault();
+              void save(false);
+            }}
+          >
+            <Field
+              label={`Peran ${account.name}`}
+              hint="Setelah akses berubah, pengguna perlu masuk kembali."
             >
-              {action}
-            </Button>
-          </div>
-        </form>
-      )}
+              <select
+                value={role}
+                disabled={busy}
+                onChange={(e) => {
+                  const next = e.target.value as "CASHIER" | "MECHANIC";
+                  setRole(next);
+                }}
+              >
+                <option value="CASHIER">Kasir</option>
+                <option value="MECHANIC">Montir</option>
+              </select>
+            </Field>
+            {role === "MECHANIC" &&
+              profile.field(`Profil montir untuk ${account.name}`, busy)}
+            <div className="team-account-actions">
+              <Button
+                type="button"
+                disabled={busy}
+                onClick={() => select({ kind: "edit", account })}
+              >
+                Ubah identitas
+              </Button>
+              {active && (
+                <Button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => {
+                    setError("");
+                    setConfirmDisable(true);
+                  }}
+                >
+                  Nonaktifkan akun
+                </Button>
+              )}
+              <Button
+                type="button"
+                disabled={busy}
+                onClick={() => select({ kind: "delete", account })}
+              >
+                Hapus akun
+              </Button>
+            </div>
+            <FormError error={error} />
+            <div className="modal-footer">
+              <Button type="button" disabled={busy} onClick={close}>
+                Batal
+              </Button>
+              <Button
+                type="submit"
+                busy={busy}
+                variant="primary"
+                disabled={
+                  (active && !changed) ||
+                  (role === "MECHANIC" && !profile.ready)
+                }
+              >
+                {action}
+              </Button>
+            </div>
+          </form>
+        ))}
     </Modal>
   );
 }
@@ -199,6 +200,7 @@ export function TeamAccountDialog({
 }) {
   const account = dialog.kind === "create" ? undefined : dialog.account;
   const mechanic = dialog.kind === "create" ? dialog.mechanic : undefined;
+  const profile = useMechanicPicker(available, mechanic?.id);
   const [role, setRole] = useState(mechanic ? "MECHANIC" : "CASHIER");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -206,20 +208,32 @@ export function TeamAccountDialog({
   return (
     <Modal
       title={
-        deleting
-          ? "Hapus akun tim"
-          : account
-            ? "Ubah identitas akun"
-            : "Tambah akun tim"
+        profile.editor
+          ? "Buat profil montir"
+          : deleting
+            ? "Hapus akun tim"
+            : account
+              ? "Ubah identitas akun"
+              : "Tambah akun tim"
+      }
+      description={
+        profile.editor
+          ? "Profil disimpan terpisah. Akun belum dibuat."
+          : undefined
       }
       onClose={() => {
-        if (!busy) close();
+        if (profile.editor) profile.back();
+        else if (!busy) close();
       }}
     >
+      {profile.editor}
       <form
-        className="stack"
+        className={profile.editor ? "hidden" : "stack"}
+        hidden={!!profile.editor}
         onSubmit={async (event) => {
           event.preventDefault();
+          if (busy || profile.editor || (role === "MECHANIC" && !profile.ready))
+            return;
           const fields = Object.fromEntries(new FormData(event.currentTarget));
           setBusy(true);
           setError("");
@@ -281,25 +295,8 @@ export function TeamAccountDialog({
                     <option value="MECHANIC">Montir</option>
                   </select>
                 </Field>
-                {role === "MECHANIC" && (
-                  <Field
-                    label="Profil kerja montir"
-                    hint="Pilih profil yang mencatat pekerjaan dan ongkos anggota ini."
-                  >
-                    <select
-                      required
-                      name="mechanicId"
-                      defaultValue={mechanic?.id ?? ""}
-                    >
-                      <option value="">Pilih profil aktif</option>
-                      {available.map((m) => (
-                        <option key={m.id} value={m.id}>
-                          {m.name}
-                        </option>
-                      ))}
-                    </select>
-                  </Field>
-                )}
+                {role === "MECHANIC" &&
+                  profile.field("Profil kerja montir", busy)}
                 <Field
                   label="Kata sandi awal"
                   hint="Gunakan frasa sandi unik minimal 15 karakter. Anggota dapat menggantinya setelah masuk."
@@ -325,6 +322,7 @@ export function TeamAccountDialog({
           <Button
             type="submit"
             busy={busy}
+            disabled={role === "MECHANIC" && !profile.ready}
             variant={deleting ? "danger" : "primary"}
           >
             {deleting
